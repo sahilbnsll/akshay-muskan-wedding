@@ -46,8 +46,8 @@ const K = {
   foil: { s: SHAPE.paper, cells: [6], c: 13, size: 0.4, fall: 0.9 }, ember: { s: SHAPE.light, cells: [8], c: 14, size: 0.7, fall: -1.4 }, bokeh: { s: SHAPE.light, cells: [9], c: 15, size: 2.6, fall: 0.25 }, dust: { s: SHAPE.light, cells: [8], c: 15, size: 0.42, fall: -0.22 }, puff: { s: SHAPE.light, cells: [10, 11], c: 16, size: 1.6, fall: 0.3 },
 } satisfies Record<string, Kind>;
 type Name = keyof typeof K;
-/** Whole marigolds falling: on once their picture (public/assets/decor/marigold-turn.webp) is painted. */
-const TURNING: boolean = false;
+/** Whole marigolds fall in the Haldi courtyard. */
+const TURNING: boolean = true;
 /** What drifts through each room, how many on a wide screen, and how the light falls there. */
 const AIR: Record<Air, { of: Name[]; n: number; key: number; soft: number }> = {
   petals: { of: ["pink", "red", "blush", "orange", "pink", "yellow"], n: 16, key: 1, soft: 1 },

@@ -7,7 +7,8 @@ import { CharacterScene } from "../characters/WeddingCharacters";
 import { Lantern } from "../palace/pieces";
 import { Room } from "../palace/Room";
 import { shower } from "../PetalAnimation";
-import { Diya, Garland, SkyLantern, Words } from "../rooms/art";
+import { Diya, SkyLantern, Words } from "../rooms/art";
+import { Garland } from "../rooms/Garland";
 import { programme } from "../rooms/places";
 
 const { couple, finale, places } = wedding, LAMPS = 13;

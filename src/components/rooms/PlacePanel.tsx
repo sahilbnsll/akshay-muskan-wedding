@@ -3,7 +3,8 @@ import { wedding, type PlaceId } from "@/config/wedding";
 import { eventDate } from "@/config/weddingEvents";
 import { directionsTo, mapsEmbed, mapsSearch } from "@/lib/calendar";
 import { PalaceAnchor } from "../palace/pieces";
-import { ArchWindow, Garland } from "./art";
+import { ArchWindow } from "./art";
+import { Garland } from "./Garland";
 import { daysAt, eventsAt } from "./places";
 
 /** A folded map that has not been filled in yet: a road, a hill and a flag, and no place names. */

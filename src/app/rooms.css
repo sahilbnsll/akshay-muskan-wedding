@@ -9,7 +9,7 @@
 .archwin-pic::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 40px #35070f88; background: linear-gradient(#35070f55, #35070f00 30%); }
 .archwin-rim { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .archwin-rim img { display: block; width: 100%; max-width: none; height: auto; } .archwin-carved { background: var(--corner, #35070f); }
 .rpaint { position: absolute; inset: 0; display: block; } .rpaint img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.swag { position: relative; display: block; width: 100%; } .swag img { position: absolute; max-width: none; height: auto; } .festoon-large { display: none; } @media (min-width: 720px) { .festoon-small { display: none; } .festoon-large { display: block; } }
+.swag { position: relative; display: block; width: 100%; } .festoon-large { display: none; } @media (min-width: 720px) { .festoon-small { display: none; } .festoon-large { display: block; } }
 .lotusmark { position: relative; display: inline-grid; place-items: center; width: 84px; aspect-ratio: 1; } .lotusmark svg { position: absolute; inset: 0; width: 100%; height: 100%; } .lotusmark b { position: relative; font-family: var(--font-hindi); font-weight: 400; font-size: 1.9rem; line-height: 1; color: var(--champagne); } .lotus-word b { font-size: 1.22rem; translate: 0 .06em; }
 
 /* ───────── our story: four illuminated leaves laid one on another ───────── */
@@ -76,7 +76,7 @@
 /* ───────── guest guide: the programme and the questions ───────── */
 .guide-sheets { display: grid; gap: 2.6rem; margin-top: 2.2rem; position: relative; z-index: 6; }
 .prog { position: relative; padding: 4rem 12px 14px; color: var(--ink); border-radius: 5px; background: radial-gradient(120% 60% at 50% 0, #fffaf0, #fdf0d8 60%, #f3dcb0); box-shadow: 0 0 0 1px #b8862f88, 0 34px 54px -28px #35070fcc; }
-.prog > .festoon { position: absolute; left: 4%; top: -9px; width: 92%; z-index: 2; filter: drop-shadow(0 5px 4px #35070f55); }
+.prog > .festoon { position: absolute; left: 4%; top: -9px; width: 92%; z-index: 2; }
 .prog > h3, .asked > h3 { text-align: center; font-size: clamp(1.65rem, 7.2vw, 2.6rem); color: var(--maroon); margin-bottom: 1.3rem; }
 .prog-day { margin-top: 12px; border: 1.5px solid var(--gold); outline: 1px solid #b8862f66; outline-offset: -6px; border-radius: 3px; overflow: hidden; --lit: #8c2536; --dye: #5d1420; --dark: #35070f; } .prog-skyzza { --lit: #20705a; --dye: #14503f; --dark: #0a3025; }
 .prog-tab { color: var(--ivory); text-align: center; padding: 1rem 1rem 1.05rem; background: var(--brocade), radial-gradient(120% 130% at 50% 0, var(--lit), var(--dye) 65%, var(--dark)); border-bottom: 1.5px solid #e6bd68; }
@@ -118,7 +118,7 @@
 .finale > .room-body { padding-bottom: 0; }
 .bye { position: relative; height: 270svh; }
 .bye-frame { position: sticky; top: 0; height: 100svh; overflow: clip; --couple-h: min(47svh, 98vw, 560px); isolation: isolate; } .bye-frame::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 46% at 50% 27%, #1a0814e0, #1a081400), linear-gradient(#1a081400 72%, #2a0710d9); }
-.bye-toran { position: absolute; top: calc(var(--nav-h) + env(safe-area-inset-top) - 6px); left: -55%; right: -55%; filter: drop-shadow(0 8px 6px #12050a99); } .bye-frame > .lantern { display: none; }
+.bye-toran { position: absolute; top: calc(var(--nav-h) + env(safe-area-inset-top) - 6px); left: -55%; right: -55%; } .bye-frame > .lantern { display: none; }
 .bye-words { position: absolute; left: 1.2rem; right: 1.2rem; top: calc(var(--nav-h) + env(safe-area-inset-top)); bottom: calc(var(--couple-h) + 2svh); display: grid; place-items: center; text-align: center; padding-top: 34px; text-shadow: 0 2px 16px #12050acc; } .bye-words > * { grid-area: 1 / 1; }
 /* Until the script is there (or without it) the closing words stand above the names; after that they change places. */
 .bye:not(.is-live) .bye-words { align-content: center; gap: 1.4rem; } .bye:not(.is-live) .bye-words > * { grid-area: auto; } .bye:not(.is-live) .bye-title { font-size: clamp(1.5rem, min(6.6vw, 4.4svh), 2.8rem); }

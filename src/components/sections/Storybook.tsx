@@ -9,7 +9,8 @@ import { WeddingCharacters } from "../characters/WeddingCharacters";
 import { Heading } from "../palace/pieces";
 import { shower } from "../PetalAnimation";
 import { Room, type SceneName } from "../palace/Room";
-import { ArchWindow, Garland, Lotus, Words } from "../rooms/art";
+import { ArchWindow, Lotus, Words } from "../rooms/art";
+import { Garland } from "../rooms/Garland";
 
 /** How each chapter is staged. `apart` is how far each of them stands from the middle, in widths of the picture. The words are in src/config/wedding.ts. */
 const LEAVES: { scene: SceneName; look: Look; apart: number; mood: Mood }[] = [

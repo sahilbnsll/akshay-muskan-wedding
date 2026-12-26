@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { Garland } from "./Garland";
 import type { SceneName } from "../palace/Room";
 
 /** Drawings shared by the story, the venue, the portraits, the letter and the farewell. Whatever is repeated many times is a small file in public/assets/rooms, drawn by scripts/make-room-art.mjs. */
@@ -22,19 +23,6 @@ export const Painting = ({ scene, at = "50% 80%", className = "" }: { scene: Sce
 export const ArchWindow = ({ scene, at, corners, children, className = "" }: { scene: SceneName; at?: string; corners?: boolean; children?: ReactNode; className?: string }) => (
   <span className={`archwin ${corners ? "archwin-carved" : ""} ${className}`}><span className="archwin-pic"><Painting scene={scene} at={at} />{children}</span><ArchRim corners={corners} /></span>
 );
-
-/** A string of marigolds and mango leaves, the kind tied over a doorway. Each length is its own file: a new pair of numbers goes into GARLANDS in scripts/make-room-art.mjs.
- *  The picture reaches a little past its box on both sides (EDGE), for the flowers and leaves at the two ends. */
-const EDGE = 20;
-export function Garland({ swags = 4, drop = 3, className = "" }: { swags?: number; drop?: number; className?: string }) {
-  const w = swags * 100, h = 56 + drop * 17, real = [w + 2 * EDGE, 36 + drop * 17] as const, pct = (v: number) => `${+(v * 100).toFixed(3)}%`;
-  return (
-    <span className={`swag ${className}`} style={{ aspectRatio: `${w} / ${h}` }} aria-hidden>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${FILES}swag-${swags}-${drop}.svg`} alt="" width={real[0]} height={real[1]} style={{ left: pct(-EDGE / w), top: pct(-6 / h), width: pct(real[0] / w) }} loading="lazy" decoding="async" draggable={false} />
-    </span>
-  );
-}
 
 /** The garland along the top of a wide panel: the same size of flower on a phone and on a large screen, where more of it hangs. */
 export const Festoon = ({ swags = 6, wide = 2 }: { swags?: number; /** how many times longer it is on a large screen */ wide?: number }) => (

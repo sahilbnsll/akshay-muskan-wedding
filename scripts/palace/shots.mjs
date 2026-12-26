@@ -28,6 +28,9 @@ export const SHOTS = {
   "frame-tall": { scene: 7, w: 800, h: 1040, fine: [1200, 1560], gw: 240, exp: 0.62, def: { ...AL, EL: 3, FA: "2.", FB: "2.6", FK: ".8" } },
   "frame-wide": { scene: 7, w: 1040, h: 780, fine: [1560, 1170], gw: 300, exp: 0.62, def: { ...AL, EL: 3, FA: "2.6", FB: "1.95", FK: ".5" } },
   "frame-square": { scene: 7, w: 880, h: 880, fine: [1320, 1320], gw: 260, exp: 0.62, def: { ...AL, EL: 3, FA: "2.2", FB: "2.2", FK: ".62" } },
+  // flowers for the garlands, one kind to a row, and two marigolds rolling over (flowers.glsl)
+  flowers: { file: "flowers.glsl", w: 1024, h: 1536, fine: [1024, 1536], gw: 384, exp: 0.88, bloom2: 0.4, def: { ...AL, SUN: "vec3(-.46,.72,.62)", FARZ: 30 } },
+  "marigold-turn": { file: "flowers.glsl", w: 2048, h: 256, fine: [2048, 256], gw: 768, exp: 0.88, bloom2: 0.4, def: { ...AL, TURN: 1, SUN: "vec3(-.46,.72,.62)", FARZ: 30 } },
   // the two flights guests scroll through (flights.mjs)
   ...Object.fromEntries([["wide", 1280, 720, [1600, 900]], ["tall", 560, 1180, [728, 1534]]].flatMap(([n, w, h, fine]) => [
     [`arrival-${n}`, { scene: 4, fly: "arrival", tall: n === "tall", frames: 96, w, h, fine, bloom: 0.3, def: { FLY: 1 } }],
