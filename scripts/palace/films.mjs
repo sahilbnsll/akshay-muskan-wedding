@@ -3,7 +3,7 @@
  *   node scripts/palace/films.mjs path                       only rewrites the camera data the website reads
  *   node scripts/palace/films.mjs arrival wide [pass]        one film in one shape (arrival or resort, wide or tall)
  * Passes: 8 draws every eighth picture, 4 and 2 fill in between, 1 completes it. Leave it out for all of them, coarse first,
- * so the film is usable early. Pictures newer than the scene files are kept, so a stopped run can simply be started again.
+ * so the film is usable early. The camera always comes to rest on an even picture; the odd ones are only seen in passing and are packed smaller. Pictures newer than the scene files are kept, so a stopped run can simply be started again.
  */
 import { spawnSync } from "node:child_process"; import fs from "node:fs"; import sharp from "sharp";
 import { FLIGHTS, frames } from "./flights.mjs"; import { SHOTS } from "./shots.mjs";
@@ -21,7 +21,7 @@ for (const step of only ? [+only] : [8, 4, 2, 1]) {
     for (let go = 0; go < 3 && set.some((i) => !done(i)); go++) {
       const left = set.filter((i) => !done(i)), t0 = Date.now(); for (const i of left) fs.rmSync(`${out}/${shot}-${pad(i)}.png`, { force: true });
       spawnSync(process.execPath, ["scripts/palace/fine.mjs", `${shot}@${left.join(".")}`, "1", out, "3"], { encoding: "utf8" });
-      for (const i of left) { const png = `${out}/${shot}-${pad(i)}.png`; if (fs.existsSync(png)) await sharp(png).removeAlpha().webp({ quality: shape === "tall" ? 60 : 62, effort: 6 }).toFile(`${dir}/${pad(i)}.webp`); }
+      for (const i of left) { const png = `${out}/${shot}-${pad(i)}.png`; if (fs.existsSync(png)) await sharp(png).removeAlpha().webp({ quality: i % 2 ? (shape === "tall" ? 40 : 46) : shape === "tall" ? 60 : 62, effort: 6 }).toFile(`${dir}/${pad(i)}.webp`); }
       console.log(new Date().toTimeString().slice(0, 8), shot, "step", step, `${left.filter(done).length}/${left.length}`, Math.round((Date.now() - t0) / 1000) + "s");
     }
   }

@@ -197,13 +197,15 @@ function frame(ms: number) {
     if (el.width < W || el.height < H) { el.width = Math.max(el.width, W); el.height = Math.max(el.height, H); }
     const view = [r.x - PAD.side / 100, r.y - PAD.foot / 100, uw, uh] as const;
     gl.viewport(0, 0, W, H); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    // A sheet's size in the shader's own measure, so sheets packed finer than others still fit.
+    const size = (k: Clip): [number, number] => [k.cols * k.w * 80, Math.ceil(k.n / k.cols) * k.h * 80];
     const at = (k: Clip, i: number) => [(i % k.cols) * k.w * 80, Math.floor(i / k.cols) * k.h * 80];
     const x0 = Math.min(use.x, old && b ? old.x : 9) - 0.1, y0 = Math.min(use.y, old && b ? old.y : 9), x1 = Math.max(use.x + use.w, old && b ? old.x + old.w : -9) + 0.1, y1 = Math.max(use.y + use.h, old && b ? old.y + old.h : -9) + 0.05;
     const paint = (front: boolean) => {
       const u = body.u; gl.useProgram(body.p); gl.uniform4f(u.R, ...view); gl.uniform2f(u.C, 1, 1); gl.uniform4f(u.B, x0, y0, x1 - x0, y1 - y0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b ? ox : tx); gl.uniform1i(u.t1, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(u.t0, 0);
-      const [a0, a1] = [at(use, a[0]), at(use, a[1])]; gl.uniform4f(u.A0, a0[0], a0[1], a1[0], a1[1]); gl.uniform4f(u.D0, use.x, use.y, use.w, use.h); gl.uniform2f(u.S0, ...use.sheet); gl.uniform1f(u.mA, swap(a[2]));
-      if (b && old) { const [z0, z1] = [at(old, b[0]), at(old, b[1])]; gl.uniform4f(u.Z0, z0[0], z0[1], z1[0], z1[1]); gl.uniform4f(u.D1, old.x, old.y, old.w, old.h); gl.uniform2f(u.S1, ...old.sheet); gl.uniform1f(u.mZ, swap(b[2])); }
+      const [a0, a1] = [at(use, a[0]), at(use, a[1])]; gl.uniform4f(u.A0, a0[0], a0[1], a1[0], a1[1]); gl.uniform4f(u.D0, use.x, use.y, use.w, use.h); gl.uniform2f(u.S0, ...size(use)); gl.uniform1f(u.mA, swap(a[2]));
+      if (b && old) { const [z0, z1] = [at(old, b[0]), at(old, b[1])]; gl.uniform4f(u.Z0, z0[0], z0[1], z1[0], z1[1]); gl.uniform4f(u.D1, old.x, old.y, old.w, old.h); gl.uniform2f(u.S1, ...size(old)); gl.uniform1f(u.mZ, swap(b[2])); }
       gl.uniform1f(u.m, mix); gl.uniform1f(u.breath, breath); gl.uniform1f(u.dress, v.sway * (p.who === "bride" ? 1 : 0.4) * (r.seated ? 0 : 1)); gl.uniform1f(u.front, front ? 1 : 0); if (front) gl.uniform4fv(u.F, F8);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };

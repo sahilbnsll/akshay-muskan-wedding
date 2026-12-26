@@ -312,7 +312,7 @@ vec2 map(vec3 p){
   return lantern(p,1.);
 #elif EL==3
   // picture frame FA x FB (half sizes) with a cusped opening
-  float ow=FA-.30,ky=FK; float top=FB-.32; float sp=(2.*FB-.62)/ky-1.18*ow; vec2 q=vec2(p.x,(p.y+FB-.30)/ky); float a=arch(q,ow,sp)*min(ky,1.);
+  float ow=FA-.30,ky=FK; float top=FB-.32; float sp=(2.*FB-.62)/ky-1.36*ow; vec2 q=vec2(p.x,(p.y+FB-.30)/ky); float a=arch(q,ow,sp)*min(ky,1.);
   float o=b2(p.xy,vec2(FA,FB)); vec2 r=vec2(max(max(o,-a),abs(p.z)-.05),2.);
   float vert=b2(p.xy,vec2(FA-.20,FB-.20)); U(r,max(max(max(o,-vert),abs(p.z-.03)-.05),-1.),4.); U(r,length(vec2(o+.03,p.z-.08))-.045,3.); U(r,length(vec2(vert,p.z-.08))-.026,3.); U(r,length(vec2(a-.035,p.z-.05))-.03,3.);
   { float per=.17; vec2 e=abs(p.xy)-vec2(FA-.11,FB-.11); float along=e.x>e.y?p.y:p.x; float ac=max(e.x,e.y); U(r,length(vec3(rep(along,per),ac,p.z-.08))-.032,3.); }

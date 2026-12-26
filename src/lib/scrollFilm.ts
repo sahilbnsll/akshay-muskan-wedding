@@ -85,11 +85,11 @@ export class Film {
     const best = this.near(w, (n) => !!this.blobs[n]); if (best >= 0) this.decode(best);
     let ahead = 0; for (let n = w + dir; ahead < 5 && n >= 0 && n < this.count; n += dir) if (this.blobs[n]) { this.decode(n); ahead++; }
     // Between two pictures the camera is between two places: the later one is laid over the earlier one, so it glides instead of stepping.
-    const low = Math.floor(clamp(picture, 0, this.count - 1)), pair = this.ready.has(low) && this.ready.has(low + 1), i = pair ? low : this.near(w, (n) => this.ready.has(n)), mix = pair ? Math.round(clamp(picture - low) * 32) / 32 : 0;
+    const at = clamp(picture, 0, this.count - 1), gap = this.finest() > 1 ? this.finest() : 1, low = Math.floor(at / gap) * gap, pair = this.ready.has(low) && this.ready.has(low + gap), i = pair ? low : this.near(w, (n) => this.ready.has(n)), mix = pair ? Math.round(clamp((at - low) / gap) * 32) / 32 : 0;
     if (i < 0 || (i === this.shown && mix === this.mixed) || !this.ctx) return;
     const b = this.ready.get(i)!; if (this.canvas.width !== b.width) { this.canvas.width = b.width; this.canvas.height = b.height; }
     if (mix < 1) this.ctx.drawImage(b, 0, 0);
-    if (mix > 0) { this.ctx.globalAlpha = mix; this.ctx.drawImage(this.ready.get(low + 1)!, 0, 0); this.ctx.globalAlpha = 1; }
+    if (mix > 0) { this.ctx.globalAlpha = mix; this.ctx.drawImage(this.ready.get(low + gap)!, 0, 0); this.ctx.globalAlpha = 1; }
     if (this.shown < 0) this.onPicture(); this.shown = i; this.mixed = mix;
   }
   close() { this.stop.abort(); for (const b of this.ready.values()) b.close(); this.ready.clear(); }
@@ -122,7 +122,7 @@ export function runFilm(o: { name: FlightName; track: HTMLElement; frame: HTMLEl
     eased += (goal - eased) * (1 - Math.pow(0.86, dt / 16.7)); if (Math.abs(goal - eased) < 0.0003) eased = goal; // the notches of a wheel become one move, at any refresh rate
     // Once the guest stops, the camera settles onto the nearest whole picture, which is perfectly sharp.
     rest = Math.abs(goal - eased) < 0.0012 ? Math.min(1, rest + dt / 420) : Math.max(0, rest - dt / 160);
-    const p = Math.min(1, eased / o.end), exact = pictureAt(o.name, p), picture = exact + (Math.round(exact) - exact) * gentle(rest), tall = tallQuery.matches; film.draw(picture);
+    const p = Math.min(1, eased / o.end), exact = pictureAt(o.name, p), picture = exact + (Math.round(exact / 2) * 2 - exact) * gentle(rest), tall = tallQuery.matches; film.draw(picture);
     for (const { el, beat, rows, link } of parts) {
       const inn = span(p, beat.in), out = beat.out ? gentle(span(p, beat.out)) : 0, a = settle(inn), show = a * (1 - out);
       write(el, "opacity", show.toFixed(3)); if (link) write(el, "pointer-events", show < 0.4 ? "none" : "auto"); else write(el, "visibility", show < 0.01 ? "hidden" : "visible");
