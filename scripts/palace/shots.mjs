@@ -34,8 +34,8 @@ export const SHOTS = {
     [`flight-${n}`, { ...RESORT, fly: "resort", tall: n === "tall", frames: 120, w, h, fine, def: EVE }],
   ])),
   // the real venue, built from photographs (resort.glsl)
-  "resort-tall": { ...RESORT, w: 1080, h: 1720, def: EVE, cam: [[-34, 1.7, 21, 0.93], [0.88, 0.27, 0, 0]] },
-  "resort-wide": { ...RESORT, w: 1600, h: 800, def: EVE, cam: [[-31, 1.7, 17.5, 0.95], [0.46, 0.62, 0, 0]] },
+  "resort-tall": { ...RESORT, exp: 1.85, fine: [1440, 2294], w: 1080, h: 1720, def: EVE, cam: [[-34, 1.7, 21, 0.93], [0.88, 0.27, 0, 0]] },
+  "resort-wide": { ...RESORT, exp: 1.85, fine: [2560, 1280], w: 1600, h: 800, def: EVE, cam: [[-31, 1.7, 17.5, 0.95], [0.46, 0.62, 0, 0]] },
   "resort-orbit": { ...RESORT, frames: 72, from: -0.8727, w: 880, h: 620, fine: [1320, 930], def: EVE, cam: [[0, 0, 0, 0], [0.335, 0, 61, 0]] },
 };
 

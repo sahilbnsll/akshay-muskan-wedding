@@ -66,7 +66,7 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       // the guest's place in the menu
       let k = 0; tops.forEach((q, n) => { if (q.top < view * 0.45) k = n; }); here.set(stops[k].el.dataset.nav ?? "");
       if (travelling) return;
-      need([s, after, stops[i + 2]].filter(Boolean).flatMap((x) => [{ name: x.scene, dark: dark(x) }, { name: x.out, dark: dark(x) }]));
+      need([s, before, after, stops[i + 2]].filter(Boolean).flatMap((x) => [{ name: x.scene, dark: dark(x) }, { name: x.out, dark: dark(x) }]));
       const deep = !still && r.top < -view * 0.5, self = s.through && deep && after ? after.scene : deep ? s.out : s.scene;
       const drift = clamp(-r.top / Math.max(1, r.height - view));
       if (t >= 1 || !before || (before.through && !still)) show(self, null, 0, s.pin ? 0 : drift); else show(before.out, s.scene, t, before.pin ? 0 : 1);

@@ -21,7 +21,7 @@ const page = `<!doctype html><script>(${async function () {
 }})()</script>`;
 /** jobs: [{ name, look, who, k (pixels per unit), aa, frames: [{ id, x, y, w, h, J, HP }] }]. onFrame(job, id, w, h, whole, front, seconds) gets pictures top row first. */
 export async function studio(jobs, onFrame, minutes = 60) {
-  const px = await sheets(), up = (b, w, h) => { const o = Buffer.alloc(w * h * 4); for (let y = 0; y < h; y++) b.copy(o, y * w * 4, (h - 1 - y) * w * 4, (h - y) * w * 4); return o; }; let ed, bad = "";
+  const px = await sheets(), up = (b, w, h) => { const o = Buffer.alloc(w * h * 4); for (let y = 0; y < h; y++) b.copy(o, y * w * 4, (h - 1 - y) * w * 4, (h - y) * w * 4); return o; }; let ed, bad = "", over = false;
   await new Promise((ok) => { const kill = setTimeout(() => { bad = "timed out"; end(); }, minutes * 60000), srv = http.createServer(async (rq, rs) => {
     const u = new URL(rq.url, "http://x"), g = (k) => +u.searchParams.get(k), ch = []; for await (const c of rq) ch.push(c); const b = Buffer.concat(ch);
     if (u.pathname === "/") return rs.setHeader("content-type", "text/html").end(page); if (u.pathname === "/sheets") return rs.end(px); if (u.pathname === "/src") return rs.end(source(jobs[g("j")].look, jobs[g("j")].who));
@@ -29,6 +29,6 @@ export async function studio(jobs, onFrame, minutes = 60) {
     if (u.pathname === "/say") { console.log(b.toString()); return rs.end(); } if (u.pathname === "/fail") { bad = b.toString().slice(0, 1800); console.log("FAIL", bad); return rs.end(); }
     if (u.pathname === "/done") { const w = g("w"), h = g("h"), n = w * h * 4; await onFrame(jobs[g("j")], u.searchParams.get("f"), w, h, up(b.subarray(0, n), w, h), up(b.subarray(n), w, h), g("s")); return rs.end(); }
     rs.end(); if (u.pathname === "/end") end();
-  }).listen(0, "127.0.0.1", () => { ed = spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--use-angle=" + (process.env.ANGLE ?? "vulkan"), "--ignore-gpu-blocklist", "--disable-gpu-watchdog", `--user-data-dir=${os.tmpdir()}/studio-${process.env.LANE ?? "a"}`, `http://127.0.0.1:${srv.address().port}/`], { stdio: "ignore" }); }); const end = () => { clearTimeout(kill); ed?.kill(); srv.close(); ok(); }; });
+  }).listen(0, "127.0.0.1", () => { ed = spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--use-angle=" + (process.env.ANGLE ?? "vulkan"), "--ignore-gpu-blocklist", "--disable-gpu-watchdog", `--user-data-dir=${os.tmpdir()}/studio-${process.env.LANE ?? "a"}`, `http://127.0.0.1:${srv.address().port}/`], { stdio: "ignore" }).on("exit", () => { bad ||= over ? "" : "the browser closed early"; end(); }); }); const end = () => { over = true; clearTimeout(kill); ed?.kill(); srv.close(); ok(); }; });
   if (bad) throw Error(bad); void ORDER;
 }

@@ -27,7 +27,7 @@ const LINES: Line[] = [
   { d: "M-11 -178C-5 -182 5 -182 11 -178", w: 3.4, ends: [1, 1] }, { d: "M0 -181C9 -185 7 -193 0 -200", w: 3.2, ends: [0.6, 0.1], pair: 1 },
   // face, brows, eyes and the third eye
   { d: "M72 -56C84 -36 85 -8 73 14C66 27 57 36 46 45", w: 5, ends: [0.2, 0.1], pair: 1 },
-  { d: "M21 -29C34 -44 58 -43 74 -27", w: 4, ends: [0.1, 0], peak: 0.4, pair: 1 }, { d: "M26 -6C35 -20 54 -22 72 -11", w: 5.4, ends: [0.1, 0], peak: 0.45, pair: 1 }, { d: "M26 -6C36 5 53 5 65 -7", w: 2.2, ends: [0.1, 0.1], pair: 1 },
+  { d: "M20 -27C33 -41 58 -41 76 -25", w: 4.2, ends: [0.1, 0], peak: 0.4, pair: 1 }, { d: "M25 -3C35 -16 54 -18 75 -9", w: 6, ends: [0.1, 0], peak: 0.45, pair: 1 }, { d: "M25 -3C37 7 54 7 67 -8", w: 2.4, ends: [0.1, 0.1], pair: 1 },
   { d: "M0 -70C12 -55 11 -39 0 -31", w: 3, ends: [0, 0.3], peak: 0.6, pair: 1 },
   // trunk
   { d: "M-19 -20C-26 8 -39 30 -39 60C-39 104 -8 140 44 140C88 140 112 118 108 97C105 82 86 81 82 93", w: 6.6, ends: [0.1, 0.1] },
@@ -49,7 +49,7 @@ const LINES: Line[] = [
   { d: "M0 192C0 184 0 174 0 164", w: 1.8, fine: 1 }, { d: "M30 188C42 180 49 170 52 158", w: 1.8, pair: 1, fine: 1 }, { d: "M64 185C82 175 94 162 97 146", w: 1.8, pair: 1, fine: 1 }, { d: "M94 179C114 167 131 149 139 130", w: 1.8, pair: 1, fine: 1 },
 ];
 /** x, y, radius. The first list is mirrored: eyes and the jewels of the crown. */
-const PAIRED = [[46.5, -7.5, 6.4], [15.5, -93.5, 2.7], [31, -90, 2.7], [46.5, -83.5, 2.7], [61.5, -73, 2.7]];
+const PAIRED = [[47, -5.6, 6.2], [15.5, -93.5, 2.7], [31, -90, 2.7], [46.5, -83.5, 2.7], [61.5, -73, 2.7]];
 const JEWELS = [[0, -45, 3.6], [0, -94.5, 3.6], [0, -126, 4.6]];
 const PEARLS = [[-92, 98.5, 2.8], [-80, 96, 3], [-74.5, 107, 3], [-66.5, 116.5, 3], [-57, 124.5, 3], [-46.5, 131, 3], [-35, 135.8, 3]];
 
@@ -83,23 +83,25 @@ type Props = {
   /** Leave out for the finished drawing. "wait" is a blank page, "go" lets the pen run and then the gold settle. */
   draw?: "wait" | "go";
   decorative?: boolean;
+  /** Without the halo, for a medallion that already has a rim of its own. */
+  bare?: boolean;
   className?: string;
 };
 
-export const Ganesha = memo(function Ganesha({ size = "full", draw, decorative, className = "" }: Props) {
+export const Ganesha = memo(function Ganesha({ size = "full", draw, decorative, bare, className = "" }: Props) {
   const id = useId(), full = size === "full", shown = LINES.map((l, i) => ({ ...l, ink: INK[i] })).filter((l) => full || !l.fine);
   const both = (key: string, l: Line, node: (mirror?: string) => React.ReactNode) => <g key={key}>{node()}{l.pair && node("scale(-1 1)")}</g>;
   return (
-    <svg viewBox={full ? "-242 -242 484 484" : "-216 -216 432 432"} className={`ganesha ganesha-${size} ${className}`} data-draw={draw} {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "Lord Ganesha, seated in a lotus with a modak" })}>
+    <svg viewBox={full ? "-242 -242 484 484" : bare ? "-210 -210 420 420" : "-216 -216 432 432"} className={`ganesha ganesha-${size} ${className}`} data-draw={draw} {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "Lord Ganesha, seated in a lotus with a modak" })}>
       <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="-170" y1="-210" x2="170" y2="210"><stop className="gan-a" /><stop offset=".34" className="gan-b" /><stop offset=".58" className="gan-a" /><stop offset=".8" className="gan-c" /><stop offset="1" className="gan-a" /></linearGradient></defs>
       {draw && (
         <g className="gan-pen" fill="none" stroke={`url(#${id})`} strokeWidth={full ? 2.2 : 5}>
-          <path pathLength={1} d={halo(208, 132)} style={{ "--i": 0 } as CSSProperties} />
+          {!bare && <path pathLength={1} d={halo(208, 132)} style={{ "--i": 0 } as CSSProperties} />}
           {shown.map((l, i) => both(l.d, l, (m) => <path pathLength={1} d={l.d} transform={m} style={{ "--i": i } as CSSProperties} />))}
         </g>
       )}
-      <g className="gan-ink" fill={`url(#${id})`} stroke={`url(#${id})`} strokeWidth={full ? 0.5 : 3.6} strokeLinejoin="round" strokeLinecap="round">
-        <path fill="none" strokeWidth={full ? 2.8 : 5} d={halo(208, 132)} />
+      <g className="gan-ink" fill={`url(#${id})`} stroke={`url(#${id})`} strokeWidth={full ? 0.5 : bare ? 2.8 : 3.6} strokeLinejoin="round" strokeLinecap="round">
+        {!bare && <path fill="none" strokeWidth={full ? 2.8 : 5} d={halo(208, 132)} />}
         {full && <><path fill="none" strokeWidth="1.2" d={halo(214, 133)} /><path stroke="none" d={RAYS} />{BEADS.map(([x, y]) => <circle key={x + "," + y} cx={x} cy={y} r="2" stroke="none" />)}</>}
         {shown.map((l) => both(l.d, l, (m) => <path d={l.ink} transform={m} />))}
         {PAIRED.flatMap(([x, y, r], i) => (full || !i ? [x, -x] : []).map((cx) => <circle key={cx + "," + y} cx={cx} cy={y} r={r} />))}
@@ -111,6 +113,6 @@ export const Ganesha = memo(function Ganesha({ size = "full", draw, decorative, 
 });
 
 /** The gold and maroon medallion: above the palace doors, on the cover of the invitation and at the head of the card. */
-export const Seal = ({ draw, className = "", decorative = true, full }: Pick<Props, "draw" | "className" | "decorative"> & { full?: boolean }) => (
-  <span className={`seal ${className}`}><i aria-hidden /><Ganesha size={full ? "full" : "mark"} draw={draw} decorative={decorative} /></span>
+export const Seal = ({ draw, className = "", decorative = true }: Pick<Props, "draw" | "className" | "decorative">) => (
+  <span className={`seal ${className}`}><i aria-hidden /><Ganesha size="mark" bare draw={draw} decorative={decorative} /></span>
 );

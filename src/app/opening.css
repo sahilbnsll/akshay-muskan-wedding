@@ -11,7 +11,7 @@
 @keyframes gan-draw { to { stroke-dashoffset: 0; } } @keyframes gan-settle { from { opacity: 0; } } @keyframes gan-lift { to { opacity: 0; } }
 .seal { position: relative; display: block; aspect-ratio: 1; isolation: isolate; }
 .seal > i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 34%, #8c2437, #5d1420 58%, #3f0a14); box-shadow: 0 0 0 1px #6d420c, 0 0 0 calc(var(--rim, 4px) * .9) #d9a944, 0 0 0 var(--rim, 4px) #7a5210, 0 10px 18px -6px #35070fbb, inset 0 0 0 1.5px #f0d79c99, inset 0 -6px 14px #2a050c88; }
-.seal .ganesha { --g1: #f3dca4; --g2: #fff3cf; --g3: #dcae55; position: absolute; inset: 11%; width: 78%; height: 78%; }
+.seal .ganesha { --g1: #f3dca4; --g2: #fff3cf; --g3: #dcae55; position: absolute; inset: 6%; width: 88%; height: 88%; }
 /* a slow, soft glow around the medallion */
 .seal::before { content: ""; position: absolute; inset: -46%; border-radius: 50%; background: radial-gradient(closest-side, #ffe6a4cc 42%, #ffd98a55 62%, #ffd98a00); animation: seal-glow 4.5s ease-in-out infinite alternate; }
 @keyframes seal-glow { from { opacity: .45; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
