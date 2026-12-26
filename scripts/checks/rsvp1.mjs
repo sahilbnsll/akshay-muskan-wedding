@@ -1,0 +1,13 @@
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh]=process.argv,[w,h]=wh.split("x").map(Number); const mode=m=>fetch("http://127.0.0.1:3056/mode?m="+m),log=async()=>(await(await fetch("http://127.0.0.1:3056/log")).json());
+const b=await open({port:+port,w,h}); const st=()=>b.ev(`return {err:document.querySelector('.form-error')?.innerText,done:document.querySelector('.rsvp-done')?.innerText.replace(/\\n+/g,' | '),focus:document.activeElement?.innerText?.slice(0,30)||document.activeElement?.tagName,btn:document.querySelector('form .rbtn')?.innerText,dis:document.querySelector('form .rbtn')?.disabled,y:Math.round(scrollY),h1:Math.round(document.querySelector('.rsvp-done h1')?.getBoundingClientRect().top??-1),looks:[...document.querySelectorAll('.rsvp-couple img')].map(i=>i.src.split('characters/')[1]).join()}`);
+try{ await fetch("http://127.0.0.1:3056/clear"); await mode("html");
+ await b.goto("/#rsvp",{settle:3500});
+ await b.press("#r-name"); await b.type(w<900?"Test Guest One":"Test Guest Two"); await b.press(".choices label",{n:w<900?0:1}); await b.press("#r-phone"); await b.type("98765 00001");
+ await b.press("form .rbtn"); await b.until(`return !!document.querySelector('.form-error')`,30000); await wait(200); let s=await st(); ok("webhook answers with a web page: no thank-you",!s.done&&s.err.includes("could not be saved"),JSON.stringify(s));
+ await mode("refuse"); await b.press("form .rbtn"); await wait(1500); s=await st(); ok("webhook refuses: no thank-you",!s.done&&s.err,JSON.stringify(s));
+ await mode("slow"); await b.press("form .rbtn"); await wait(500); s=await st(); ok("while sending: button off, no thank-you yet",s.dis&&!s.done&&s.btn.startsWith("Sending"),JSON.stringify(s)); const g=await b.find("form .rbtn",{scroll:false}); await b.tap(g.x,g.y); const n0=(await log()).length;
+ const t=await b.until(`return !!document.querySelector('.rsvp-done')`,20000); await wait(2600); s=await st(); ok("thank-you appears only after the confirmed save",t>0&&!!s.done,t+"ms "+JSON.stringify(s)); await b.shot(`rsvp-${w}-done`);
+ const l=await log(); ok("saved exactly once",l.filter(x=>x.mode==="slow").length===1,JSON.stringify(l.at(-1).body)); ok("thank-you heading in view",s.h1>50&&s.h1<h,s.h1);
+ await b.press(".rsvp-done a",{text:"celebrations"}); const a=await b.until(`return location.pathname==='/celebrations'`,25000); ok("button on the thank-you page works",a);
+ console.log("errors:",[...new Set(b.errors)].filter(e=>!/venue\/model|resort-|favicon/.test(e)).slice(0,8).join("\n        ")||"none");
+}catch(e){console.log("CRASH",e)} done(); await b.close(); process.exit();

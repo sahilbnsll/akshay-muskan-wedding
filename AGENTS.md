@@ -1,3 +1,12 @@
+# This project
+
+Read `docs/HANDOVER.md` first: the couple's standing rules, what is done and what comes next. Keep its table up to date.
+
+- One long page; no separate routes. Never use the word "royal".
+- No turban, veil or maang tikka on the characters. Keep their original faces.
+- Never invent times, addresses, numbers or names.
+- One task at a time, no helper agents. Push every small working change to `master`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

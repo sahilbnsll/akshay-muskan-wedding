@@ -11,6 +11,8 @@ npm run dev      # http://localhost:3000
 npm run build    # then: npm start
 ```
 
+Carrying on from another computer: `docs/HANDOVER.md`.
+
 ## Edit your details
 
 | File | What is in it |

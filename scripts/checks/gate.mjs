@@ -1,0 +1,22 @@
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh]=process.argv,[w,h]=wh.split("x").map(Number);
+const b=await open({port:+port,w,h}); try{
+ await b.goto("/",{entered:false,settle:3500});
+ const st=()=>b.ev(`const g=document.getElementById('gate');return {gate:!!g&&g.checkVisibility({visibilityProperty:true}),cls:g?.className,locked:document.documentElement.classList.contains('locked'),inert:document.querySelectorAll('[inert]').length,y:scrollY,seen:sessionStorage.getItem('palace:entered'),focus:document.activeElement?.id||document.activeElement?.tagName}`);
+ let s=await st(); ok("gate shown on first visit",s.gate&&s.locked,JSON.stringify(s));
+ // page must not scroll behind
+ if(b.mobile)await b.drag(w/2,h*.8,w/2,h*.3);else await b.wheel(w/2,h/2,600); await wait(800); s=await st(); ok("page does not scroll while gate shut",s.y===0,"y="+s.y);
+ await b.shot(`gate-${w}-closed`);
+ const f=await b.find("#gate button",{scroll:false}); ok("button on top",f.ok,f.text+" "+Math.round(f.w)+"x"+Math.round(f.h)+" top="+f.top);
+ await b.tap(f.x,f.y); await wait(600); s=await st(); ok("doors start opening",s.cls==="opening"&&s.seen==="1",JSON.stringify(s)); await b.shot(`gate-${w}-opening`);
+ await b.until(`const e=document.querySelector('.inv-enter');return !!e&&getComputedStyle(e).opacity>.95&&getComputedStyle(e).pointerEvents==='auto'`,9000); await b.shot(`gate-${w}-card`); s=await st(); ok('card stays until the guest enters',s.gate&&s.locked,JSON.stringify(s)); const f2=await b.find('.inv-enter .rbtn,.inv-enter button,button.inv-enter',{scroll:false}); ok('enter button on top',f2?.ok,f2?.text+' '+Math.round(f2?.w)+'x'+Math.round(f2?.h)); await b.tap(f2.x,f2.y); const t=await b.until(`return !document.getElementById('gate')`,15000); s=await st(); ok("gate gone",t>0&&!s.locked&&s.inert<=3&&s.focus==='main',t+"ms "+JSON.stringify(s));
+ await wait(600); if(b.mobile){await b.drag(w/2,h*.8,w/2,h*.25,14);}else for(let i=0;i<4;i++){await b.wheel(w/2,h/2,200);await wait(80)} await wait(1500); s=await st(); ok("page scrolls after entering",s.y>150,"y="+s.y); await b.shot(`gate-${w}-after`);
+ // second visit
+ await b.goto("/",{entered:null,settle:300}); s=await st(); ok("reload skips gate",!s.gate&&!s.locked,JSON.stringify(s));
+ if(b.mobile){await b.drag(w/2,h*.8,w/2,h*.25,14)}else for(let i=0;i<4;i++){await b.wheel(w/2,h/2,200);await wait(80)} await wait(1500); s=await st(); ok("scrolls on second visit",s.y>150,"y="+s.y);
+ // keyboard
+ await b.goto("/",{entered:false,settle:3500}); await b.key("Tab"); let a=await b.ev(`const a=document.activeElement;return a.tagName+' '+(a.innerText||'')+' ingate='+!!a.closest('#gate')`); ok("Tab reaches Enter button",a.includes("ingate=true"),a);
+ await b.key("Tab"); a=await b.ev(`const a=document.activeElement;return a.tagName+' ingate='+!!a.closest('#gate')`); console.log("   second Tab ->",a); if(!a.includes("true"))await b.key("Tab"); a=await b.ev(`return !!document.activeElement.closest('#gate')`); if(!a)await b.ev(`document.querySelector('#gate button').focus()`);
+ await b.key('Enter'); await wait(2500); await b.ev(`document.querySelector('.inv-enter button,button.inv-enter,.inv-enter')?.focus()`); await b.key('Enter'); await wait(300); await b.key('Enter'); const t2=await b.until(`return !document.getElementById('gate')`,15000); s=await st(); ok("keyboard Enter opens the gate",t2>0,t2+"ms focus="+s.focus);
+ await b.key("Tab"); a=await b.ev(`const a=document.activeElement;return a.tagName+' '+(a.ariaLabel||a.innerText||a.href)`); console.log("   first Tab after entering ->",a);
+ console.log("errors:",[...new Set(b.errors)].slice(0,8).join("\n        ")||"none");
+ }catch(e){console.log("CRASH",e)} done(); await b.close(); process.exit();

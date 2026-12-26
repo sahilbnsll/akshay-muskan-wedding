@@ -1,0 +1,5 @@
+// node anchors.mjs <port> <WxH> [from] [to]   each /#id opens at its own section, with the doors skipped
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh,a="0",z="99"]=process.argv,[w,h]=wh.split("x").map(Number);
+const ids="home welcome story celebrations lagun bhaat haldi mehendi phera reception venue look-around find-us gallery guide rsvp farewell".split(" ").slice(+a,+z), b=await open({port:+port,w,h});
+try{ for(const id of ids){ await b.goto("/#"+id,{settle:900}); const r=await b.ev(`const e=document.getElementById(arg);if(!e)return 'missing';const r=e.getBoundingClientRect(),g=document.getElementById('gate');return {top:Math.round(r.top),h:Math.round(r.height),y:Math.round(scrollY),gate:g?getComputedStyle(g).display!=='none'&&getComputedStyle(g).visibility!=='hidden':false,bar:document.querySelector('.cs-bar [aria-current=true]')?.innerText}`,id);
+  const fine=r!=="missing"&&!r.gate&&r.top<h*.6&&r.top+r.h>h*.3; ok("#"+id,fine,JSON.stringify(r)); } }catch(e){console.log("CRASH",e)} done(); await b.close(); process.exit();
