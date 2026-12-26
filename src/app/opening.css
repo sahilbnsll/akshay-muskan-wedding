@@ -30,7 +30,10 @@
 .gate-groom { position: absolute; left: 7%; bottom: 3.2%; --couple-h: calc(var(--fh) * .235); z-index: 2; }
 .gate-bride { position: absolute; left: 50%; top: 36.3%; width: 13%; height: 8%; translate: -50% 0; overflow: hidden; } .gate-bride-in { position: absolute; left: 50%; top: 4%; translate: -50% 0; --couple-h: calc(var(--fh) * .165); } .gate-bride .character::after { display: none; }
 /* light through the opening doors, filling the screen for a moment */
-.gate-burst { position: absolute; left: 50%; top: 74%; width: 260cqmax; height: 260cqmax; margin: -130cqmax 0 0 -130cqmax; background: radial-gradient(closest-side, #fffdf3 12%, #fff0c8 26%, #ffdf9ccc 44%, #ffd98a00 78%); opacity: 0; visibility: hidden; pointer-events: none; z-index: 6; }
+.gate-burst { position: absolute; left: 50%; top: 74%; width: 220cqmax; height: 220cqmax; margin: -110cqmax 0 0 -110cqmax; background: radial-gradient(closest-side, #fffbe8 10%, #ffeab0 24%, #ffc964d9 44%, #f7a93c00 80%); opacity: 0; visibility: hidden; pointer-events: none; z-index: 6; }
+
+/* and the shafts in it */
+.gate-burst::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 3deg, #fffbe600 0 5deg, #fffbe6b3 7.5deg, #fffbe600 10deg 15deg); -webkit-mask: radial-gradient(closest-side, #0000 6%, #000 22%, #0000 82%); mask: radial-gradient(closest-side, #0000 6%, #000 22%, #0000 82%); }
 
 .gate-title { position: absolute; left: 0; right: 0; top: calc(max(2.6cqh, 14px) + env(safe-area-inset-top)); text-align: center; z-index: 6; padding-inline: 1rem; text-shadow: 0 1px 14px #0d3a4499; }
 .gate-hindi { font-family: var(--font-hindi); font-size: clamp(1.2rem, 3cqh, 1.7rem); line-height: 1.35; color: #ffe9b8; }
@@ -75,7 +78,7 @@
 /* laid paper: fine ribs, wider chain lines and a little warmth towards the edges */
 .inv-paper { position: absolute; inset: 0; border: var(--bw) solid #0000; border-image: url(/assets/opening/card-border.svg) 40 round; background: repeating-linear-gradient(#a8752a12 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #a8752a14 0 1px, #0000 1px 27px), radial-gradient(110% 80% at 50% 38%, #fffcf4, #fdf3df 55%, #f3dfba); background-origin: border-box; background-clip: border-box; }
 .toran { position: absolute; left: 0; top: -7px; width: 100%; height: auto; z-index: 2; pointer-events: none; overflow: visible; filter: drop-shadow(0 3px 2px #35070f44); }
-.inv-seal { --rim: 5px; --from: 1.05s; position: absolute; left: 50%; top: calc(var(--crest) * -.5); width: var(--crest); margin-left: calc(var(--crest) * -.5); z-index: 4; }
+.inv-seal { --rim: 5px; --from: .8s; position: absolute; left: 50%; top: calc(var(--crest) * -.5); width: var(--crest); margin-left: calc(var(--crest) * -.5); z-index: 4; }
 .inv-words { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: calc(var(--crest) * .5 + 8px) calc(var(--bw) + 8px) calc(var(--bw) + 26px); }
 .inv-pray, .inv-ask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .inv-shlok { font-family: var(--font-hindi); font-size: clamp(1.4rem, 3.4cqh, 1.85rem); line-height: 1.5; color: var(--maroon); }
@@ -90,7 +93,9 @@
 /* the closed gatefold: two maroon brocade covers that meet under the seal */
 .inv-covers { position: absolute; inset: 0; z-index: 3; perspective: 1500px; visibility: hidden; }
 .inv-cover { position: absolute; top: 0; bottom: 0; width: 50%; transform-origin: 0 50%; background: var(--brocade) 50% 0 / 72px 96px, linear-gradient(90deg, #4a0e18, #74202f 60%, #5d1420); }
-.inv-cover-l { left: 0; --cut-far: 0px; } .inv-cover-r { right: 0; transform-origin: 100% 50%; background: var(--brocade) 50% 0 / 72px 96px, linear-gradient(270deg, #4a0e18, #74202f 60%, #5d1420); }
+/* scooped on the outside only: inside, the two covers meet edge to edge */
+.inv-cover-l { left: 0; --scoop: radial-gradient(var(--c) at 0 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(var(--c) at 0 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat; } .inv-cover-r { --scoop: radial-gradient(var(--c) at 100% 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(var(--c) at 100% 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat; }
+.inv-cover-l { box-shadow: inset -2px 0 #e2b85a, inset -16px 0 18px -10px #2a050c99; } .inv-cover-r { box-shadow: inset 2px 0 #e2b85a, inset 16px 0 18px -10px #2a050c99; } .inv-cover-r { right: 0; transform-origin: 100% 50%; background: var(--brocade) 50% 0 / 72px 96px, linear-gradient(270deg, #4a0e18, #74202f 60%, #5d1420); }
 .inv-cover::after { content: ""; position: absolute; inset: 9px 0 9px 9px; border: 1.5px solid #e2b85a; border-right: 0; box-shadow: inset 4px 4px 0 -3px #0000, 0 0 0 1px #0000; outline: 1px solid #f0d79c55; outline-offset: -6px; } .inv-cover-r::after { inset: 9px 9px 9px 0; border: 1.5px solid #e2b85a; border-left: 0; }
 .inv-people > * { position: absolute; bottom: 0; z-index: 3; --couple-h: 25cqh; } .inv-him { left: -2px; } .inv-her { right: -2px; }
 /* room on either side: they stand next to the card and greet */
@@ -135,7 +140,7 @@
 .blessing > p { position: relative; font-family: var(--font-hindi); font-size: clamp(1.6rem, 6.4vw, 2.1rem); line-height: 1.5; color: var(--maroon); margin-top: .5rem; text-shadow: 0 0 14px #fff6e0, 0 0 5px #fff6e0; }
 
 /* hanging brocade banners */
-.banners { position: relative; z-index: 6; display: grid; gap: 3.1rem; width: min(100%, 24rem); margin: 2.4rem auto 0; perspective: 1100px; }
+.banners { position: relative; z-index: 6; display: grid; gap: 3.1rem; width: min(100%, 24rem); margin: 3.7rem auto 0; perspective: 1100px; }
 .ban { --v: 26px; --cloth: #6d1b29; --deep: #430c16; position: relative; } .ban-emerald { --cloth: #1b6350; --deep: #0d382c; } .ban-neel { --cloth: #2d5580; --deep: #162f4d; }
 .ban-rod { position: absolute; left: -9px; right: -9px; top: -7px; height: 11px; border-radius: 11px; background: linear-gradient(#fbe7b4, #d9a944 40%, #7a5210); box-shadow: 0 5px 8px -2px #35070f88; z-index: 2; } .ban-rod::before, .ban-rod::after { content: ""; position: absolute; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fff0c4, #d9a944 45%, #7a5210); } .ban-rod::before { left: -7px; } .ban-rod::after { right: -7px; }
 /* the cords each banner hangs by */

@@ -1,6 +1,6 @@
 /** Every picture the palace needs. `def` becomes #defines for the scene, `fine` is the size in pixels where it differs from the usual one. */
 const DUSK = { NIGHT: 1, SUN: "vec3(-.5,.35,.6)", SUNC: "vec3(.42,.30,.42)" };
-const HALL = { SUN: "vec3(.80,.50,.22)", SUNC: "vec3(14.,9.6,6.0)", SKYK: 2.3, FARZ: 45, NL: 5 };
+const HALL = { SUN: "vec3(.80,.50,.22)", SUNC: "vec3(14.,9.6,6.0)", SKYK: 2.3, FARZ: 45, NL: 5, VISTA: ".34" };
 const AL = { ALPHA: 1, BOUNCE: 3 };
 const EVE = { EVENING: 1, SUN: "vec3(-.92,.25,-.20)", SUNC: "vec3(1.0,.55,.31)", SKYK: ".42", NL: 9, FARZ: 190, BOUNCE: 3, EMC: ".7", EMS: "2." };
 const RESORT = { file: "resort.glsl", bloom: .6, exp: 1.6, signs: [["कृष्णा रिसोर्ट", "bold 170px 'Nirmala UI'"]] };

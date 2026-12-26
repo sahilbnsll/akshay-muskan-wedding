@@ -75,7 +75,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Turmeric, marigolds and mischief. Family and friends bless the couple, one golden handful at a time.",
     date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Yellow, and nothing you are too fond of",
     outfits: { groom: "a turmeric-yellow kurta with a marigold garland", bride: "a yellow lehenga with gota flowers and fresh-flower jewellery" },
-    colors: { accent: "#a35a00", deep: "#6b3a05", glow: "#ffe08a" }, ...assets("haldi"), floor: { tall: 15.5, wide: 13 },
+    colors: { accent: "#a35a00", deep: "#5a2f04", glow: "#ffe08a" }, ...assets("haldi"), floor: { tall: 15.5, wide: 13 },
     activity: { kind: "haldi", label: "Splash the haldi" }, petals: "marigold",
   },
   {

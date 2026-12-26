@@ -71,22 +71,28 @@ layout(location=0) out vec4 O; layout(location=1) out vec4 OB;
 uniform sampler2D G,GN,MK; uniform vec2 GR; uniform int PASS; // PASS > 0: only where the first pass found an edge
 /** The soft light at a point: neighbours in the small picture that lie on the same surface. */
 vec3 soft(vec2 u,vec3 p,vec3 n){ vec2 g=u*GR-.5,i=floor(g); vec3 s=vec3(0); float w=0.; for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){ vec2 c=i+vec2(x,y); if(any(lessThan(c,vec2(0)))||any(greaterThanEqual(c,GR)))continue; vec4 N=texelFetch(GN,ivec2(c),0); if(N.w>FARZ*1.5)continue; vec3 a,b; cam((c+.5)/GR,a,b); vec3 e=a+b*N.w-p; vec2 d=c-g; float k=exp(-dot(d,d)*.42)*exp(-abs(dot(e,n))*9.-dot(e,e)*.10)*(.02+pow(max(dot(n,N.xyz),0.),6.))+1e-6; s+=k*texelFetch(G,ivec2(c),0).rgb; w+=k; } return w>0.?s/w:textureLod(G,u,5.).rgb; }
-float shade1(vec3 o,vec3 l,float mx,float k,int st){ float r=1.,t=.02,ph=1e9; for(int i=0;i<st;i++){ float h=map(o+l*t).x; if(h<.0006)return 0.; float y=h*h/(2.*ph),d=sqrt(max(h*h-y*y,0.)); r=min(r,k*d/max(.01,t-y)+.02); ph=h; t+=clamp(h*.72,.012+.002*t,.55+.05*t); if(t>mx)return smoothstep(0.,1.,r); } return smoothstep(.0,1.,r)*step(mx*.6,t); }
+float shade1(vec3 o,vec3 l,float mx,float k,int st){ float r=1.,t=.02,ph=1e9; for(int i=0;i<st;i++){ float h=map(o+l*t).x; if(h<.0006)return 0.; float y=h<1.75*ph?h*h/(2.*ph):0.,d=sqrt(max(h*h-y*y,0.)); r=min(r,k*d/max(.01,t-y)+.02); ph=h; t+=clamp(h*.72,.012+.002*t,.55+.05*t); if(t>mx)return smoothstep(0.,1.,r); } return smoothstep(.0,1.,r)*step(mx*.6,t); }
 float occ(vec3 p,vec3 n){ float a=0.,s=1.; for(int i=0;i<4;i++){ float h=.025+.11*float(i*i)*.45; a+=(h-map(p+n*h).x)*s; s*=.62; } return clamp(1.-1.55*a,0.,1.); }
 vec3 lamps(vec3 p,vec3 n,vec3 rd,float sp,float ro){ vec3 L=vec3(0);
 #if NL>0
   for(int i=min(F,0);i<NL;i++){ vec4 l=light(i); vec3 d=l.xyz-p; float d2=dot(d,d),dd=sqrt(d2); vec3 u=d/dd; float c=max(dot(n,u),0.),a=l.w/(d2+.3); if(c*a<.012)continue; float s=c*a>.05?shade1(p,u,dd-.35,9.,34):.8; vec3 hv=normalize(u-rd); L+=LIGHTC*a*s*(c+sp*pow(max(dot(n,hv),0.),mix(400.,12.,ro))*6.); }
 #endif
   return L; }
+#ifdef VISTA
+/** The garden seen through the hall's far door is held back, as a photographer would, so it is not a white hole. */
+vec3 held(vec3 c,vec3 o,vec3 d,float z){ float t=(-12.7-o.z)/d.z; vec3 p=o+d*t; return z<-12.82&&t>0.&&abs(p.x)<2.&&p.y<4.9?c*VISTA:c; }
+#else
+#define held(c,o,d,z) (c)
+#endif
 /** Light coming back along a ray, for reflections: one hit, plain light. */
-vec3 seen(vec3 o,vec3 d,vec3 amb){ float t,m; if(!hit(o,d,FARZ*.7,110,t,m))return sky(d,true); vec3 p=o+d*t,n=nrm(p,.004); if(dot(n,d)>0.)n=-n; Mat k=SHADE(m,p,n); vec3 L=amb*(.75+.35*n.y);
+vec3 seen(vec3 o,vec3 d,vec3 amb){ float t,m; if(!hit(o,d,FARZ*.7,110,t,m))return held(sky(d,true),o,d,-99.); vec3 p=o+d*t,n=nrm(p,.004); if(dot(n,d)>0.)n=-n; Mat k=SHADE(m,p,n); vec3 L=amb*(.75+.35*n.y);
 #ifndef NOSUN
   { vec3 l=normalize(SUN); float c=dot(n,l); if(c>0.)L+=SUNC*c*shade1(p+n*.01,l,20.,14.,26); }
 #endif
 #if NL>0
   for(int i=min(F,0);i<NL;i++){ vec4 l=light(i); vec3 v=l.xyz-p; float d2=dot(v,v); L+=LIGHTC*l.w*max(dot(n,v),0.)/sqrt(d2)/(d2+.3)*.7; }
 #endif
-  return k.em+k.c*L; }
+  return held(k.em+k.c*L,o,d,p.z); }
 vec3 tone(vec3 x){ x*=EXPO; x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); x=clamp(x,0.,1.); x=pow(x,vec3(1./2.2)); x=mix(x,x*x*(3.-2.*x),.28); float l=dot(x,vec3(.3,.59,.11)); return clamp(mix(vec3(l),x,1.06),0.,1.); }
 void main(){
   if(PASS>0&&texelFetch(MK,ivec2(gl_FragCoord.xy),0).x<.5)discard;
@@ -95,7 +101,7 @@ void main(){
 #ifdef ALPHA
     O=vec4(0); return;
 #else
-    O=vec4(tone(sky(rd,true)),1); return;
+    O=vec4(tone(held(sky(rd,true),ro,rd,-99.)),1); return;
 #endif
   }
   float cw=CW; vec3 p=ro+rd*t,n=nrm(p,.0011+.00012*t); if(dot(n,rd)>0.)n=-n; CW=cw; Mat k=SHADE(m,p,n); vec3 g=n; n=RELIEF(m,p,n,t);
@@ -120,7 +126,7 @@ void main(){
     if(k.sp>.045&&sun>.001){ vec3 hv=normalize(l-rd); C+=SUNC*k.sp*pow(max(dot(n,hv),0.),mix(220.,14.,k.ro))*1.4; }
 #endif
   }
-  C+=k.em;
+  C+=k.em; C=held(C,ro,rd,p.z);
 #if !defined(ALPHA)&&SCENE==4
   C=mix(C,mix(sky(normalize(vec3(rd.x,.10,rd.z)),false),amb,.2),(1.-exp(-max(t-17.,0.)*.0075))*.7); // air between here and the far wall
 #endif

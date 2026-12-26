@@ -91,7 +91,13 @@ vec2 map(vec3 p){
   float b=arch(vec2(zc,p.y),1.30,3.25); d=max(max(abs(ax-2.62)-.17,-b),3.22-p.y); d=max(d,abs(p.z+1.2)-11.2); U(r,d,2.); U(r,max(max(length(vec2(b-.03,abs(ax-2.62)-.18))-.03,3.22-p.y),abs(p.z+1.2)-11.),3.);
   U(r,max(max(abs(p.y-6.35)-.22,abs(abs(ax-2.62)-.19)-.02),abs(p.z)-12.),17.);
   U(r,pil(vec3(ax-2.62,p.y,z),3.25,.27),2.); 
-  float o=arch(vec2(zc,p.y),.95,2.3); U(r,max(max(abs(ax-6.2)-.2,-o),-1.),10.); U(r,length(vec2(o-.04,ax-5.99))-.035,3.);
+  float o=arch(vec2(zc,p.y),.95,2.3); 
+#ifdef VISTA
+  o=max(o,-20.); U(r,max(max(abs(ax-6.2)-.2,-o),-12.7-p.z),10.);
+#else
+  U(r,max(max(abs(ax-6.2)-.2,-o),-1.),10.);
+#endif
+  U(r,length(vec2(o-.04,ax-5.99))-.035,3.);
   float e=arch(p.xy,1.75,3.0); U(r,max(abs(p.z+12.6)-.2,-e),10.); U(r,length(vec2(e-.05,p.z+12.38))-.06,3.);
 #ifdef REC
   vec3 c=vec3(p.x,p.y-4.55,repc(p.z+2.8,6.4,1.)); { CT=CW; vec2 q=chand(c,.78); if(q.x<r.x)r=q; else CW=CT; }
@@ -100,6 +106,17 @@ vec2 map(vec3 p){
   U(r,max(abs(p.z+12.1+.10*sin(p.x*7.))-.05,ax-1.9)*.6,4.);
 #else
   { vec3 c=vec3(p.x,p.y-6.8,repc(p.z-.4+3.2,3.2,3.)); CT=CW; vec2 q=lantern(c,.62); if(length(c+vec3(0,1.,0))<1.6){ if(q.x<r.x)r=q; else CW=CT; } else U(r,length(c+vec3(0,1.,0))-1.3,3.); }
+#endif
+#ifdef VISTA
+  // what the far door looks out on: a garden walk to a pavilion
+  if(p.z<-12.){
+    CT=CW; vec2 k=chh(vec3(p.x,p.y-.42,p.z+29.),1.7,1.,13.); if(k.x<r.x)r=k; else CW=CT;
+    U(r,bx(p-vec3(0,.2,-29.),vec3(2.6,.22,2.6),.02),2.); U(r,bx(p-vec3(0,.09,-26.),vec3(1.6,.1,.6),.02),2.);
+    vec3 h=vec3(ax-2.45,p.y,p.z+19.6); float hb=bx(h-vec3(0,.2,0),vec3(.95,.22,5.2),.06);
+    if(hb<.5){ U(r,leafy(p,hb+.06*bump(p,7.),.15)*.7,16.); vec2 id=clamp(round(h.xz/.34),vec2(-2,-14),vec2(2,14)); vec3 g=vec3(h.x-id.x*.34+.07*(h21(id+5.)-.5),h.y-.47-.10*h21(id),h.z-id.y*.34+.07*(h21(id+8.)-.5)); U(r,marig(g.xzy,.150+.03*h21(id+1.),h21(id)*9.)*.8,h21(id+3.)>.5?19.:21.); } else U(r,hb-.28,16.);
+    { vec3 t=vec3(ax-3.7,p.y-1.8,p.z+27.); float d=(length(t*vec3(1.,.40,1.))-.70)*.8; if(d<.4)U(r,leafy(p,d+.07*bump(p,5.),.16)*.7,16.); else U(r,d-.2,16.); }
+    U(r,bx(p-vec3(0,1.7,-34.4),vec3(9.,1.7,.2),0.),1.); U(r,max(mer(vec2(p.x,p.y-3.4),.5),abs(p.z+34.4)-.12),13.);
+  }
 #endif
   return r;
 }
