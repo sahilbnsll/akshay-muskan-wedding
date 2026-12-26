@@ -11,3 +11,7 @@ scripts/palace/out/
 
 # untouched originals sent by the couple
 /photos-original/
+
+# test browsers and temporary pages
+/p[0-9]*/
+/src/app/zz-*/
