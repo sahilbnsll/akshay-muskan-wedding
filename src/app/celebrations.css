@@ -128,8 +128,8 @@
 
 /* ───────── small phones: the same invitation, folded tighter ───────── */
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) {
-  .cstage { --bar: 74px; } .cs-title { top: calc(var(--nav-h) + var(--bar) + .4svh + env(safe-area-inset-top)); } .cs-name { font-size: clamp(2.5rem, 9svh, 4rem); } .cs-tag { margin-top: .3rem; font-size: 1.0625rem; } .cs-title .heading-hindi { font-size: 1.2rem; } .lamps { margin-top: .8rem; }
-  .cs-couple { --couple-h: min(var(--sh) * .41, 94cqw, 41cqh); }
+  .cstage { --bar: 74px; } .cs-bar button { padding-top: 6px; } .cs-bar li + li::before { top: 26px; } .cb-name { margin-top: 4px; } .cs-title { top: calc(var(--nav-h) + var(--bar) + .4svh + env(safe-area-inset-top)); } .cs-name { font-size: clamp(2.5rem, 9svh, 4rem); } .cs-tag { margin-top: .3rem; font-size: 1.0625rem; } .cs-title .heading-hindi { font-size: 1.2rem; } .lamps { margin-top: .8rem; }
+  .cs-couple { --couple-h: min(var(--sh) * .41, 94cqw, 41cqh); } .cs-act { gap: 0; padding-bottom: calc(1px + var(--safe-b)); } .cstage .cs-act .rbtn { min-height: 44px; padding-block: .3rem; }
   .cs-panel { --crown: 46px; } .cp-head { padding: calc(var(--crown) - 7px) 1.1rem .6rem; } .cstage .cs-panel h3 { font-size: 1.7rem; } .cs-desc { font-size: 1.0625rem; line-height: 1.28; margin-top: .1rem; } .cp-body { padding: .85rem 1.1rem 0; } .cp-facts { gap: .3rem 1rem; line-height: 1.2; } .cp-acts { margin-top: .5rem; } .cstage .cp-acts .rbtn { min-height: 44px; } .cp-likely { margin-top: .35rem; } }
 
 /* ───────── a phone on its side: the couple on the left, words and details on the right ───────── */
@@ -144,8 +144,8 @@
   .cs-act { margin-left: auto; margin-right: var(--safe-r); width: var(--col); align-items: center; gap: 0; padding: 0 0 .3rem; }
   .cs-pin { align-items: center; justify-content: flex-end; padding: calc(var(--nav-h) + var(--bar) + 2px) max(.8rem, env(safe-area-inset-right)) 4px 0; }
   .cs-panel { --crown: 0px; width: 55vw; max-height: calc(100svh - var(--nav-h) - var(--bar) - 6px); transform-origin: 50% 50%; }
-  .cp-crown { display: none; } .cp-head { padding: .5rem 1rem .4rem 3.7rem; text-align: left; -webkit-mask: none; mask: none; border-top: 2px solid var(--champagne); } .cp-emblem { left: .9rem; top: 50%; width: 38px; translate: 0 -50%; } .cstage .cs-panel h3 { font-size: 1.45rem; } .cs-desc { font-size: 1rem; line-height: 1.2; margin: 0; }
-  .cp-body { padding: .75rem 1rem 0; } .cp-facts { gap: .2rem 1rem; font-size: 1rem; line-height: 1.18; } .cp-facts dd { font-size: 1rem; } .cp-acts { margin-top: .4rem; } .cstage .cp-acts .rbtn { min-height: 44px; padding-block: .3rem; } .cp-note { min-height: 32px; } .cp-note .textlink { min-height: 44px; margin-block: -6px; } .cp-likely { min-height: 0; margin-top: .25rem; } }
+  .cp-crown { display: none; } .cp-head { padding: .35rem 1rem .25rem 3.7rem; text-align: left; -webkit-mask: none; mask: none; border-top: 2px solid var(--champagne); } .cp-emblem { left: .9rem; top: 50%; width: 38px; translate: 0 -50%; } .cstage .cs-panel h3 { font-size: 1.45rem; } .cs-desc { font-size: 1rem; line-height: 1.2; margin: 0; }
+  .cp-body { padding: .65rem 1rem 6px; } .cp-facts { gap: .1rem 1rem; font-size: 1rem; line-height: 1.16; } .cp-facts dd { font-size: 1rem; } .cp-acts { margin-top: .4rem; } .cstage .cp-acts .rbtn { min-height: 44px; padding-block: .3rem; } .cp-note { min-height: 32px; } .cp-note .textlink { min-height: 44px; margin-block: -6px; } .cp-likely { min-height: 0; margin-top: .25rem; } }
 
 /* ───────── the sacred fire ───────── */
 .agni { position: absolute; left: 50%; bottom: calc(var(--couple-h) * -.03); width: calc(var(--couple-h) * .19); aspect-ratio: 1 / 1.55; translate: -50% 0; z-index: 2; pointer-events: none; scale: var(--boost, 1); transform-origin: 50% 100%; transition: scale .8s; }

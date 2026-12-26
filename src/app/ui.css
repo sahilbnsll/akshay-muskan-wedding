@@ -178,7 +178,7 @@
 .heading, .ocard, .btn-row, .fin-text, .page, .guide-says, .vmodel { z-index: 6; } .btn-row, .vmodel { position: relative; }
 
 /* ───────── the locked room ───────── */
-.lost-lamp { position: absolute; top: calc(var(--nav-h) * -1); width: clamp(44px, 13vw, 92px); left: 5%; } .lost-lamp + .lost-lamp { left: auto; right: 5%; animation-delay: -3s; } .lost-text .rbtn { margin-top: 1.4rem; position: relative; z-index: 6; }
+.lost-lamp { position: absolute; top: calc(var(--nav-h) * -1); width: 92px; left: 13%; } .lost-lamp + .lost-lamp { left: auto; right: 13%; animation-delay: -3s; } @media (max-width: 999px) { .lost-lamp { display: none; } } /* on a phone the header needs those corners */ .lost-text .rbtn { margin-top: 1.4rem; position: relative; z-index: 6; }
 
 /* ───────── a phone on its side ───────── */
 @media (min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4) {

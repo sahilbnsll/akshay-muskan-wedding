@@ -54,10 +54,10 @@ vec2 map(vec3 p){
     U(r,max(length(vec2(a1-.05,p.z-.02))-.035,3.4-ax),3.); float bq=b2(vec2(sx,p.y-1.45),vec2(1.15,1.42)); U(r,max(max(max(bq,-a1),abs(p.z-.01)-.025),3.4-ax),10.);
   } else U(r,wd,1.);
   if(ax>3.){ U(r,bx(vec3(ax-13.8,p.y-4.41,p.z-.2),vec3(10.4,.07,.5),.02),1.); U(r,bx(vec3(ax-13.8,p.y-3.14,p.z-.01),vec3(10.4,.13,.06),.01),17.);
-    vec3 j=vec3(wx-2.7*clamp(round(wx/2.7),-1.,5.),p.y-4.45,p.z); if(length(j-vec3(0,1.,0))<2.6){ CT=CW; vec2 q=jha(j,.60,1.); if(q.x<r.x)r=q; else CW=CT; } else U(r,length(j-vec3(0,1.,0))-2.2,1.);
+    float jk=clamp(round(wx/2.7),-1.,5.); vec3 j=vec3(wx-2.7*jk,p.y-4.45,p.z); if(jk==1.||jk==2.)U(r,max(jk<1.5?ax-7.45:13.85-ax,.2),1.); /* none behind the towers */ else if(length(j-vec3(0,1.,0))<2.6){ CT=CW; vec2 q=jha(j,.60,1.); if(q.x<r.x)r=q; else CW=CT; } else U(r,length(j-vec3(0,1.,0))-2.2,1.);
     U(r,max(max(mer(vec2(p.x,p.y-7.5),.56),abs(p.z+.2)-.12),3.4-ax),2.); }
   // corner towers
-  vec3 t=vec3(ax-10.6,p.y,p.z+.2); float tq=length(t.xz); if(tq<3.){ float td=max(tq-1.45-.03*cos(atan(t.z,t.x)*16.),abs(p.y-4.)-4.9)*.8; U(r,td,1.); U(r,max(length(vec2(tq-1.5,rep(p.y-3.2,2.9)))-.12,p.y-9.4),p.y>8.?3.:2.); CT=CW; vec2 q=dome(t-vec3(0,8.9,0),1.35); if(q.x<r.x)r=vec2(q.x,q.y>.5?3.:13.); else CW=CT; } else U(r,tq-2.8,1.);
+  vec3 t=vec3(ax-10.6,p.y,p.z-.9); float tq=length(t.xz); if(tq<3.){ float td=max(tq-1.45-.03*cos(atan(t.z,t.x)*16.),abs(p.y-4.)-4.9)*.8; U(r,td,1.); U(r,max(length(vec2(tq-1.5,rep(p.y-3.2,2.9)))-.12,p.y-9.4),p.y>8.?3.:2.); CT=CW; vec2 q=dome(t-vec3(0,8.9,0),1.35); if(q.x<r.x)r=vec2(q.x,q.y>.5?3.:13.); else CW=CT; } else U(r,tq-2.8,1.);
   // lamps beside the doors
   vec3 l=vec3(ax-2.28,p.y-3.35,p.z-.95); if(length(l+vec3(0,.7,0))<1.6){ CT=CW; vec2 q=lantern(l,.46); if(q.x<r.x)r=q; else CW=CT; U(r,bx(l-vec3(0,.02,-.22),vec3(.025,.025,.24),.01),3.);} else U(r,length(l+vec3(0,.7,0))-1.3,3.);
   return r;

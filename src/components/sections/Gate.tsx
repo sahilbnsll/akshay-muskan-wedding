@@ -105,11 +105,11 @@ export function Gate() {
       .to(seal, { y: 0, scale: 1, duration: 1.05, ease: "power3.inOut" }, 2.85)
       // the words, one calm line after another
       .set(q(".inv-words"), { visibility: "visible" }, 3.2)
-      .from(q(".inv-line"), { y: 14, opacity: 0, duration: 0.85, stagger: 0.2 }, 3.35)
+      .from(q(".inv-line"), { y: 14, opacity: 0, duration: 0.85, stagger: 0.19 }, 3.65)
       .from(q(".inv-him"), { xPercent: -60, opacity: 0, duration: 1.3 }, 3.5)
       .from(q(".inv-her"), { xPercent: 60, opacity: 0, duration: 1.3 }, 3.6)
       // opacity only: the Tab key can reach it from the start, but a finger cannot press what it does not see yet
-      .set(q(".inv-enter"), { pointerEvents: "none" }, 0).from(q(".inv-enter"), { y: 14, opacity: 0, duration: 0.7 }, 4.75).set(q(".inv-enter"), { pointerEvents: "auto" }, 4.95);
+      .set(q(".inv-enter"), { pointerEvents: "none" }, 0).from(q(".inv-enter"), { y: 14, opacity: 0, duration: 0.7 }, 5).set(q(".inv-enter"), { pointerEvents: "auto" }, 5.2);
   }
   /** A tap anywhere, or any key, brings the rest of the invitation at once. The second half of a double tap does not count. */
   const skip = () => { const t = show.current; if (state === "open" && !stage.opened && t?.isActive() && t.time() > 0.5) gsap.to(t, { timeScale: 9, duration: 0.25, overwrite: true }); };
