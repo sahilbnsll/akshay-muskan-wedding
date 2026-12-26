@@ -9,7 +9,7 @@ const rooms = ["gate", "hall", "court", "lake", "lagun", "bhaat", "haldi", "mehe
 const jobs = [
   ...rooms.flatMap((n) => Object.entries(SIZES).flatMap(([s, ws]) => ws.map((w, i) => [`${n}-${s}`, `${BG}/${n === "phere" ? "phera" : n}-${s}${i ? "-m" : ""}.webp`, i ? 74 : 72, w]))),
   ...["door", "portal", "slab", "jharokha", "chandelier", "lantern", "frame-tall", "frame-wide", "frame-square"].map((n) => [n, `${EL}/${n}.webp`, 84, 0]),
-  ["flowers", "public/assets/decor/flowers.webp", 80, 1024], ["marigold-turn", "public/assets/decor/marigold-turn.webp", 80, 2048],
+  ["props", "public/assets/decor/props.webp", 82, 1536], ["flowers", "public/assets/decor/flowers.webp", 80, 1024], ["marigold-turn", "public/assets/decor/marigold-turn.webp", 80, 2048],
 ].filter(([n]) => new RegExp(filter).test(n));
 const missing = new Set(), done = [], time = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
 async function one([name, out, quality, width]) {

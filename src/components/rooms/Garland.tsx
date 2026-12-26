@@ -13,3 +13,6 @@ const toran = (swags: number, drop: number) => (w: number): Rope[] => {
 export const Garland = ({ swags = 4, drop = 3, className = "" }: { swags?: number; drop?: number; className?: string }) => (
   <span className={`swag ${className}`} style={{ aspectRatio: `${swags * 100} / ${56 + drop * 17}` }} aria-hidden><LivingGarland ropes={toran(swags, drop)} /></span>
 );
+
+/** A row of swags right across the page, as many as fit. */
+export const GarlandRow = () => <span className="garland-row" aria-hidden><LivingGarland ropes={(w) => toran(Math.max(3, Math.round(w / 118)), 3)(w)} room={24} /></span>;

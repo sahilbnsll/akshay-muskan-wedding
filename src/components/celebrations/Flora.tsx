@@ -2,34 +2,10 @@
 import { memo } from "react";
 import type { Pin, Rope } from "@/lib/garland";
 import { LivingGarland } from "../LivingGarland";
-import type { Bloom, World } from "./worlds";
+import type { World } from "./worlds";
 
 const f = (n: number) => +n.toFixed(1);
-const TAU = Math.PI * 2;
-
-/** A ruffled petal ring: n little bumps on a circle. */
-function ruffle(r: number, n: number, turn = 0, puff = 0.62) {
-  const at = (i: number) => { const a = (i / n) * TAU + turn; return [f(Math.cos(a) * r), f(Math.sin(a) * r)]; };
-  const bump = f(2 * r * Math.sin(Math.PI / n) * puff);
-  return `M${at(0)}` + Array.from({ length: n }, (_, i) => `A${bump} ${bump} 0 0 1 ${at(i + 1)}`).join("") + "Z";
-}
-const Marigold = ({ id, c }: { id: string; c: [string, string, string, string] }) => (
-  <g id={id}>
-    <path d={ruffle(9, 14)} fill={c[0]} /><path d={ruffle(7.6, 13, 0.2)} fill={c[1]} /><path d={ruffle(5.9, 11, 0.5)} fill={c[2]} /><path d={ruffle(4.2, 9, 0.1)} fill={c[1]} /><path d={ruffle(2.5, 7, 0.4)} fill={c[3]} />
-    <circle r="10.4" fill="url(#cf-ball)" />
-  </g>
-);
-const Rose = ({ id, c }: { id: string; c: [string, string, string] }) => (
-  <g id={id}>
-    <path d={ruffle(7.6, 5, 0, 0.7)} fill={c[0]} /><path d={ruffle(6.4, 5, 0.6, 0.68)} fill={c[1]} /><path d={ruffle(4.6, 5, 0.1, 0.68)} fill={c[2]} /><path d={ruffle(3, 4, 0.7, 0.7)} fill={c[1]} />
-    <path d="M.4-1.3C2-1.2 2.3.8 1 1.5-.8 2.4-2.6.9-2.2-1-1.7-3 1.2-3.7 3-2.3" fill="none" stroke={c[0]} strokeWidth=".8" strokeLinecap="round" /><circle r="10" fill="url(#cf-ball)" />
-  </g>
-);
-const Pom = ({ id, c }: { id: string; c: [string, string] }) => (
-  <g id={id}><path d={ruffle(8.4, 24, 0, 0.8)} fill={c[1]} /><path d={ruffle(6.6, 19, 0.2, 0.8)} fill={c[0]} /><path d={ruffle(3.6, 11, 0, 0.8)} fill={c[1]} opacity=".55" /><circle r="9.6" fill="url(#cf-ball)" /></g>
-);
-
-/** The drawings every garland, arch and flower heap below is made of. Mounted once, never seen itself. */
+/** Brass, clay and flames for the small things in the corners. Mounted once, never seen itself. */
 export const FloraDefs = memo(function FloraDefs() {
   return (
     <svg width="0" height="0" className="flora-defs" aria-hidden>
@@ -42,29 +18,14 @@ export const FloraDefs = memo(function FloraDefs() {
         <radialGradient id="cf-fire" cx=".5" cy=".72" r=".62"><stop stopColor="#fffbe0" /><stop offset=".4" stopColor="#ffd452" /><stop offset=".8" stopColor="#ff8a1c" /><stop offset="1" stopColor="#e8490f" /></radialGradient>
         <radialGradient id="cf-glow"><stop stopColor="#ffd98a" stopOpacity=".75" /><stop offset="1" stopColor="#ffb347" stopOpacity="0" /></radialGradient>
         <radialGradient id="cf-pearl" cx=".34" cy=".3" r=".8"><stop stopColor="#fff" /><stop offset=".45" stopColor="#f7e3b4" /><stop offset="1" stopColor="#a87b35" /></radialGradient>
-        <linearGradient id="cf-leafg" x1="0" x2="1"><stop stopColor="#5f9a4a" /><stop offset=".49" stopColor="#3f7d3c" /><stop offset=".51" stopColor="#2c6433" /><stop offset="1" stopColor="#1f4f2b" /></linearGradient>
-
-        <Marigold id="cf-marigold" c={["#c9510c", "#f0831b", "#ffa92f", "#d8620f"]} />
-        <Marigold id="cf-gold" c={["#d98a0c", "#f8b41c", "#ffd84e", "#ec9a12"]} />
-        <Marigold id="cf-ivory" c={["#d9c39a", "#f4e6c8", "#fffaf0", "#e3c98f"]} />
-        <Rose id="cf-rose" c={["#7c1024", "#b3203a", "#d4455a"]} /><Rose id="cf-coral" c={["#a83a1c", "#e2613f", "#fa9c7a"]} /><Rose id="cf-blush" c={["#c9767a", "#eba8a2", "#f9d2c6"]} />
-        <Pom id="cf-pom-pink" c={["#f0508e", "#c21c5f"]} /><Pom id="cf-pom-teal" c={["#2fb3a8", "#0f7772"]} /><Pom id="cf-pom-violet" c={["#a06cd0", "#663a99"]} /><Pom id="cf-pom-sun" c={["#ffce3d", "#ec9a10"]} />
-        <g id="cf-pearl-b"><circle r="4.2" fill="url(#cf-pearl)" /></g>
-        <g id="cf-jasmine">{[0, 72, 144, 216, 288].map((a) => <path key={a} transform={`rotate(${a})`} d="M0 0C-4.6-2-4.2-8 0-9.2 4.2-8 4.6-2 0 0Z" fill="#fffdf4" stroke="#cfd6ae" strokeWidth=".5" />)}<circle r="2.1" fill="#e9c659" /></g>
-        <g id="cf-leaf"><path d="M0 0C7.5 5 8 16 0 26-8 16-7.5 5 0 0Z" fill="url(#cf-leafg)" /><path d="M0 2V23M0 7l3.6 2.7M0 7l-3.6 2.7M0 12l3.8 2.7M0 12l-3.8 2.7M0 17l2.6 2M0 17l-2.6 2" stroke="#a9cf83" strokeOpacity=".55" strokeWidth=".7" fill="none" /></g>
         <g id="cf-flame"><circle cy="-9" r="22" fill="url(#cf-glow)" /><path d="M0-22C5-14 6.5-9.5 5-4.5 3.8-.8 2 0 0 0S-3.8-.8-5-4.5C-6.5-9.5-5-14 0-22Z" fill="url(#cf-fire)" /></g>
-        <g id="cf-bell"><path d="M0 0v5M-1 5h2C5 6 5.5 12 6.5 17c.5 2 2 3 3 4H-9.5c1-1 2.5-2 3-4C-5.5 12-5 6-1 5Z" fill="url(#cf-brass)" /><path d="M-9.5 21h19v2.2h-19Z" fill="#8a5f16" /><circle cy="25.5" r="2.6" fill="#c98f34" /></g>
         <g id="cf-tassel"><circle cy="3.5" r="3.8" fill="url(#cf-pearl)" /><path d="M-4 7h8l3 21H-7Z" fill="currentColor" /><path d="M-4 7h8l.6 3.5h-9.2Z" fill="#f3cf6c" /><path d="M-2.5 12-4.5 28M0 12V28M2.5 12l2 16" stroke="#0004" strokeWidth=".9" /></g>
-        <g id="cf-drop"><path d="M0 0C4.5 7 6 11 5 15 4 19 2 20.5 0 20.5S-4 19-5 15C-6 11-4.5 7 0 0Z" fill="#fff3d2" fillOpacity=".82" /><path d="M0 0C4.5 7 6 11 5 15 4 19 2 20.5 0 20.5Z" fill="#d9a94f" fillOpacity=".55" /><path d="M-2 9c-1 3-1 5 .4 7" stroke="#fff" strokeWidth="1.2" fill="none" strokeLinecap="round" /></g>
         <g id="cf-diya"><path d="M-27-12c0 11 12 18 27 18s27-7 27-18c-9 4-45 4-54 0Z" fill="url(#cf-clay)" /><ellipse cy="-12" rx="27" ry="6.5" fill="#5a2210" /><ellipse cy="-11.5" rx="22" ry="4.2" fill="#e8a33a" /><path d="M-22-3c9 5 35 5 44 0" fill="none" stroke="#ffe3a0" strokeWidth="1.6" strokeDasharray=".1 4" strokeLinecap="round" /><use href="#cf-flame" transform="translate(0 -13) scale(1.15)" /></g>
       </defs>
     </svg>
   );
 });
 
-const idOf = (b: Bloom) => `#cf-${b === "pearl" ? "pearl-b" : b}`;
-/** One flower. Leaves hang from their stem, everything else sits on its middle. */
-export const Flower = ({ b, x, y, s = 1, r = 0 }: { b: Bloom; x: number; y: number; s?: number; r?: number }) => <use href={idOf(b)} transform={`translate(${f(x)} ${f(y)}) rotate(${f(r)}) scale(${s.toFixed(2)})`} />;
 
 /** The edge of a cusped arch, from its point down to the straight jamb. */
 function edgeOf(foils: number) {
