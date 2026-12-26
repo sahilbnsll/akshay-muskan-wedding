@@ -9,7 +9,7 @@ import { InvitationCard } from "../opening/InvitationCard";
 import { PetalAnimation, shower } from "../PetalAnimation";
 import { PalaceButton } from "../palace/pieces";
 
-const P = "/assets/palace/";
+const P = "/assets/palace/", WALL = "/assets/backgrounds/palace/gate-";
 const SEEN = "palace:entered";
 const { couple, gate } = wedding;
 /** Remembers, while moving between pages, that the guest is already inside: no flash of the gate on the way back. */
@@ -67,8 +67,11 @@ export function Gate() {
     if (entered) return;
     entered = true;
     try { sessionStorage.setItem(SEEN, "1"); } catch { /* the gate will simply greet them again */ }
+    const el = root.current!, q = gsap.utils.selector(el);
+    // after an early tap the doors already stand ajar (opening.css): the swing goes on from there
+    const ajar = Math.round((Math.acos(Math.min(1, new DOMMatrix(getComputedStyle(q(".gate-door-l")[0]).transform).m11)) * 180) / Math.PI) || 0;
     flushSync(() => setState("open"));
-    const el = root.current!, q = gsap.utils.selector(el), paper = card.current!;
+    const paper = card.current!;
     paper.focus({ preventScroll: true });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     show.current?.kill();
@@ -82,8 +85,8 @@ export function Gate() {
       .fromTo(q(".inv-card"), { y: down, scale: small, opacity: 0 }, { y: down * 0.86, scale: small * 1.12, opacity: 1, duration: 0.9, ease: "power1.out" }, 0.75)
       .set(seal, { y: toMiddle, scale: 1.55 }, 0)
       .to(q(".gate-title, .gate-cta"), { autoAlpha: 0, y: -18, duration: 0.45, ease: "power2.in" }, 0)
-      .to(q(".gate-door-l"), { rotateY: -104, duration: 1.7, ease: "power2.inOut" }, 0.1)
-      .to(q(".gate-door-r"), { rotateY: 104, duration: 1.7, ease: "power2.inOut" }, 0.1)
+      .fromTo(q(".gate-door-l"), { rotateY: -ajar }, { rotateY: -104, duration: 1.7, ease: "power2.inOut" }, 0.1)
+      .fromTo(q(".gate-door-r"), { rotateY: ajar }, { rotateY: 104, duration: 1.7, ease: "power2.inOut" }, 0.1)
       .fromTo(q(".gate-burst"), { autoAlpha: 0, scale: 0.25 }, { autoAlpha: 1, scale: 1, duration: 1.3, ease: "power2.in" }, 0.35)
       .to(q(".gate-scene"), { scale: Math.min(6, Math.max(3.4, (innerWidth * 1.1) / b.width)), autoAlpha: 0, duration: 1.7, ease: "power2.in" }, 0.75)
       // the courtyard they lead to, and the invitation walking out of it
@@ -104,10 +107,11 @@ export function Gate() {
       .from(q(".inv-line"), { y: 14, opacity: 0, duration: 0.85, stagger: 0.2 }, 3.35)
       .from(q(".inv-him"), { xPercent: -60, opacity: 0, duration: 1.3 }, 3.5)
       .from(q(".inv-her"), { xPercent: 60, opacity: 0, duration: 1.3 }, 3.6)
-      .from(q(".inv-enter"), { y: 14, autoAlpha: 0, duration: 0.7 }, 4.75);
+      // opacity only: the Tab key can reach it from the start, but a finger cannot press what it does not see yet
+      .set(q(".inv-enter"), { pointerEvents: "none" }, 0).from(q(".inv-enter"), { y: 14, opacity: 0, duration: 0.7 }, 4.75).set(q(".inv-enter"), { pointerEvents: "auto" }, 4.95);
   }
-  /** A tap anywhere, or any key, brings the rest of the invitation at once. */
-  const skip = () => { const t = show.current; if (state === "open" && t?.isActive()) gsap.to(t, { timeScale: 9, duration: 0.25, overwrite: true }); };
+  /** A tap anywhere, or any key, brings the rest of the invitation at once. The second half of a double tap does not count. */
+  const skip = () => { const t = show.current; if (state === "open" && !stage.opened && t?.isActive() && t.time() > 0.5) gsap.to(t, { timeScale: 9, duration: 0.25, overwrite: true }); };
 
   /** The card lifts away and the guest is in the courtyard. */
   function enter() {
@@ -132,7 +136,7 @@ export function Gate() {
   const isOpen = state === "open";
   return (
     <>
-    <div ref={root} id="gate" suppressHydrationWarning className={isOpen ? "opening" : ""} role="dialog" aria-modal="true" aria-label="Wedding invitation" onClick={skip} onKeyDown={(e) => { if (e.key !== "Tab" && e.key !== "Shift") skip(); }}>
+    <div ref={root} id="gate" suppressHydrationWarning className={isOpen ? "opening" : ""} role="dialog" aria-modal="true" aria-label="Wedding invitation" onClick={skip} onKeyDown={(e) => { if (!e.repeat) skip(); }}>
       <div className="gate-scene">
         <div className="gate-sky" aria-hidden />
         <div className="gate-frame">
@@ -142,9 +146,9 @@ export function Gate() {
             {["l", "r"].map((s) => <span key={s} className={`gate-door gate-door-${s}`}><img src={`${P}door.webp`} alt="" /></span>)}
           </div>
           <picture>
-            <source media="(min-aspect-ratio: 3/5)" srcSet="/assets/backgrounds/palace/gate-wide.webp" />
+            <source media="(min-aspect-ratio: 3/5)" srcSet={`${WALL}wide-m.webp 1600w, ${WALL}wide.webp 2560w`} sizes="(max-height: 500px) 60vw, max(210vh, 90vw)" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="gate-wall" src="/assets/backgrounds/palace/gate-tall.webp" alt="" fetchPriority="high" />
+            <img className="gate-wall" src={`${WALL}tall-m.webp`} srcSet={`${WALL}tall-m.webp 1080w, ${WALL}tall.webp 1440w`} sizes="90vw" alt="" fetchPriority="high" />
           </picture>
           <Seal className="gate-seal" decorative={false} />
           <div className="gate-bride"><div className="gate-bride-in"><Character who="bride" eager mood="idle" dir={-1} /></div></div>

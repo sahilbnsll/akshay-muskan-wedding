@@ -54,7 +54,7 @@ Windows with Microsoft Edge, which does the drawing. Run one at a time.
 node scripts/palace/fine.mjs haldi-wide .3 preview     # quick look at one room, saved in the folder "preview"
 node scripts/palace/fine.mjs haldi-wide                # the same room at full size
 node scripts/palace/publish.mjs                        # finished rooms, doors and frames → public/assets
-node scripts/palace/films.mjs                          # the two camera flights → public/assets/films
+node scripts/palace/films.mjs arrival wide             # a camera flight → public/assets/films (arrival or resort, wide or tall)
 node scripts/palace/venue.mjs                          # the turning model of the resort → public/assets/venue/model
 node scripts/characters/studio/build.mjs haldi.groom   # his Haldi gestures (no name: whatever is missing)
 node scripts/characters/studio/faces.mjs               # still pictures and head positions, after build.mjs

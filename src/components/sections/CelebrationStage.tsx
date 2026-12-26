@@ -53,7 +53,7 @@ type View = { a: number; b: number; t: number; m: number; of: number; d: number;
  * React only hears about it when the guest has reached the next room.
  */
 export function CelebrationStage() {
-  const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), couple = useRef<HTMLDivElement>(null), title = useRef<HTMLDivElement>(null), rim = useRef<SVGSVGElement>(null), spill = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), couple = useRef<HTMLDivElement>(null), title = useRef<HTMLDivElement>(null), gate = useRef<HTMLImageElement>(null), spill = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0), [look, setLook] = useState<Look>(EV[0].id), [mood, setMoodNow] = useState<Mood>("idle"), [bound, setBound] = useState<number | null>(null), [met, setMet] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
   const [near, setNear] = useState(false), [rounds, setRounds] = useState(0), [smeared, setSmeared] = useState(false), [drawn, setDrawn] = useState(0), [busy, setBusy] = useState(false);
   const live = useRef({ at: 0, seated: false, look: EV[0].id as Look, mood: "idle" as Mood, ride: null as Ride | null, t: 1, covered: false }), walk = useRef<gsap.core.Tween | null>(null), sweep = useRef<gsap.core.Tween | null>(null), sync = useRef(() => {}), landing = useRef(0), acting = useRef(0), resting = useRef(0), geo = useRef<Geo[]>([]), jumpRef = useRef<(i: number) => void>(() => {});
@@ -69,7 +69,7 @@ export function CelebrationStage() {
   // Everything on the stage follows the scroll position, so it is always right after a jump, a resize or the back button.
   useEffect(() => {
     const el = root.current!, arts = Array.from(el.querySelectorAll<HTMLElement>(".cs-event")), pans = arts.map((a) => a.querySelector<HTMLElement>(".cs-panel")!), acts = arts.map((a) => a.querySelector<HTMLElement>(".cs-act")!), sc = scene.current!, cp = couple.current!, still = calm();
-    const bar = el.querySelector<HTMLElement>(".cs-bar")!, lines = rim.current!.querySelectorAll("path");
+    const bar = el.querySelector<HTMLElement>(".cs-bar")!;
     let H = 0, SW = 0, SH = 0, wide = false, side = false, seen = -1, was = "";
 
     const measure = () => {
@@ -127,18 +127,18 @@ export function CelebrationStage() {
 
       // ── the doorway into the next room ──
       const e2 = Math.pow(t, 1.55), floor = SH * (SILL - 0.005 + 0.46 * e2), full = Math.max(SW * 1.08, (floor / 0.975) * 1.04), door = SW * (SW > SH * 0.8 ? 0.135 : 0.36), w = mix(door, full, e2), drift = clamp(d / 1.28), key = `${a}|${b}`;
-      if (key !== was) { was = key; const c = WORLDS[EV[b].id]; rim.current!.style.setProperty("--b0", c.beads[0]); rim.current!.style.setProperty("--b1", c.beads[1]); spill.current!.style.background = `radial-gradient(closest-side, ${c.spill}, ${c.spill}00)`; }
+      if (key !== was) { was = key; const c = WORLDS[EV[b].id].spill; spill.current!.style.background = `radial-gradient(closest-side, ${c}, ${c}00)`; gate.current!.style.filter = WORLDS[EV[a].id].night ? "brightness(.7) saturate(1.2)" : ""; }
       for (const r of sc.querySelectorAll<HTMLElement>(".cs-layer")) {
         const k = +r.dataset.room!, isA = k === a, isB = k === b && t > 0; r.style.visibility = isA || isB ? "visible" : "hidden"; if (!isA && !isB) continue;
         r.style.zIndex = isB ? "1" : "0"; const near = r.querySelector<HTMLElement>(".cw-back"), paint = r.firstElementChild as HTMLElement, dim = r.querySelector<HTMLElement>(".cs-dim")!;
         if (still) { r.style.opacity = isB ? ease((t - 0.3) / 0.4).toFixed(3) : ""; continue; }
         const s = isB ? 1 + 0.2 * (1 - t) * (1 - t) : 1 + 0.05 * drift + 0.42 * e2, s2 = isB ? 1 + 0.42 * (1 - t) * (1 - t) : 1 + 0.1 * drift + 0.85 * e2;
         paint.style.transform = `scale(${s.toFixed(4)})`; if (near) near.style.transform = `scale(${s2.toFixed(4)})`; dim.style.opacity = isB ? "0" : (0.62 * ease(t / 0.6)).toFixed(3);
-        r.style.clipPath = isB ? `path("${archPath(SW / 2, floor, w, w * 1.55)}")` : ""; r.style.opacity = isB && t < 0.1 ? ease(t / 0.1).toFixed(3) : "";
+        r.style.clipPath = isB ? `path("${archPath(SW / 2, floor, w * 1.012, w * 1.561)}")` : ""; r.style.opacity = isB && t < 0.1 ? ease(t / 0.1).toFixed(3) : "";
       }
       if (!still) {
-        const on = t > 0, path = on ? archPath(SW / 2, floor, w, w * 1.55).slice(0, -1) : "", fat = clamp(w / (SW * 0.6), 0.3, 1); rim.current!.style.visibility = on ? "visible" : "hidden"; rim.current!.style.opacity = ease(t / 0.1).toFixed(3);
-        if (on) lines.forEach((p, k) => { p.setAttribute("d", path); p.style.strokeWidth = `${([26, 15, 3, 9, 6][k] * fat).toFixed(1)}px`; });
+        // the painted marble doorway: its picture is 4 half-openings wide and 4.7 high, and stands on the floor line
+        const on = t > 0, u = w / 2, door = gate.current!.style; door.visibility = on ? "visible" : "hidden"; door.opacity = ease(t / 0.1).toFixed(3); door.transform = `translate3d(${(SW / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`;
         spill.current!.style.opacity = on ? (0.9 * ease(t / 0.16) * (1 - ease((t - 0.45) / 0.35))).toFixed(3) : "0"; spill.current!.style.transform = `translate3d(0,${(floor - w * 0.7).toFixed(1)}px,0) scale(${((w * 2.5) / 400).toFixed(3)})`;
         if (!sweep.current || on) silk(b, on ? clamp((t - 0.2) / 0.6) : 0);
       }
@@ -151,12 +151,12 @@ export function CelebrationStage() {
       // ── what hangs and lies in front of them, close to the guest, so it moves the most ──
       for (const c of el.querySelectorAll<HTMLElement>(".cw")) {
         const k = +c.dataset.world!, isA = k === a && t < 0.75, isB = k === b && t > 0.3; c.style.visibility = isA || isB ? "visible" : "hidden"; if (!isA && !isB) continue;
-        const come = ease((t - 0.42) / 0.5), gone = ease(t / 0.62), shade = c.firstElementChild as HTMLElement; shade.style.opacity = (isB ? ease((t - 0.45) / 0.4) : (1 - ease((t - 0.2) / 0.4)) * (1 - 0.62 * m)).toFixed(3);
+        const come = ease((t - 0.42) / 0.56), gone = ease(t / 0.62), clear = isB ? ease((t - 0.42) / 0.24) * ease((w / SW - 0.8) / 0.26) : 0, shade = c.firstElementChild as HTMLElement; shade.style.opacity = (isB ? ease((t - 0.45) / 0.4) : (1 - ease((t - 0.2) / 0.4)) * (1 - 0.62 * m)).toFixed(3);
         for (const p of c.querySelectorAll<HTMLElement>(".cw-p")) {
           const z = +p.dataset.z!, low = p.dataset.low !== undefined;
           if (still) { p.style.opacity = isB ? ease((t - 0.4) / 0.3).toFixed(3) : (1 - ease((t - 0.3) / 0.3)).toFixed(3); if (low && !wide && !side) p.style.transform = `translate3d(0,${(-Math.max(0, g.panel - 34) * m).toFixed(1)}px,0)`; continue; }
-          const s = isB ? Math.min(1, w / SW) * mix(0.8, 1, come) : (1 + 0.09 * drift * z) * (1 + 1.5 * gone * z), lift = low && !wide && !side ? Math.max(0, g.panel - 34) * m : 0;
-          p.style.transform = `translate3d(0,${(-(isB ? 0 : drift * z * 16) - (isB ? 0 : lift)).toFixed(1)}px,0) scale(${s.toFixed(4)})`; p.style.opacity = isB ? ease((t - 0.42) / 0.24).toFixed(3) : (1 - ease((t - 0.12) / 0.42)).toFixed(3);
+          const s = isB ? mix(0.84, 1, come) : (1 + 0.09 * drift * z) * (1 + 1.5 * gone * z), lift = low && !wide && !side ? Math.max(0, g.panel - 34) * m : 0;
+          p.style.transform = `translate3d(0,${(-(isB ? 0 : drift * z * 16) - (isB ? 0 : lift)).toFixed(1)}px,0) scale(${s.toFixed(4)})`; p.style.opacity = isB ? clear.toFixed(3) : (1 - ease((t - 0.12) / 0.42)).toFixed(3);
         }
       }
 
@@ -186,7 +186,7 @@ export function CelebrationStage() {
   useIsoLayoutEffect(() => { sync.current(); }, [at, look, near, bound, met]);
 
   // The clothes for this room and for the ones beside it, fetched before they are needed.
-  useEffect(() => { if (!near) return; const id = setTimeout(() => { for (const k of [at, at + 1, at - 1]) if (EV[k]) for (const l of EV[k].id === "phera" ? (["couture", "phera"] as const) : [EV[k].id]) { preloadLook(l); for (const w of ["groom", "bride"] as const) new Image().src = imageOf(l, w); } }, 60); return () => clearTimeout(id); }, [at, near]);
+  useEffect(() => { if (!near) return; const id = setTimeout(() => { for (const k of [bound ?? at, at, at + 1, at - 1]) if (EV[k]) for (const l of EV[k].id === "phera" ? (["couture", "phera"] as const) : [EV[k].id]) { preloadLook(l); for (const w of ["groom", "bride"] as const) new Image().src = imageOf(l, w); } }, 60); return () => clearTimeout(id); }, [at, near, bound]);
 
   // A shy look at each other every few seconds.
   useEffect(() => { const id = setInterval(() => { if (live.current.mood === "idle") play(["glance", 2300]); }, 6200); return () => clearInterval(id); }, [play]);
@@ -241,9 +241,10 @@ export function CelebrationStage() {
       <div className="cs-stage" data-dissolve>
         <CeremonyBar at={bound ?? at} onPick={jump} />
         <div ref={scene} className="cs-scene">
-          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer"><Scenery name={ev.id} eager /><Backdrop id={ev.id} drawn={ev.id === "mehendi" ? drawn : 0} /><i className="cs-dim" /></div>)}
+          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer" style={tones(ev)}><Scenery name={ev.id} eager /><Backdrop id={ev.id} drawn={ev.id === "mehendi" ? drawn : 0} /><i className="cs-dim" /></div>)}
           <div ref={spill} className="cs-spill" />
-          <svg ref={rim} className="cs-rim" aria-hidden><defs><linearGradient id="cs-rim-gold" x1="0" y1="0" x2="0.35" y2="1"><stop stopColor="#fbe7b4" /><stop offset=".45" stopColor="#c98f34" /><stop offset="1" stopColor="#8a5f16" /></linearGradient></defs><path stroke="#2a0710" strokeOpacity=".32" /><path stroke="url(#cs-rim-gold)" /><path stroke="#fff3d0" /><path className="bead-a" pathLength="120" /><path className="bead-b" pathLength="120" /></svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img ref={gate} className="cs-gate" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} />
           <div className="cs-actors"><div className="on-set" style={{ "--ft": `${e.floor.tall}%`, "--fw": `${e.floor.wide}%` } as CSSProperties}>
             <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} followPointer decorative>{e.id === "phera" && <SacredFire lamps={rounds} />}</CharacterScene>}</div>
           </div></div>
@@ -253,9 +254,9 @@ export function CelebrationStage() {
         {EV.map((ev, i) => shown(i) && (
           <div key={ev.id} data-world={i} className={`cw cw-${ev.id}`} style={tones(ev)} aria-hidden>
             <div className="cw-shade" />
-            {[0, 1].map((s) => <div key={`a${s}`} className="cw-p" data-z=".5"><div className="cw-side" data-right={s ? "" : undefined}><ArchSide id={ev.id} world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
-            {[0, 1].map((s) => <div key={`s${s}`} className="cw-p" data-z=".72"><div className="cw-side" data-right={s ? "" : undefined}><Strings world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
-            {([0, 1] as const).map((s) => <div key={`h${s}`} className="cw-p" data-z="1" data-low=""><div className="cw-side cw-low" data-right={s ? "" : undefined}><Heap id={ev.id} side={s} /></div></div>)}
+            {[0, 1].map((s) => <div key={`a${s}`} className="cw-p" data-half={s} data-z=".5"><div className="cw-side" data-right={s ? "" : undefined}><ArchSide id={ev.id} world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
+            {[0, 1].map((s) => <div key={`s${s}`} className="cw-p" data-half={s} data-z=".72"><div className="cw-side" data-right={s ? "" : undefined}><Strings world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
+            {([0, 1] as const).map((s) => <div key={`h${s}`} className="cw-p" data-half={s} data-z="1" data-low=""><div className="cw-side cw-low" data-right={s ? "" : undefined}><Heap id={ev.id} side={s} /></div></div>)}
           </div>
         ))}
         <div ref={title} className="cs-title" aria-hidden>

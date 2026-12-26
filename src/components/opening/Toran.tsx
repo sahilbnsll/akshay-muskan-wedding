@@ -26,9 +26,12 @@ export function Toran({ className = "" }: { className?: string }) {
   const side = (
     <>
       {half.map((p, i) => i % 3 === 1 && i < half.length - 1 && <path key={i} d={`M${n(p.x)} ${n(p.y + 3)}q-5 9 0 19q5 -10 0 -19Z`} fill={i % 2 ? "#2f6b48" : "#3d7d52"} stroke="#235539" strokeWidth=".5" />)}
-      <path d="M9 74q-5.500 9 0 21q5.500 -12 0 -21Z" fill="#2f6b48" stroke="#235539" strokeWidth=".5" />
-      {[...half, ...fall].map((p, i) => <use key={i} href={`#${id}-${i % 3 === 2 ? "y" : "o"}`} x={n(p.x)} y={n(p.y)} />)}
-      <circle cx="9" cy="73.500" r="3.2" fill="#fff6e4" stroke="#c79a3c" strokeWidth=".8" />
+      <g className="toran-fall">
+        <path d="M9 74q-5.500 9 0 21q5.500 -12 0 -21Z" fill="#2f6b48" stroke="#235539" strokeWidth=".5" />
+        {fall.map((p, i) => <use key={i} href={`#${id}-${i % 3 === 1 ? "y" : "o"}`} x={n(p.x)} y={n(p.y)} />)}
+        <circle cx="9" cy="73.500" r="3.2" fill="#fff6e4" stroke="#c79a3c" strokeWidth=".8" />
+      </g>
+      {half.map((p, i) => <use key={i} href={`#${id}-${i % 3 === 2 ? "y" : "o"}`} x={n(p.x)} y={n(p.y)} />)}
     </>
   );
   return (

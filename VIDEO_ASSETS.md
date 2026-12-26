@@ -12,10 +12,10 @@ clips, drop them in and the site uses them automatically.
 
 | Config key | Where it appears | Length |
 | --- | --- | --- |
-| `entrance` | The hall on the home page | 6 s loop |
-| `glance` | Top of the story page | 6 s loop |
-| `lagun` `bhaat` `haldi` `mehendi` `phera` `reception` | That ceremony on the celebrations page | 6 s loop |
-| `farewell` | Last scene of the home page | 6 s loop |
+| `entrance` | The hall, right after the palace gate | 6 s loop |
+| `glance` | Beginning of Our Story | 6 s loop |
+| `lagun` `bhaat` `haldi` `mehendi` `phera` `reception` | That ceremony's room | 6 s loop |
+| `farewell` | The farewell at the very end | 6 s loop |
 
 A clip replaces the characters only. The palace behind them stays.
 

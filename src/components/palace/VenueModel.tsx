@@ -5,7 +5,7 @@ import { wedding } from "@/config/wedding";
 import { useReducedMotion } from "@/lib/motion";
 
 /** A full turn around the resort, photographed from the 3D model (scripts/palace/resort.glsl) every 5 degrees. */
-const N = 72, W = 880, H = 620, src = (i: number) => `/assets/venue/model/${String(i).padStart(2, "0")}.webp`;
+const N = 72, src = (i: number) => `/assets/venue/model/${String(i).padStart(2, "0")}.webp`;
 const VIEWS = [
   { at: 68, label: "Garden side" },
   { at: 6, label: "Entrance porch" },
@@ -21,11 +21,13 @@ export function VenueModel() {
   const [touched, setTouched] = useState(false), [side, setSide] = useState(0), [ready, setReady] = useState(false), still = useReducedMotion();
 
   const draw = useCallback(() => {
-    const g = canvas.current?.getContext("2d"); if (!g) return;
+    const c = canvas.current, g = c?.getContext("2d"); if (!c || !g) return;
     // Nearest loaded pictures on either side, blended, so the turn stays smooth while the rest arrive.
     const f = wrap(at.current), a = Math.floor(f); dial.current?.setAttribute("stroke-dashoffset", (at.current * 16).toFixed(1));
     const near = (i: number, d: number) => { for (let k = 0; k < N; k++) { const p = pics.current[wrap(i + k * d)]; if (p) return [p, k] as const; } return null; };
     const lo = near(a, -1), hi = near(a + 1, 1); if (!lo || !hi) return;
+    // The canvas is as large as the pictures are, whatever size they were painted at.
+    const W = Math.max(lo[0].naturalWidth, hi[0].naturalWidth), H = Math.max(lo[0].naturalHeight, hi[0].naturalHeight); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     const gap = lo[1] + hi[1] + 1, mix = (lo[1] + f - a) / gap;
     g.globalAlpha = 1; g.drawImage(gap > 2 && mix >= 0.5 ? hi[0] : lo[0], 0, 0, W, H);
     if (gap <= 2 && mix > 0.02) { g.globalAlpha = mix; g.drawImage(hi[0], 0, 0, W, H); g.globalAlpha = 1; }
@@ -67,8 +69,8 @@ export function VenueModel() {
         onPointerMove={(e) => { const h = held.current; if (!h) return; const w = box.current?.clientWidth || 1, next = h.f - ((e.clientX - h.x) / w) * 32; spin.current = Math.max(-1.4, Math.min(1.4, next - at.current)); at.current = next; h.t = performance.now(); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(draw); }}
         onPointerUp={() => { if (held.current && performance.now() - held.current.t > 90) spin.current = 0; held.current = null; if (still) spin.current = 0; run(); }} onPointerCancel={() => { held.current = null; spin.current = 0; run(); }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src(0)} alt={`3D model of ${wedding.venue.name}: a cream and tan building with a wide entrance porch and a lawn`} width={W} height={H} loading="lazy" draggable={false} />
-        <canvas ref={canvas} width={W} height={H} aria-hidden />
+        <img src={src(0)} alt={`3D model of ${wedding.venue.name}: a cream and tan building with a wide entrance porch and a lawn`} loading="lazy" draggable={false} />
+        <canvas ref={canvas} aria-hidden />
         <span className={`vm-hint ${touched ? "is-off" : ""}`} aria-hidden><Hand size={18} /> Drag to walk around</span>
       </div>
       </div>

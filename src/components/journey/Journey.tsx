@@ -48,12 +48,12 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       if (b) { b.style.cssText = "visibility:visible;z-index:1"; scale(b, 1 + 0.05 * drift + (n ? 0.34 * open * open : 0)); }
       if (!n) { gate.current!.style.visibility = "hidden"; return; }
       if (still) { gate.current!.style.visibility = "hidden"; n.style.cssText = `visibility:visible;z-index:2;opacity:${open > 0.5 ? 1 : 0};transition:opacity .4s`; return; }
-      // It starts as a doorway at the far end of the room and is walked through at an even pace.
-      const e = Math.pow(open, 1.7), floor = H * (0.8 + 0.42 * e), full = Math.max(W * 1.06, (floor / 0.975) * 1.04), w = Math.max(2, full * e), d = archPath(W / 2, floor, w * 1.012, w * 1.561), done = open >= 1;
-      n.style.cssText = `visibility:visible;z-index:2;clip-path:${done ? "none" : `path("${d}")`}`; scale(n, 1.2 - 0.2 * open);
+      // It appears as a doorway at the far end of the room and is walked through at an even pace.
+      const e = 0.2 + 0.8 * Math.pow(open, 1.7), near = clamp(open / 0.14).toFixed(3), floor = H * (0.8 + 0.42 * e), full = Math.max(W * 1.06, (floor / 0.975) * 1.04), w = Math.max(2, full * e), d = archPath(W / 2, floor, w * 1.012, w * 1.561), done = open >= 1;
+      n.style.cssText = `visibility:visible;z-index:2;opacity:${near};clip-path:${done ? "none" : `path("${d}")`}`; scale(n, 1.2 - 0.2 * open);
       (n.lastElementChild as HTMLElement).style.opacity = (0.75 * (1 - open)).toFixed(3);
       // the carved doorway itself: its picture is 4 half-openings wide and 4.7 high, and stands on the floor line
-      const u = w / 2, g = gate.current!.style; g.visibility = done ? "hidden" : "visible"; g.opacity = clamp(open / 0.12).toFixed(3); g.transform = `translate3d(${(W / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`;
+      const u = w / 2, g = gate.current!.style; g.visibility = done ? "hidden" : "visible"; g.opacity = near; g.transform = `translate3d(${(W / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`;
     };
 
     const update = () => {

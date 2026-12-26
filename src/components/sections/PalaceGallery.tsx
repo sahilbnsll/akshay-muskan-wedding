@@ -56,7 +56,7 @@ export function PalaceGallery() {
   return (
     <Room id="gallery" nav="gallery" scene="mehendi" label="photos-title">
       <div ref={root} className="wrap">
-        <div className="center"><Heading id="photos-title" title="Our Memories" hindi="हमारी यादें"><p>Every palace has its wall of portraits. This one is ours.</p></Heading></div>
+        <div className="center"><Heading id="photos-title" title="Our Memories" hindi="हमारी यादें"><p>{painted ? "Every palace has its wall of portraits. Ours is painted, for now." : "Every palace has its wall of portraits. This one is ours."}</p></Heading></div>
         {cats.length > 2 && <div className="chips" role="group" aria-label="Show">{cats.map((c) => <button key={c} type="button" className="chip" aria-pressed={c === cat} onClick={() => choose(c)}>{c}</button>)}</div>}
         <div className="salon">
           <ul ref={grid} className={painted ? "salon-hang" : "salon-photos"}>
@@ -71,7 +71,7 @@ export function PalaceGallery() {
           </ul>
         </div>
         {painted
-          ? <CharacterGuide who="bride" look="mehendi" side="right" mood="talk">Painted portraits for now. The photographs join them after the wedding.</CharacterGuide>
+          ? <CharacterGuide who="bride" look="mehendi" side="right" mood="talk">These are illustrations, not photographs. The real ones join them after the wedding.</CharacterGuide>
           : <CharacterGuide who="bride" look="mehendi" side="right" mood="welcome">Tap a picture to see it properly.</CharacterGuide>}
       </div>
       <dialog ref={dialog} className="lightbox" aria-label={painted ? "Portrait viewer" : "Photo viewer"} data-lenis-prevent onClose={() => { setAt(null); stage.lenis?.start(); opener.current?.focus({ preventScroll: true }); }} onClick={(e) => {

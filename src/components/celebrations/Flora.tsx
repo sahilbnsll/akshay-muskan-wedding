@@ -44,7 +44,7 @@ export const FloraDefs = memo(function FloraDefs() {
         <Marigold id="cf-marigold" c={["#c9510c", "#f0831b", "#ffa92f", "#d8620f"]} />
         <Marigold id="cf-gold" c={["#d98a0c", "#f8b41c", "#ffd84e", "#ec9a12"]} />
         <Marigold id="cf-ivory" c={["#d9c39a", "#f4e6c8", "#fffaf0", "#e3c98f"]} />
-        <Rose id="cf-rose" c={["#7c1024", "#b3203a", "#d4455a"]} /><Rose id="cf-blush" c={["#c9767a", "#eba8a2", "#f9d2c6"]} />
+        <Rose id="cf-rose" c={["#7c1024", "#b3203a", "#d4455a"]} /><Rose id="cf-coral" c={["#a83a1c", "#e2613f", "#fa9c7a"]} /><Rose id="cf-blush" c={["#c9767a", "#eba8a2", "#f9d2c6"]} />
         <Pom id="cf-pom-pink" c={["#f0508e", "#c21c5f"]} /><Pom id="cf-pom-teal" c={["#2fb3a8", "#0f7772"]} /><Pom id="cf-pom-violet" c={["#a06cd0", "#663a99"]} /><Pom id="cf-pom-sun" c={["#ffce3d", "#ec9a10"]} />
         <g id="cf-pearl-b"><circle r="4.2" fill="url(#cf-pearl)" /></g>
         <g id="cf-jasmine">{[0, 72, 144, 216, 288].map((a) => <path key={a} transform={`rotate(${a})`} d="M0 0C-4.6-2-4.2-8 0-9.2 4.2-8 4.6-2 0 0Z" fill="#fffdf4" stroke="#cfd6ae" strokeWidth=".5" />)}<circle r="2.1" fill="#e9c659" /></g>

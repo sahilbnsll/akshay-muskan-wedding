@@ -81,7 +81,7 @@ export const weddingEvents: WeddingEvent[] = [
   {
     id: "mehendi", name: "Mehendi", hindi: "मेहंदी", setting: "The Garden Pavilion",
     tagline: "The deeper the colour, the deeper the love",
-    description: "An easy afternoon in the garden, with henna, music and stories that get longer every time they are told.",
+    description: "Henna, music, and stories that get longer every time they are told.",
     date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Greens, from mint to emerald",
     outfits: { groom: "a pistachio kurta and an emerald jacket worked in gold", bride: "an emerald lehenga with a rose border, showing the mehendi on her palms" },
     colors: { accent: "#14503f", deep: "#123c2f", glow: "#e9f0b8" }, ...assets("mehendi"), floor: { tall: 16, wide: 13.5 },
@@ -99,8 +99,8 @@ export const weddingEvents: WeddingEvent[] = [
   {
     id: "reception", name: "Reception", hindi: "स्वागत समारोह", setting: "The Grand Ballroom",
     tagline: "The lamps are lit and the hall is yours",
-    description: "Good food, warm wishes and an evening with everyone we love.",
-    date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Evening dress, with a little sparkle",
+    description: "Good food, warm wishes and a hall full of everyone we love.",
+    date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Your most elegant, with a little sparkle",
     outfits: { groom: "a midnight-blue sherwani embroidered in antique gold", bride: "a champagne lehenga deepening to rose, with a rose blouse" },
     colors: { accent: "#8a5a12", deep: "#2b1530", glow: "#ffd68f" }, ...assets("reception"), floor: { tall: 13.5, wide: 7 },
     activity: { kind: "confetti", label: "Throw confetti" }, petals: "gold",

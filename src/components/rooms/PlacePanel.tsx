@@ -3,7 +3,7 @@ import { wedding, type PlaceId } from "@/config/wedding";
 import { eventDate } from "@/config/weddingEvents";
 import { directionsTo, mapsEmbed, mapsSearch } from "@/lib/calendar";
 import { PalaceAnchor } from "../palace/pieces";
-import { ArchWindow, Garland, Lotus } from "./art";
+import { ArchWindow, Garland } from "./art";
 import { daysAt, eventsAt } from "./places";
 
 /** A folded map that has not been filled in yet: a road, a hill and a flag, and no place names. */
@@ -34,7 +34,7 @@ export function PlacePanel({ id }: { id: PlaceId }) {
           <div className="btn-row"><PalaceAnchor href={go}><Navigation size={18} aria-hidden /> Get directions</PalaceAnchor>{home && <PalaceAnchor look="line" href={mapsSearch}>Open the map</PalaceAnchor>}</div>
         </div>
       ) : (
-        <div className="place-way place-soon"><BlankMap /><p>Address and directions will follow.</p><Lotus /></div>
+        <div className="place-way place-soon"><BlankMap /><p>Address and directions will follow.</p></div>
       )}
     </article>
   );

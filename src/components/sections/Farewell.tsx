@@ -20,6 +20,7 @@ export function Farewell() {
   useMotion(root, (q) => {
     const words = q(".bye-title .w"), names = q(".bye-names > *"), couple = q(".bye-couple")[0], far = () => Math.min(innerWidth * 0.25, 420);
     let together = false;
+    root.current!.classList.add("is-live"); // from here the names take the place of the closing words; until then both stand under each other
     gsap.set(words, { opacity: 0.08, y: 12 }); gsap.set(names, { opacity: 0, y: 34 }); gsap.set(q(".rdiya-flame"), { opacity: 0, scale: 0.2, transformOrigin: "50% 100%" }); gsap.set(q(".bye-lamp"), { "--glow-on": 0 });
     gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top 78%", end: "bottom bottom", scrub: 0.6, onUpdate: (s) => {
       const now = s.progress > 0.76; if (now === together) return; together = now; setMet(now);
@@ -31,6 +32,7 @@ export function Farewell() {
       .to(q(".rdiya-flame"), { opacity: 1, scale: 1, duration: 5, stagger: { each: 2.6, from: "edges" } }, 38).to(q(".bye-lamp"), { "--glow-on": 1, duration: 5, stagger: { each: 2.6, from: "edges" } }, 38)
       .to(names, { opacity: 1, y: 0, duration: 9, stagger: 4 }, 52)
       .to({}, { duration: 6 }, 94);
+    return () => root.current?.classList.remove("is-live");
   });
   return (
     <Room id="farewell" nav="rsvp" scene="phera" tone="dark" label="bye-title" className="finale">

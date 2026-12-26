@@ -32,10 +32,10 @@ export function ArchRim({ corners }: { corners?: boolean }) {
   );
 }
 
-/** One of the painted palace scenes, as a picture inside something. The stage behind the page uses the same file on a phone, so there it costs nothing. */
+/** One of the painted palace scenes, as a picture inside something. It is the lighter copy, large enough for every frame here, and on a phone the stage behind the page uses the same file, so there it costs nothing. */
 export const Painting = ({ scene, at = "50% 80%", className = "" }: { scene: SceneName; /** object-position */ at?: string; className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <span className={`rpaint ${className}`} aria-hidden><img src={`/assets/backgrounds/palace/${scene}-tall.webp`} alt="" loading="lazy" decoding="async" style={{ objectPosition: at }} draggable={false} /></span>
+  <span className={`rpaint ${className}`} aria-hidden><img src={`/assets/backgrounds/palace/${scene}-tall-m.webp`} alt="" loading="lazy" decoding="async" style={{ objectPosition: at }} draggable={false} /></span>
 );
 
 /** A painted scene behind a gold arch. */
@@ -69,6 +69,11 @@ export function Garland({ swags = 4, drop = 3, className = "" }: { swags?: numbe
     </svg>
   );
 }
+
+/** The garland along the top of a wide panel: the same size of flower on a phone and on a large screen, where more of it hangs. */
+export const Festoon = ({ swags = 6, wide = 2 }: { swags?: number; /** how many times longer it is on a large screen */ wide?: number }) => (
+  <span className="festoon" aria-hidden><Garland swags={swags} drop={3} className="festoon-small" /><Garland swags={swags * wide} drop={3} className="festoon-large" /></span>
+);
 
 /** A gold lotus with something at its heart: the number of a chapter, or a day. */
 export function Lotus({ children, className = "", lang }: { children?: ReactNode; className?: string; lang?: string }) {

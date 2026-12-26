@@ -2,12 +2,12 @@ import { memo } from "react";
 import type { EventId } from "@/config/weddingEvents";
 
 const n1 = (n: number) => +n.toFixed(1);
-/** A string of little silk flags that sags between two walls. */
-function Flags({ y, sag, colours }: { y: number; sag: number; colours: string[] }) {
-  const N = 13, at = (t: number) => [t * 1000, y + Math.sin(t * Math.PI) * sag] as const;
+/** A string of N little silk flags that sags between two walls. */
+function Flags({ N, y, sag, colours }: { N: number; y: number; sag: number; colours: string[] }) {
+  const W = N * 77, at = (t: number) => [t * W, y + Math.sin(t * Math.PI) * sag] as const;
   return (
     <g>
-      <path d={`M0 ${y}Q500 ${y + sag * 2} 1000 ${y}`} fill="none" stroke="#f3cf7c" strokeWidth="3" />
+      <path d={`M0 ${y}Q${W / 2} ${y + sag * 2} ${W} ${y}`} fill="none" stroke="#f3cf7c" strokeWidth="3" />
       {Array.from({ length: N }, (_, i) => { const [x, h] = at((i + 0.5) / N), c = colours[i % colours.length]; return <g key={i} transform={`translate(${n1(x)} ${n1(h)}) rotate(${n1((0.5 - (i + 0.5) / N) * -14)})`}><path d="M-29-2H29L22 40C16 34 8 38 0 62-8 38-16 34-22 40Z" fill={c} /><path d="M-29-2H29L27.5 8H-27.5Z" fill="#ffe39a" fillOpacity=".9" /><path d="M0 8V62C8 38 16 34 22 40L29-2 27 8Z" fill="#000" fillOpacity=".12" />{[[-13, 18], [0, 18], [13, 18], [-7, 29], [7, 29], [0, 40]].map(([a, b]) => <circle key={`${a}${b}`} cx={a} cy={b} r="2.2" fill="#fff6e0" fillOpacity=".85" />)}<circle cy="64" r="4" fill="#ffd15c" /></g>; })}
     </g>
   );
@@ -38,7 +38,7 @@ const Vine = () => (
 
 /** What stands between the painting and the two of them, and moves at a pace of its own. `drawn` counts how often a guest asked for more mehndi. */
 export const Backdrop = memo(function Backdrop({ id, drawn = 0 }: { id: EventId; drawn?: number }) {
-  if (id === "bhaat") return <div className="cw-back cw-flags"><svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMin meet" aria-hidden><Flags y={14} sag={62} colours={["#d42a6b", "#f2a71b", "#12817d", "#6d3fa0", "#e8552b"]} /></svg><svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMin meet" aria-hidden><Flags y={6} sag={24} colours={["#12817d", "#e8552b", "#f2a71b", "#d42a6b", "#6d3fa0"]} /></svg></div>;
+  if (id === "bhaat") return <div className="cw-back cw-flags">{[13, 31].map((N) => <svg key={N} viewBox={`0 0 ${N * 77} 170`} preserveAspectRatio="xMidYMin meet" aria-hidden><Flags N={N} y={8} sag={N * 2.6} colours={["#d42a6b", "#f2a71b", "#12817d", "#6d3fa0", "#e8552b"]} /></svg>)}</div>;
   if (id === "mehendi") return <div className="cw-back cw-vines" key={drawn} data-again={drawn ? "" : undefined}>{[0, 1].map((s) => <svg key={s} viewBox="-20 0 280 1000" preserveAspectRatio="xMinYMax meet" aria-hidden><Vine /></svg>)}</div>;
   if (id === "phera") return <div className="cw-back cw-firelight"><i /><i /><i /></div>;
   if (id === "reception") return <div className="cw-back cw-lustre"><i /><i /></div>;

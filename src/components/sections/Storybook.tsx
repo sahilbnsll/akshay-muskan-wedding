@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import type { Look } from "@/lib/looks";
 import { gsap, ScrollTrigger, useMotion } from "@/lib/motion";
@@ -23,6 +23,12 @@ const COUNT = ["One", "Two", "Three", "Four", "Five", "Six"], NUMERAL = "१२�
 /** Four illuminated leaves. Each is laid down on the one before, and on each the two of them stand a little closer. */
 export function Storybook() {
   const root = useRef<HTMLDivElement>(null), [seen, setSeen] = useState(0);
+  // The leaves cover each other, so a browser fetches their pictures too late by itself: ask for all of them two screens ahead.
+  useEffect(() => {
+    const book = root.current?.querySelector(".folios"); if (!book) return;
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); book.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((p) => { p.loading = "eager"; }); }, { rootMargin: "200% 0px" });
+    io.observe(book); return () => io.disconnect();
+  }, []);
   useMotion(root, (q) => {
     enter(q(".heading > *"), q(".heading")[0]);
     const book = q(".folios")[0] as HTMLElement, leaves = q(".folio") as HTMLElement[], n = leaves.length;
