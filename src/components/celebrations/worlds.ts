@@ -2,8 +2,8 @@ import type { EventId } from "@/config/weddingEvents";
 
 /** The flowers a ceremony is dressed with. Each one is drawn in Flora.tsx. */
 export type Bloom = "marigold" | "gold" | "ivory" | "rose" | "coral" | "blush" | "jasmine" | "pom-pink" | "pom-teal" | "pom-violet" | "pom-sun" | "pearl" | "leaf";
-/** What drifts through the air. Drawn in Atmosphere.tsx. */
-export type Air = "petals" | "bunting" | "marigold" | "garden" | "embers" | "sparkle";
+/** What drifts through the air. Drawn by src/lib/petals.ts. */
+import type { Air } from "@/lib/petals";
 
 export type World = {
   /** The cut-paper arch the guest looks through: lit side, dark side, the sheet behind it. */

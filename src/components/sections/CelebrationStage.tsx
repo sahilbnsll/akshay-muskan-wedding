@@ -7,7 +7,6 @@ import { archPath } from "@/lib/journey";
 import { imageOf, rigOf, UNIT, type Look } from "@/lib/looks";
 import { gsap, ScrollTrigger, stage, useIsoLayoutEffect } from "@/lib/motion";
 import type { Mood } from "@/lib/puppet";
-import { Atmosphere } from "../celebrations/Atmosphere";
 import { Backdrop } from "../celebrations/Backdrop";
 import { CeremonyBar } from "../celebrations/CeremonyBar";
 import { CeremonyCard } from "../celebrations/CeremonyCard";
@@ -17,7 +16,7 @@ import { Silk } from "../celebrations/Silk";
 import { WORLDS } from "../celebrations/worlds";
 import { preloadLook } from "../characters/Character";
 import { CharacterScene } from "../characters/WeddingCharacters";
-import { shower, type Burst } from "../PetalAnimation";
+import { PetalAnimation, shower, type Burst } from "../PetalAnimation";
 import { Heading, PalaceButton } from "../palace/pieces";
 import { SacredFire } from "../palace/SacredFire";
 import { Scenery } from "../palace/Room";
@@ -249,7 +248,7 @@ export function CelebrationStage() {
             <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} followPointer decorative>{e.id === "phera" && <SacredFire lamps={rounds} />}</CharacterScene>}</div>
           </div></div>
           {EV.map((ev, i) => shown(i) && <div key={ev.id} data-silk={i} className="cs-silk"><Silk id={ev.id} world={WORLDS[ev.id]} /></div>)}
-          <Atmosphere air={WORLDS[e.id].air} live={near} />
+          <PetalAnimation air={WORLDS[e.id].air} live={near} />
         </div>
         {EV.map((ev, i) => shown(i) && (
           <div key={ev.id} data-world={i} className={`cw cw-${ev.id}`} style={tones(ev)} aria-hidden>
