@@ -1,4 +1,5 @@
 "use client";
+import { onScreen } from "@/lib/onScreen";
 import { useEffect, useRef } from "react";
 
 /**
@@ -10,7 +11,7 @@ export function Flourish({ className = "" }: { className?: string }) {
   useEffect(() => {
     const el = ref.current!; if (matchMedia("(prefers-reduced-motion: reduce)").matches || el.getBoundingClientRect().top < innerHeight * 0.3) return;
     el.dataset.draw = "wait";
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.dataset.draw = "go"; io.disconnect(); } }, { rootMargin: "0px 0px -14% 0px" });
+    const io = onScreen((e) => { if (e.isIntersecting) { el.dataset.draw = "go"; io.disconnect(); } }, { rootMargin: "0px 0px -14% 0px" });
     io.observe(el);
     return () => { io.disconnect(); delete el.dataset.draw; };
   }, []);

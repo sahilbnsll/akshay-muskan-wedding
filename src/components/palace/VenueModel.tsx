@@ -1,4 +1,5 @@
 "use client";
+import { onScreen } from "@/lib/onScreen";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Hand } from "lucide-react";
 import { wedding } from "@/config/wedding";
@@ -49,7 +50,7 @@ export function VenueModel() {
   useEffect(() => {
     let live = true; const el = box.current; if (!el) return;
     const get = (i: number) => new Promise<void>((ok) => { const p = new Image(); p.onload = () => { if (live) pics.current[i] = p; ok(); }; p.onerror = () => ok(); p.src = src(i); });
-    const io = new IntersectionObserver(async ([e]) => {
+    const io = onScreen(async (e) => {
       if (!e.isIntersecting) return; io.disconnect();
       // Every twelfth picture first, then the ones between. Phones and data-saver connections stop at every second picture.
       const light = matchMedia("(max-width: 760px)").matches || !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData, steps = light ? [12, 6, 2] : [12, 6, 2, 1];

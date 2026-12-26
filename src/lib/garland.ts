@@ -14,7 +14,7 @@ export type Pin = { k: Bloom; x: number; y: number; d: number; r?: number; view?
 
 // ── the pictures, shared by every garland ──
 let sheet: Promise<HTMLImageElement> | null = null; const sized = new Map<number, HTMLCanvasElement>();
-export const loadFlowers = () => (sheet ??= new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => { sheet = null; no(); }; i.src = "/assets/decor/flowers.webp"; }));
+export const loadFlowers = () => (sheet ??= new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.fetchPriority = "high"; i.onload = () => ok(i); i.onerror = () => { sheet = null; no(); }; i.src = "/assets/decor/flowers.webp"; }));
 /** The sheet with cells of about `px` pixels, so the flowers are never shrunk while they move. */
 function cells(im: HTMLImageElement, px: number) {
   const full = im.width / SIDES, s = Math.min(full, STEPS.find((n) => n >= px * 0.94) ?? full); let c = sized.get(s); if (c) return { c, s };

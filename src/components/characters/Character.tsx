@@ -1,4 +1,5 @@
 "use client";
+import { onScreen } from "@/lib/onScreen";
 import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import { eventById } from "@/config/weddingEvents";
@@ -32,7 +33,7 @@ export function Character({ who, look = "couture", mood = "idle", dir = who === 
     const p: Puppet = (puppet.current = { who, look, mood, dir, haldi: haldi ? 1 : 0, canvas: el, visible: false, intro: !!el.closest("#gate"), drawn: false, pointer: 0, onFirstFrame: () => setAlive(true), me: newLife(who) });
     let remove = () => {};
     // Outfits are only fetched when their scene is near, so the first screen stays light.
-    const io = new IntersectionObserver(([e]) => { p.visible = e.isIntersecting; if (e.isIntersecting) { remove(); remove = addPuppet(p); } }, { rootMargin: "160px" });
+    const io = onScreen((e) => { p.visible = e.isIntersecting; if (e.isIntersecting) { remove(); remove = addPuppet(p); } }, { rootMargin: "160px" });
     io.observe(el);
     const lost = () => { p.drawn = false; setAlive(false); };
     el.addEventListener("puppetlost", lost);

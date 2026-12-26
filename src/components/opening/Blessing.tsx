@@ -1,4 +1,5 @@
 "use client";
+import { onScreen } from "@/lib/onScreen";
 import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import { calm } from "@/lib/journey";
@@ -9,7 +10,7 @@ export function Blessing() {
   const ref = useRef<HTMLDivElement>(null), [draw, setDraw] = useState<"wait" | "go">();
   useEffect(() => {
     if (calm()) return;
-    const io = new IntersectionObserver(([e]) => { setDraw(e.isIntersecting ? "go" : "wait"); if (e.isIntersecting) io.disconnect(); }, { rootMargin: "0px 0px -18% 0px" });
+    const io = onScreen((e) => { setDraw(e.isIntersecting ? "go" : "wait"); if (e.isIntersecting) io.disconnect(); }, { rootMargin: "0px 0px -18% 0px" });
     io.observe(ref.current!);
     return () => io.disconnect();
   }, []);

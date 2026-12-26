@@ -1,9 +1,10 @@
 "use client";
+import { onScreen } from "./onScreen";
 import { gsap } from "./motion";
 
 /** Lenis-friendly class toggle for scenes that should only animate while visible. */
 export function whileVisible(el: Element, cb: (on: boolean) => void, margin = "0px") {
-  const io = new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin: margin });
+  const io = onScreen((e) => cb(e.isIntersecting), { rootMargin: margin });
   io.observe(el);
   return () => io.disconnect();
 }

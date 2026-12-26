@@ -6,6 +6,7 @@
  * the set at once, where a video has to decode its way to each new moment, and the set can arrive in passes:
  * every eighth picture first, then the ones between, so scrolling works long before everything has loaded.
  */
+import { onScreen } from "./onScreen";
 import flights from "@/config/flights.json";
 
 export type FlightName = keyof typeof flights;
@@ -133,10 +134,10 @@ export function runFilm(o: { name: FlightName; track: HTMLElement; frame: HTMLEl
     o.step({ p, through: clamp((eased - o.end) / ((1 - o.end) * 0.9)), picture, shot: shotAt(o.name, picture, tall), w, h, ratio: film.ratio, tall }, write);
   };
   // Asleep unless the film is within half a screen; the pictures start loading a screen earlier than that.
-  const wake = new IntersectionObserver(([e]) => { if (e.isIntersecting === on) return; on = e.isIntersecting; before = 0; if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); }, { rootMargin: "50% 0px" });
+  const wake = onScreen((e) => { if (e.isIntersecting === on) return; on = e.isIntersecting; before = 0; if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); }, { rootMargin: "50% 0px" });
   const go = () => { near = true; void film.load(); };
   // Never in the way of the page itself: the first screen finishes loading before the film starts to arrive.
-  const fetchSoon = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; fetchSoon.disconnect(); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }, { rootMargin: "200% 0px" });
+  const fetchSoon = onScreen((e) => { if (!e.isIntersecting) return; fetchSoon.disconnect(); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }, { rootMargin: "200% 0px" });
   const focus = (e: FocusEvent) => { const part = parts.find((x) => x.link && x.el.contains(e.target as Node)); if (!part || !(e.target as Element).matches(":focus-visible")) return; const range = o.track.offsetHeight - o.frame.clientHeight, top = o.track.getBoundingClientRect().top + scrollY, p = clamp((scrollY - top) / range / o.end); if (p < part.beat.in[1] || (part.beat.out && p > part.beat.out[0])) o.seek(top + range * o.end * (part.beat.in[1] + 0.01)); };
   o.frame.addEventListener("focusin", focus);
   wake.observe(o.track); fetchSoon.observe(o.track); tallQuery.addEventListener("change", reel);

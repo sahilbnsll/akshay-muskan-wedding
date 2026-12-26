@@ -1,4 +1,5 @@
 "use client";
+import { onScreen } from "@/lib/onScreen";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { wedding } from "@/config/wedding";
 import { useReducedMotion } from "@/lib/motion";
@@ -9,7 +10,7 @@ export function SceneVideo({ clip, children, className = "" }: { clip: keyof typ
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) void v.play().catch(() => {}); else v.pause(); });
+    const io = onScreen((e) => { if (e.isIntersecting) void v.play().catch(() => {}); else v.pause(); });
     io.observe(v);
     return () => io.disconnect();
   }, [failed, reduced, src]);

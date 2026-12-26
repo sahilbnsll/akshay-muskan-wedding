@@ -1,4 +1,5 @@
 "use client";
+import { onScreen } from "@/lib/onScreen";
 import { useEffect, useRef } from "react";
 import { startPetals, type Air, type Burst, type Petals } from "@/lib/petals";
 
@@ -20,7 +21,7 @@ export function PetalAnimation({ petals, dust = 0, mix = "petals", air, live = t
     const p = startPetals(c, host, { air: first.current, count: petals, dust, early: !!c.closest("#gate"), fire }); if (!p) return; drift.current = p;
     const burst = (e: Event) => { const d = (e as CustomEvent).detail as { x: number; y: number; n: number; type: Burst }; p.burst(d.x, d.y, d.n, d.type); };
     host.addEventListener(SHOWER, burst); const ro = new ResizeObserver(p.size); ro.observe(host);
-    const io = new IntersectionObserver(([e]) => p.run(e.isIntersecting)); io.observe(c);
+    const io = onScreen((e) => p.run(e.isIntersecting)); io.observe(c);
     return () => { drift.current = null; host.removeEventListener(SHOWER, burst); ro.disconnect(); io.disconnect(); p.end(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [petals, dust, live]);

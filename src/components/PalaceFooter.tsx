@@ -1,3 +1,4 @@
+import { GarlandRow } from "./rooms/Garland";
 import { PAGES, wedding, type PlaceId } from "@/config/wedding";
 import { eventDay, listed, weddingEvents } from "@/config/weddingEvents";
 import { directionsTo } from "@/lib/calendar";
@@ -18,7 +19,7 @@ export function PalaceFooter() {
   const { couple, contact } = wedding;
   return (
     <footer className="rfooter">
-      <span className="garland-row" aria-hidden />
+      <GarlandRow />
       <div className="rf-night" aria-hidden><Crest wreath /><PalaceLine /></div>
       <div className="rfooter-in">
         <p className="rfooter-names">{couple.groom.name} <span><i>&amp;</i> {couple.bride.name}</span></p>
