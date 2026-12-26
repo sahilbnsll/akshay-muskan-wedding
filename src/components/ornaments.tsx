@@ -1,5 +1,9 @@
 import { useId, type CSSProperties } from "react";
 
+export { Flourish } from "./palace/Flourish";
+/** The wedding's own line icons: <WeddingIcon name="diya" size={28} /> or <DiyaIcon />, <KalashIcon />, <LotusIcon /> … */
+export * from "./palace/icons";
+
 const f = (n: number) => n.toFixed(1);
 
 /** Cusped (multifoil) arch, the outline of a Rajasthani jharokha. Closed at the bottom. */
@@ -52,19 +56,6 @@ export function Jaali({ className }: { className?: string }) {
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
-    </svg>
-  );
-}
-
-export function Flourish({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 240 28" className={`flourish ${className}`} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-      <path d="M120 3C113 10 113 18 120 25C127 18 127 10 120 3Z" fill="currentColor" stroke="none" />
-      {[1, -1].map((s) => (
-        <g key={s} transform={`translate(120 14) scale(${s} 1)`}>
-          <path d="M13 0C20 -13 38 -11 36 0C34 8 24 6 26 0M13 0C22 12 44 10 58 0C66 -5 76 -4 82 0H112" /><circle cx="116" r="2.2" fill="currentColor" stroke="none" />
-        </g>
-      ))}
     </svg>
   );
 }

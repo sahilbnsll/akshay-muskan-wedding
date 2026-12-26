@@ -1,0 +1,20 @@
+import raw from "@/config/characterRigs.json";
+import { wedding } from "@/config/wedding";
+import type { EventId } from "@/config/weddingEvents";
+
+export type Who = "bride" | "groom";
+/** An outfit: one for each ceremony, the wedding couture ("couture"), and the artwork as it was supplied ("original"). */
+export type Look = "original" | "couture" | EventId;
+/** The still picture of an outfit. x and y are the lower left corner measured from between the feet, in units of 100 pixels. */
+export type Rig = { x: number; y: number; w: number; h: number; seated?: boolean };
+type Data = { heads: Record<Who, { w: number; h: number; x: number; y: number }>; looks: Partial<Record<Look, Record<Who, Rig>>> };
+const data = raw as unknown as Data;
+
+const ORIGINAL: Record<Who, Rig> = { bride: { x: -1.84, y: 0, w: 360, h: 916 }, groom: { x: -1.63, y: 0, w: 338, h: 995 } };
+export const HEADS = data.heads;
+/** The groom's height in the original artwork: everyone is scaled against it. */
+export const UNIT = 995;
+export const rigOf = (look: Look, who: Who): Rig => (look === "original" ? undefined : data.looks[look]?.[who]) ?? ORIGINAL[who];
+export const imageOf = (look: Look, who: Who) => (look === "original" || !data.looks[look] ? wedding.couple[who].image : `/assets/characters/${look}/${who}.webp`);
+/** Room around the still for raised arms and swinging skirts, in the same pixels. */
+export const PAD = { side: 130, top: 70, foot: 34 };

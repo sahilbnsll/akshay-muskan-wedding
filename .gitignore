@@ -8,3 +8,6 @@ next-env.d.ts
 data/
 backup/
 scripts/palace/out/
+
+# untouched originals sent by the couple
+/photos-original/

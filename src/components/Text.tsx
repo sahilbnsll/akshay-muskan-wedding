@@ -1,3 +1,3 @@
 import { isPlaceholder } from "@/config/wedding";
-/** Copy from the config. Unfilled [placeholders] are visibly marked so none is missed. */
-export const Copy = ({ children }: { children: string }) => (isPlaceholder(children) ? <span className="placeholder">{children}</span> : <>{children}</>);
+/** Copy from the config. A line that is still waiting for its words says so plainly: guests never see [square brackets]. */
+export const Copy = ({ children }: { children: string }) => <>{isPlaceholder(children) ? "To be announced" : children}</>;

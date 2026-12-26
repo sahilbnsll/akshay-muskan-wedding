@@ -1,0 +1,126 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  THE SIX CELEBRATIONS. Every event card, scene, calendar link
+ *  and timing on the site reads from this one file.
+ *
+ *  date: "YYYY-MM-DD", or null until it is confirmed.
+ *  startTime / endTime: 24-hour "HH:MM" India time, or null.
+ *  place: "resort" or "skyzza", described in wedding.ts under places.
+ *  tentative: true while the day and place are only likely. Guests are told so.
+ *  Anything left null is shown to guests as "to be announced".
+ * ─────────────────────────────────────────────────────────────
+ */
+import { wedding, type PlaceId } from "./wedding";
+
+export const EVENT_IDS = ["lagun", "bhaat", "haldi", "mehendi", "phera", "reception"] as const;
+export type EventId = (typeof EVENT_IDS)[number];
+
+export type WeddingEvent = {
+  id: EventId;
+  name: string;
+  hindi: string;
+  /** The place inside the illustrated palace. Decorative: not a room at the real venue. */
+  setting: string;
+  tagline: string;
+  description: string;
+  date: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  /** Where it is held: a key of `places` in wedding.ts. */
+  place: PlaceId;
+  tentative?: boolean;
+  /** The colours of the day, for guests who like to match. */
+  wear: string;
+  /** What each of them is wearing, used as the picture description. */
+  outfits: { groom: string; bride: string };
+  /** accent = buttons and highlights, deep = panel colour, glow = light behind the couple. */
+  colors: { accent: string; deep: string; glow: string };
+  background: { tall: string; wide: string };
+  characters: { groom: string; bride: string; couple: string };
+  /** Where their feet (or seat) rest, in % from the bottom of each background. */
+  floor: { tall: number; wide: number };
+  /** What a guest's tap does in this scene. */
+  activity: { kind: "flowers" | "dhol" | "haldi" | "mehendi" | "phera" | "confetti"; label: string };
+  /** Drifting particles behind the couple. */
+  petals: "mixed" | "marigold" | "leaf" | "gold";
+};
+
+const assets = (id: EventId) => ({
+  background: { tall: `/assets/backgrounds/palace/${id}-tall.webp`, wide: `/assets/backgrounds/palace/${id}-wide.webp` },
+  characters: { groom: `/assets/characters/${id}/groom.webp`, bride: `/assets/characters/${id}/bride.webp`, couple: `/assets/characters/${id}/couple.webp` },
+});
+
+export const weddingEvents: WeddingEvent[] = [
+  {
+    id: "lagun", name: "Lagun", hindi: "लगुन", setting: "The Welcome Court",
+    tagline: "Where the celebrations begin",
+    description: "Two families meet, blessings are given, and the wedding is officially under way.",
+    date: null, startTime: null, endTime: null, place: "resort", wear: "Ivory, coral and gold",
+    outfits: { groom: "an ivory kurta and a rust-red Nehru jacket worked in gold", bride: "a coral and gold lehenga, holding a ceremonial thali" },
+    colors: { accent: "#b23a22", deep: "#5d1a14", glow: "#ffd9a3" }, ...assets("lagun"), floor: { tall: 13.5, wide: 7 },
+    activity: { kind: "flowers", label: "Shower flowers" }, petals: "mixed",
+  },
+  {
+    id: "bhaat", name: "Bhaat", hindi: "भात", setting: "The Family Court",
+    tagline: "Gifts, songs and a very full house",
+    description: "By tradition, the mother's side of the family arrives with gifts, songs and a great deal of love.",
+    date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", tentative: true, wear: "Every bright colour you own",
+    outfits: { groom: "a peacock-blue kurta with gota work and a pink sash", bride: "a panelled Rajasthani lehenga in pink, teal, marigold and violet with a leheriya dupatta" },
+    colors: { accent: "#0f5a5c", deep: "#4d0f24", glow: "#ffc98a" }, ...assets("bhaat"), floor: { tall: 13.5, wide: 7 },
+    activity: { kind: "dhol", label: "Play the dhol" }, petals: "mixed",
+  },
+  {
+    id: "haldi", name: "Haldi", hindi: "हल्दी", setting: "The Marigold Court",
+    tagline: "Nobody leaves without a little yellow",
+    description: "Turmeric, marigolds and mischief. Family and friends bless the couple, one golden handful at a time.",
+    date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Yellow, and nothing you are too fond of",
+    outfits: { groom: "a turmeric-yellow kurta with a marigold garland", bride: "a yellow lehenga with gota flowers and fresh-flower jewellery" },
+    colors: { accent: "#a35a00", deep: "#6b3a05", glow: "#ffe08a" }, ...assets("haldi"), floor: { tall: 15.5, wide: 13 },
+    activity: { kind: "haldi", label: "Splash the haldi" }, petals: "marigold",
+  },
+  {
+    id: "mehendi", name: "Mehendi", hindi: "मेहंदी", setting: "The Garden Pavilion",
+    tagline: "The deeper the colour, the deeper the love",
+    description: "An easy afternoon in the garden, with henna, music and stories that get longer every time they are told.",
+    date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Greens, from mint to emerald",
+    outfits: { groom: "a pistachio kurta and an emerald jacket worked in gold", bride: "an emerald lehenga with a rose border, showing the mehendi on her palms" },
+    colors: { accent: "#14503f", deep: "#123c2f", glow: "#e9f0b8" }, ...assets("mehendi"), floor: { tall: 16, wide: 13.5 },
+    activity: { kind: "mehendi", label: "Draw the mehendi" }, petals: "leaf",
+  },
+  {
+    id: "phera", name: "Phere", hindi: "फेरे", setting: "The Marigold Mandap",
+    tagline: "Seven circles, seven promises",
+    description: "Under the mandap, around the sacred fire, two people become one family.",
+    date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Your finest: maroon, ivory and gold",
+    outfits: { groom: "an ivory achkan worked in gold, with a maroon stole and a marigold garland", bride: "a maroon and gold bridal lehenga, her dupatta drawn over one shoulder, with a marigold garland" },
+    colors: { accent: "#9b1f2e", deep: "#4a0a17", glow: "#ffb15c" }, ...assets("phera"), floor: { tall: 13.5, wide: 10 },
+    activity: { kind: "phera", label: "Walk a phera with them" }, petals: "marigold",
+  },
+  {
+    id: "reception", name: "Reception", hindi: "स्वागत समारोह", setting: "The Grand Ballroom",
+    tagline: "The lamps are lit and the hall is yours",
+    description: "Good food, warm wishes and an evening with everyone we love.",
+    date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Evening dress, with a little sparkle",
+    outfits: { groom: "a midnight-blue sherwani embroidered in antique gold", bride: "a champagne lehenga deepening to rose, with a rose blouse" },
+    colors: { accent: "#8a5a12", deep: "#2b1530", glow: "#ffd68f" }, ...assets("reception"), floor: { tall: 13.5, wide: 7 },
+    activity: { kind: "confetti", label: "Throw confetti" }, petals: "gold",
+  },
+];
+
+export const DATE_PLACEHOLDER = "Date to be announced";
+export const TIME_PLACEHOLDER = "Timing to be announced";
+
+export const eventById = (id: string) => weddingEvents.find((e) => e.id === id);
+const clock = (t: string) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
+export const eventDate = (e: WeddingEvent) => (e.date ? new Date(e.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : DATE_PLACEHOLDER);
+/** "15 February 2027", or "Most likely 15 February 2027" while it is not settled. */
+export const eventDay = (e: WeddingEvent) => (e.date && e.tentative ? `Most likely ${eventDate(e)}` : eventDate(e));
+export const placeOf = (e: WeddingEvent) => wedding.places[e.place];
+export const eventPlace = (e: WeddingEvent) => placeOf(e).full + (e.tentative ? " (to be confirmed)" : "");
+/** The ceremonies held at one place, in order: "Lagun, Phere and Reception". */
+export const heldAt = (p: PlaceId) => listed(weddingEvents.filter((e) => e.place === p).map((e) => e.name));
+export const listed = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+export const eventTime = (e: WeddingEvent) => (e.startTime ? clock(e.startTime) + (e.endTime ? ` to ${clock(e.endTime)}` : "") : TIME_PLACEHOLDER);
+
+/** The seven promises of the phere, in their widely used traditional sense. One appears after each circle. */
+export const vows = ["to nourish each other", "to grow stronger together", "to share all we have", "to fill our home with joy", "to care for our family", "to stay side by side through every season", "to be friends for life"];

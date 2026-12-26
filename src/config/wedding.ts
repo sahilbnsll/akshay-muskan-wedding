@@ -1,43 +1,29 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  EVERYTHING YOU MAY WANT TO EDIT LIVES IN THIS FILE.
- *  Text inside [square brackets] is a placeholder: it is shown on
- *  the site with a dashed underline until you replace it.
+ *  EVERYTHING YOU MAY WANT TO EDIT LIVES HERE,
+ *  except the six ceremonies, which are in weddingEvents.ts.
+ *  Anything set to null is not known yet. Guests never see a gap:
+ *  that line is left out, or says "to be announced".
  * ─────────────────────────────────────────────────────────────
  */
-
-export type WeddingEvent = {
-  id: string;
-  name: string;
-  illustration: "mandap" | "reception";
-  description: string;
-  /** YYYY-MM-DD */
-  date: string;
-  /** 24h "HH:MM" (India time). Leave null until it is confirmed. */
-  startTime: string | null;
-  endTime: string | null;
-};
-
+export type GalleryCategory = "Couple" | "Engagement" | "Pre-wedding" | "Special Moments" | "Wedding Celebrations";
 export type GalleryItem = {
-  category: string;
+  category: GalleryCategory;
   /** e.g. "/assets/gallery/engagement-1.jpg". null shows a labelled placeholder. */
   src: string | null;
   alt: string;
-  /** Shape of the frame in the grid. */
+  /** Shape of the palace frame. */
   shape: "tall" | "wide" | "square";
 };
 
-type BrideDress = "terracotta" | "maroon" | "rani" | "ivory";
-/**
- * The bride's dress, everywhere on the site and in the link preview.
- * Compare them side by side in docs/dress-options.jpg
- */
-const brideDress: BrideDress = "maroon";
+export type PlaceId = "resort" | "skyzza";
+/** mapsQuery: what Google Maps should look for, or null until there is an exact address. Directions appear once it is set. */
+export type Place = { name: string; short: string; full: string; mapsQuery: string | null };
 
 export const wedding = {
   couple: {
-    groom: { name: "Akshay", hindi: "अक्षय", image: "/assets/characters/groom.webp" },
-    bride: { name: "Muskan", hindi: "मुस्कान", image: `/assets/characters/bride-${brideDress}.webp` },
+    groom: { name: "Akshay", hindi: "अक्षय", image: "/assets/characters/couture/groom.webp" },
+    bride: { name: "Muskan", hindi: "मुस्कान", image: "/assets/characters/couture/bride.webp" },
   },
 
   /** The countdown runs to this moment. Add the real start time when you know it. */
@@ -52,90 +38,115 @@ export const wedding = {
     full: "Krishna Resort, Bari, Dholpur, Rajasthan, India",
     /** Used for the map and directions. Swap in an exact address or "lat,lng" if you have one. */
     mapsQuery: "Krishna Resort, Bari, Dholpur, Rajasthan, India",
-    note: "[Add a landmark or full address]",
+    /** From the resort's own Instagram page. */
+    address: "Tulsivan Road Bypass, Bari, Dholpur, Rajasthan 328021",
+    /** A landmark for drivers, or null. */
+    note: null as string | null,
+    /** Real photographs of the venue. Add more as { src, alt, w, h }. */
+    photos: [
+      { src: "/assets/venue/krishna-resort-day.webp", alt: "Krishna Resort by day, seen across its lawn", w: 1100, h: 700 },
+      { src: "/assets/venue/krishna-resort-evening.webp", alt: "Krishna Resort lit up for a wedding in the evening", w: 1100, h: 700 },
+    ],
   },
 
-  events: [
-    {
-      id: "phere",
-      name: "Phere",
-      illustration: "mandap",
-      description: "Seven circles around the sacred fire, and a promise with every one.",
-      date: "2027-02-16",
-      startTime: null,
-      endTime: null,
-    },
-    {
-      id: "reception",
-      name: "Reception",
-      illustration: "reception",
-      description: "Good food, warm wishes and an evening with everyone we love.",
-      date: "2027-02-16",
-      startTime: null,
-      endTime: null,
-    },
-  ] satisfies WeddingEvent[] as WeddingEvent[],
-  timePlaceholder: "[Add event timing]",
+  /** The two places the ceremonies are held. Which ceremony is where is set in weddingEvents.ts. */
+  places: {
+    resort: { name: "Krishna Resort", short: "Krishna Resort, Bari", full: "Krishna Resort, Bari, Dholpur, Rajasthan", mapsQuery: "Krishna Resort, Bari, Dholpur, Rajasthan, India" },
+    /** Add its address or "lat,lng" as mapsQuery and a directions button appears wherever Skyzza is mentioned. */
+    skyzza: { name: "Skyzza", short: "Skyzza", full: "Skyzza", mapsQuery: null },
+  } as Record<PlaceId, Place>,
 
+  /** The blessing and the words on the invitation card, read when the palace doors open. */
+  invitation: {
+    shlok: "॥ श्री गणेशाय नमः ॥",
+    mantra: ["वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।", "निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥"],
+    blessing: "With the divine blessings of Lord Ganesha and the love and blessings of our families,",
+    host: "The Bansal Family",
+    request: "cordially invites you to celebrate the wedding of",
+    button: "Enter the celebration",
+  },
+  gate: { overline: "You Are Invited", button: "Open the doors" },
   hero: { line1: "Two Hearts.", line2: "One Beautiful Beginning." },
+  /** The walk through the courtyard at the top of the page. Each entry in a list is one line on screen. */
+  arrival: {
+    hint: "Scroll to walk in",
+    note: { title: "Welcome, dear guest", text: "Take your time. The flowers were put out for you." },
+    statement: ["With joy in our hearts", "and our families' blessings,", "we invite you."],
+    end: ["Come in, we have", "been waiting for you."],
+    ring: "Enter the celebration", cta: "Enter the celebration",
+  },
+  /** The flight to the venue. */
+  resort: {
+    kicker: "Where we marry", music: "Play music",
+    lawn: ["Walk across", "the lawn with us."],
+    porch: ["The lights", "are already on."],
+    end: ["We will meet you", "at the door."],
+    ring: "Look around", cta: "Go in and look around the resort",
+  },
 
-  /** Exactly four chapters: the characters move closer with each one. */
+  welcome: {
+    title: "The palace doors are open",
+    text: "Walk through our story, dance through our celebrations, and stand beside us as we begin our life together.",
+  },
+
+  /** Four chapters. In each one the couple stands a little closer. Written to be true of any couple: make them your own. */
   story: [
-    { title: "A Beautiful Beginning", text: "[Write two or three lines about how it all began.]" },
-    { title: "Two Different Stories", text: "[Share a little about who you each were before you met.]" },
-    { title: "One Special Connection", text: "[Describe the moment you both knew.]" },
-    { title: "Forever Starts Here", text: "[Add a line about the life you are about to begin together.]" },
+    { title: "A Beautiful Beginning", text: "Every story has a first page. This is where ours opens." },
+    { title: "Two Hearts, One Journey", text: "Two hearts, each with its own rhythm, slowly learning the same song." },
+    { title: "The Beginning of Forever", text: "And then, without any fuss at all, it was forever." },
+    { title: "Our Celebration", text: "Now the lamps are lit and the next chapter begins, with all of you in it." },
   ],
 
-  celebration: {
-    title: "Come, let the flowers fall",
-    text: "In every Indian wedding, guests bless the couple with petals. Tap anywhere and send us yours.",
-    button: "Shower petals",
-  },
-
   gallery: [
-    { category: "Couple photo", src: null, alt: "Akshay and Muskan together", shape: "tall" },
+    { category: "Couple", src: null, alt: "Akshay and Muskan together", shape: "tall" },
     { category: "Engagement", src: null, alt: "Akshay and Muskan at their engagement", shape: "wide" },
-    { category: "Couple photo", src: null, alt: "A candid moment of Akshay and Muskan", shape: "tall" },
     { category: "Pre-wedding", src: null, alt: "Pre-wedding portrait of Akshay and Muskan", shape: "square" },
+    { category: "Couple", src: null, alt: "A candid moment of Akshay and Muskan", shape: "square" },
+    { category: "Special Moments", src: null, alt: "A special moment with family", shape: "tall" },
     { category: "Engagement", src: null, alt: "The ring exchange", shape: "square" },
     { category: "Pre-wedding", src: null, alt: "Pre-wedding shoot of Akshay and Muskan", shape: "wide" },
-    { category: "Wedding moment", src: null, alt: "A moment from the wedding celebrations", shape: "square" },
-    { category: "Wedding moment", src: null, alt: "Family and friends at the wedding celebrations", shape: "square" },
+    { category: "Special Moments", src: null, alt: "A special moment with friends", shape: "square" },
+    { category: "Wedding Celebrations", src: null, alt: "A moment from the wedding celebrations", shape: "tall" },
+    { category: "Wedding Celebrations", src: null, alt: "Family and friends at the wedding celebrations", shape: "wide" },
   ] satisfies GalleryItem[] as GalleryItem[],
 
+  /** Guest guide and venue page. */
   travel: [
-    { id: "train", title: "By train", text: "[Add the nearest station and pickup details]" },
-    { id: "road", title: "By road", text: "[Add driving directions and parking details]" },
-    { id: "air", title: "By air", text: "[Add the nearest airport and transfer details]" },
-    { id: "stay", title: "Where to stay", text: "[Add accommodation details for guests]" },
+    { id: "road", title: "By road", text: "Turn-by-turn directions to the resort gate, from wherever you are setting out.", link: "Drive there", mode: "driving" },
+    { id: "train", title: "By train or bus", text: "See which trains and buses fit your day, with live timings.", link: "See connections", mode: "transit" },
+    { id: "stay", title: "Staying over", text: "Look at rooms close to the resort before everyone else does.", link: "Find a room nearby", mode: "stay" },
+  ] as { id: string; title: string; text: string; link: string; mode: "driving" | "transit" | "stay" }[],
+  /** Parking, pickup or room-block details for guests, or null. Each one that is set gets its own card. */
+  parking: null as string | null,
+  pickup: null as string | null,
+  faq: [
+    { q: "Is everything in the same place?", a: "No. Lagun, Phere and Reception are at Krishna Resort in Bari. Haldi and Mehendi are at Skyzza, and Bhaat will most likely be there too." },
+    { q: "What time should I come?", a: "Timings are still being settled. They will appear beside each ceremony on this page as soon as they are fixed." },
+    { q: "What should I wear?", a: "Come as festive as you like. If you enjoy matching, the two of them will be in yellow for the Haldi, green for the Mehendi, and maroon and ivory for the Phere." },
+    { q: "How do I let you know I am coming?", a: "Fill in the letter at the end of this page. It takes less than a minute." },
   ],
 
   contact: {
-    /** Shown in the RSVP section. null hides the line. */
-    name: "[Add contact name]",
+    name: null as string | null,
     phone: null as string | null, // e.g. "+91 98765 43210"
-    /** Digits only with country code, e.g. "919876543210". Enables an "RSVP on WhatsApp" fallback. */
+    /** Digits only with country code, e.g. "919876543210". Adds a "Reply on WhatsApp" link. */
     whatsapp: null as string | null,
   },
 
   rsvp: {
-    heading: "We Would Love to Celebrate With You!",
-    text: "Let us know if you can make it, so we can save you a seat and a sweet.",
+    heading: "You Are Cordially Invited to Our Celebration",
+    text: "Tell us if you can make it, so we can save you a seat and a sweet.",
     maxGuests: 10,
-    /** Where submissions go is set in .env.local. See docs/RSVP_SETUP.md. */
+    /** Where replies are saved is set in .env.local. See docs/RSVP_SETUP.md. */
     endpoint: "/api/rsvp",
   },
 
-  finale: {
-    title: "Your Presence Will Make Our Celebration Even More Special.",
-    signoff: "With Love,",
-  },
+  finale: { title: "Your presence will make our celebration even more special.", signoff: "With love," },
 
   music: {
     src: "/assets/audio/placeholder-music.wav",
     volume: 0.35,
-    /** true = begin when a guest taps "Open Our Invitation" (browsers allow it, as it is a tap). */
+    /** true = begin when a guest taps "Enter the Celebration" (browsers allow it, as it is a tap). */
     playOnOpen: false,
   },
 
@@ -143,21 +154,26 @@ export const wedding = {
    * Real video clips. Leave null to use the built-in animated scenes.
    * Prompts for generating each clip are in VIDEO_ASSETS.md.
    */
-  videos: {
-    entrance: null as string | null, // "/assets/videos/entrance.webm"
-    glance: null as string | null,
-    reveal: null as string | null,
-    celebration: null as string | null,
-    farewell: null as string | null,
-  },
+  videos: { entrance: null, glance: null, lagun: null, bhaat: null, haldi: null, mehendi: null, phera: null, reception: null, farewell: null } as Record<"entrance" | "glance" | "lagun" | "bhaat" | "haldi" | "mehendi" | "phera" | "reception" | "farewell", string | null>,
 
   share: {
     /** Set NEXT_PUBLIC_SITE_URL when you deploy so link previews work. */
     url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     title: "Akshay & Muskan | 16 February 2027",
-    description: "You are invited to the wedding celebration of Akshay & Muskan at Krishna Resort, Bari, Dholpur, Rajasthan.",
-    image: `/assets/backgrounds/share-${brideDress}.jpg`,
+    description: "You are invited to the wedding celebration of Akshay & Muskan. Phere and Reception on 16 February 2027 at Krishna Resort, Bari, Dholpur, Rajasthan.",
+    image: "/assets/backgrounds/share-palace.jpg",
   },
 };
 
-export const isPlaceholder = (s: string) => /^\[.*\]$/.test(s.trim());
+export const isPlaceholder = (s?: string | null) => !!s && /^\[.*\]$/.test(s.trim());
+
+/** Every part of the journey, in the order guests walk through it. The links lead to places on the one long page. */
+export const PAGES = [
+  { href: "/#home", label: "Home", room: "The Palace Gate" },
+  { href: "/#story", label: "Our Story", room: "The Lake Palace" },
+  { href: "/#celebrations", label: "Celebrations", room: "Six Ceremonies" },
+  { href: "/#venue", label: "Venue", room: "Krishna Resort" },
+  { href: "/#gallery", label: "Gallery", room: "The Picture Pavilion" },
+  { href: "/#guide", label: "Guest Guide", room: "Plan Your Visit" },
+  { href: "/#rsvp", label: "RSVP", room: "The Letter Kiosk" },
+] as const;

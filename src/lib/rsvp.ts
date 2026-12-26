@@ -5,9 +5,9 @@ export type RsvpErrors = Partial<Record<keyof Rsvp, string>>;
 
 /** Shared by the form and the server, so both always agree. */
 export function validateRsvp(raw: Record<string, unknown>): { data: Rsvp; errors: RsvpErrors } {
-  const str = (k: string, max: number) => String(raw[k] ?? "").trim().slice(0, max);
+  const str = (k: string, max: number) => (typeof raw[k] === "string" || typeof raw[k] === "number" ? String(raw[k]).trim().slice(0, max) : "");
   const attending = raw.attending === "yes" ? "yes" : "no";
-  const data: Rsvp = { name: str("name", 100), attending, guests: attending === "yes" ? Number(raw.guests) : 0, phone: str("phone", 24), message: str("message", 1000) };
+  const data: Rsvp = { name: str("name", 100), attending, guests: attending === "yes" ? Number(str("guests", 6) || NaN) : 0, phone: str("phone", 24), message: str("message", 1000) };
   const errors: RsvpErrors = {};
   if (data.name.length < 2) errors.name = "Please enter your name.";
   if (raw.attending !== "yes" && raw.attending !== "no") errors.attending = "Please let us know if you can come.";

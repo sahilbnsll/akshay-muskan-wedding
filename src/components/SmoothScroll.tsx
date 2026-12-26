@@ -8,7 +8,7 @@ export function SmoothScroll() {
     void document.fonts?.ready.then(() => ScrollTrigger.refresh());
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = (stage.lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95 }));
-    lenis.stop();
+    if (!stage.opened) lenis.stop();
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);

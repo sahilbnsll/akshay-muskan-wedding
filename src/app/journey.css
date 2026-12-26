@@ -1,0 +1,99 @@
+/* ───────── one long page: the stage behind it, the two scroll films and the rooms in front ─────────
+   Journey.tsx opens each scene through an arch; the films are in src/components/ui. */
+.journey { position: relative; isolation: isolate; background: #3a1526; }
+.journey-stage { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; pointer-events: none; }
+.js-layer { position: absolute; inset: 0; }
+.js-layer > .scenery { transform-origin: 50% 62%; }
+.js-veil { position: absolute; inset: 0; background: linear-gradient(#fff0d077, #fff0d033 45%, #f8d9a755); }
+.js-dark > .js-veil { background: linear-gradient(#1d0a1ca6, #2a0d1e55 45%, #1d0a1c99); }
+.js-layer[data-layer*=":"] > .js-veil { display: none; }
+.js-layer[data-layer="resort:first"] > .js-veil { display: block; background: #35070f; opacity: .34; } /* the same dusk the film begins with */
+.js-dim { position: absolute; inset: 0; background: #35070f; opacity: 0; }
+.js-still img { object-fit: cover; }
+.film-rim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; overflow: hidden; }
+.js-gate { position: absolute; left: 0; top: 0; z-index: 3; width: 1200px; height: 1410px; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
+.journey-stage > .petal-field { z-index: 4; } .journey:has(.is-pinned) .journey-stage > .petal-field { display: none; } /* films and ceremonies have their own */
+.travelling > section { opacity: 0; transition: opacity .28s; } /* a jump from the menu: only the arch is seen */
+
+/* rooms */
+.room { position: relative; z-index: 1; }
+.room-body { position: relative; padding: 68svh 0 24svh; }
+.room-after > .room-body { padding-top: 14svh; }
+.heading { max-width: 42rem; }
+.room .center > .heading { margin-inline: auto; }
+.facts3 { display: grid; gap: .9rem; margin: 2rem auto 0; max-width: 27rem; position: relative; z-index: 6; }
+.facts3 a { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; text-align: left; padding: .95rem 1.4rem; background: #fff8e9ee; color: var(--maroon); border: 1.5px solid var(--gold); outline: 1px solid #b8862f66; outline-offset: -6px; border-radius: 14px; box-shadow: var(--lift); transition: translate .4s; } .facts3 a:hover { translate: 0 -5px; }
+.facts3 svg { grid-row: 1 / 3; color: var(--terracotta); } .facts3 span { font-weight: 600; font-size: 1rem; line-height: 1.3; color: var(--gold-text); } .facts3 b { font-family: var(--font-serif); font-weight: 400; font-size: 1.3rem; line-height: 1.2; }
+.cross { margin-top: 3rem; --couple-h: min(54svh, 92vw, 520px); }
+@media (min-width: 860px) { .facts3 { grid-template-columns: repeat(3, 1fr); max-width: 62rem; gap: 1.6rem; } .facts3 a { grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: .3rem; padding: 2.8rem 1.4rem 1.7rem; height: 100%; border-radius: 180px 180px 14px 14px; } .facts3 svg { grid-row: auto; } }
+.cards2 { max-width: 46rem; margin-inline: auto; } @media (min-width: 760px) { .cards2 { grid-template-columns: 1fr 1fr; } }
+.cards3 .ocard-maroon .card-icon { color: var(--champagne); }
+.vphotos li { overflow: hidden; border: 6px solid #fff3da; outline: 2px solid var(--gold); box-shadow: 0 22px 36px -20px #120510cc; border-radius: 4px; } .vphotos img { border: 0; outline: 0; box-shadow: none; border-radius: 0; }
+.guide-grid { display: grid; gap: var(--gap); margin-top: 1.8rem; position: relative; z-index: 6; align-items: start; } .guide-grid .ocard { width: 100%; margin: 0; } .guide-grid h3 { text-align: center; font-size: 1.8rem; }
+.schedule b a { text-decoration: underline; text-decoration-color: #b8862f66; text-underline-offset: 5px; display: inline-block; padding: .15rem 0; }
+.call { display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem; align-items: center; margin-top: 1.2rem; } .call > svg { color: var(--terracotta); } .call .rbtn { grid-column: 1 / -1; }
+@media (min-width: 960px) { .guide-grid { grid-template-columns: 1.05fr 1fr; } }
+.rsvp > .room-body { padding-bottom: 20svh; } .rsvp-body { padding-top: 0; }
+.finale > .room-body { padding-bottom: 0; }
+.lost { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; overflow: clip; --couple-h: min(46svh, 90vw); isolation: isolate; } .lost > .scenery { z-index: -1; } .lost-text { padding-top: calc(var(--nav-h) + 6svh); } .lost-text .rbtn { margin-top: 1rem; }
+
+/* ───────── the six ceremonies: their stage stays put and dissolves at both ends ───────── */
+.cstage { z-index: 1; background: none; }
+.cs-stage { position: fixed; inset: 0; margin: 0; height: 100vh; height: 100lvh; background: none; overflow: clip; z-index: 0; }
+.cstage:not([data-near]) .cs-stage { visibility: hidden; }
+.cs-layer, .cs-shade, .cs-scene::after, .cs-scene > .petal-field { opacity: 0; transition: opacity .3s; }
+.is-pinned :is(.cs-layer, .cs-scene > .petal-field), .is-pinned .cs-scene::after { opacity: 1; } .is-pinned .cs-shade { opacity: .8; }
+.is-pinned .cs-stage { background: var(--deep); }
+.cs-bar { position: absolute; left: 0; right: 0; margin: 0; z-index: 8; background: linear-gradient(var(--deep) 55%, transparent); }
+.cs-intro { position: relative; z-index: 2; height: 150svh; padding: 66svh 1.25rem 0; text-align: center; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.cs-panel h3 { font-size: clamp(1.75rem, 7.6vw, 2.5rem); color: var(--accent); margin: 0; } .cs-panel h3 small { font-size: .62em; color: var(--gold-text); margin-left: .2em; }
+.cs-more { text-shadow: 0 0 10px var(--deep), 0 0 4px var(--deep), 0 1px 2px var(--deep); }
+
+/* ───────── the two scroll films ───────── */
+.film { position: relative; z-index: 1; height: 520svh; }
+.film-resort { height: 660svh; }
+@media (max-width: 760px) { .film { height: 430svh; } .film-resort { height: 540svh; } }
+.film-frame { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; --safe-top: calc(var(--nav-h) + env(safe-area-inset-top)); }
+/* The film is shown only while the frame is held. Before and after, the stage behind the page shows the same picture, so the join cannot be seen. */
+.film-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; } .is-pinned > .film-frame > .film-scene { opacity: 1; visibility: visible; transition: none; }
+.film-picture, .film-canvas, .film-dusk, .film-door { position: absolute; inset: 0; } .film-picture { will-change: transform; }
+.film-canvas { width: 100%; height: 100%; object-fit: cover; opacity: 0; } .film-canvas.live { opacity: 1; }
+.film-dusk { background: #35070f; opacity: 0; }
+.film-door { visibility: hidden; z-index: 2; } .film-door > .scenery { transform-origin: 50% 62%; }
+.film-rim path { stroke: #f3d590; stroke-width: 8; stroke-linejoin: round; } .film-rim path + path { stroke: #fff3d0; stroke-width: 2; }
+.film-person { position: absolute; left: 0; top: 0; z-index: 4; transform-origin: 50% 100%; pointer-events: none; --couple-h: min(52svh, 96vw, 520px); will-change: transform; }
+.film-beat { position: absolute; z-index: 6; }
+.film-row { display: block; overflow: hidden; padding: .05em .12em .14em; margin-block: -.05em -.1em; } .film-row > span { display: block; }
+.film-opening { left: 0; right: 0; top: calc(var(--safe-top) + clamp(.4rem, 2.6svh, 2rem)); padding-inline: 1rem; text-align: center; isolation: isolate; }
+.film-opening::before { content: ""; position: absolute; inset: -16% max(-4rem, calc(50% - 34rem)) -14%; z-index: -1; background: radial-gradient(closest-side, var(--glow) 40%, transparent); }
+.film-hint { margin-top: .9rem; font-weight: 600; font-size: 1.02rem; display: inline-flex; flex-direction: column; align-items: center; } .film-hint::after { content: ""; width: 1.5px; height: clamp(16px, 3.4svh, 34px); margin-top: .35rem; background: currentColor; transform-origin: 50% 0; animation: drop 2.2s ease-in-out infinite; }
+@keyframes drop { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.film-arrival .hero-name { font-size: clamp(2.6rem, min(12.6vw, 9svh), 6rem); }
+.film-note, .film-statement, .film-end, .film-low, .film-names, .film-title { color: var(--ivory); text-shadow: 0 2px 18px #35070fcc, 0 0 5px #35070f99; --glow: #2a0d1e99; }
+.film-note { left: max(1.25rem, 6vw); bottom: 15svh; max-width: 23rem; font-size: 1.15rem; line-height: 1.5; } .film-note .script { color: var(--champagne); font-size: clamp(2.3rem, 5vw, 3.2rem); }
+.film-statement { inset: 0; display: grid; place-content: center; text-align: center; font-family: var(--font-serif); font-size: clamp(1.95rem, min(8.4vw, 9.4svh), 4.9rem); line-height: 1.16; padding-inline: 1rem; }
+.film-end { left: 0; right: 0; top: calc(var(--safe-top) + 3.5svh); text-align: center; padding-inline: 1rem; } .film-end h2, .film-line { font-family: var(--font-serif); font-size: clamp(1.9rem, min(8.4vw, 8svh), 4rem); line-height: 1.14; }
+.film-low { left: max(1.25rem, 6vw); bottom: 11svh; }
+.film-names { position: absolute; z-index: 6; left: max(1rem, 5vw); right: max(1rem, 5vw); bottom: 9svh; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem .6rem; text-align: center; }
+.film-names a { display: inline-block; font-family: var(--font-serif); font-size: clamp(1.35rem, min(6vw, 5.4svh), 2.6rem); line-height: 1.2; padding: .5rem .3rem; background: linear-gradient(var(--champagne), var(--champagne)) 50% 92% / 0 1.5px no-repeat; transition: background-size .35s; } .film-names a:hover { background-size: 80% 1.5px; }
+@media (min-width: 900px) { .film-names { grid-template-columns: repeat(var(--n), auto); justify-content: space-between; } }
+.film-title h2 { font-family: var(--font-serif); font-size: clamp(2.7rem, min(12.6vw, 13svh), 6.6rem); line-height: 1.04; } .film-title .script { color: var(--champagne); } .film-place { font-size: 1.2rem; font-weight: 500; margin: .4rem 0 1.1rem; } .film-title .rbtn { text-shadow: none; }
+.film-music { display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: .6rem 1.2rem; font-weight: 600; border: 1.5px solid var(--champagne); border-radius: 999px; background: #35070f99; text-shadow: none; }
+.film-cta { left: 0; right: 0; bottom: calc(2.2svh + var(--safe-b)); display: grid; justify-items: center; pointer-events: none; } .film-cta > * { pointer-events: auto; }
+.film-end > *, .film-cta > * { opacity: calc(1 - var(--gone, 0)); }
+@media (min-width: 760px) { .film-cta { left: auto; right: max(2rem, 6vw); bottom: 9svh; } }
+.ring { position: relative; width: clamp(92px, 14svh, 132px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--champagne); background: radial-gradient(circle at 50% 38%, #7d2030, #4a0e18 72%); box-shadow: 0 0 0 1.5px var(--champagne), 0 0 0 5px #4a0e18, 0 0 0 6px #f0d79c88, 0 16px 30px -10px #120208cc; transition: scale .35s; } .ring:hover { scale: 1.06; } .ring:focus-visible { border-radius: 50%; }
+.ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: ring 26s linear infinite; } .ring text { fill: #fff0c9; font: 600 11.5px var(--font-sans); letter-spacing: .06em; text-transform: none; }
+@keyframes ring { to { transform: rotate(360deg); } }
+
+/* a phone on its side: words on the left, the couple on the right */
+@media (min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .film-opening { right: 42vw; top: calc(var(--safe-top) + .3rem); } .film-title { right: 0; } .film-arrival .hero-name { font-size: clamp(2rem, 13svh, 3rem); } .film-hint { display: none; }
+  .film-title h2 { font-size: 2.6rem; } .film-cta { bottom: 1rem; } .film-end { right: 45vw; } .room-body { padding-top: 60svh; }
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .film-hint::after { display: none; } .film-hint { margin-top: .4rem; } .film-arrival .hero-date { font-size: 1.15rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .film, .film-frame { height: 100svh; } .film-scene { opacity: 1; visibility: visible; } .film-beat:not([data-open]), .film-names, .film-canvas, .film-hint { display: none; } .film-resort .film-dusk { opacity: .34; }
+  .cs-layer, .cs-scene::after { opacity: 1; } .cs-shade { opacity: .8; } .cs-stage { background: var(--deep); }
+}

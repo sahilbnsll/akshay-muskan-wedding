@@ -1,26 +1,34 @@
-import { Celebration } from "@/components/Celebration";
-import { Events } from "@/components/Events";
-import { Finale } from "@/components/Finale";
-import { Gallery } from "@/components/Gallery";
-import { Hero } from "@/components/Hero";
-import { MusicToggle } from "@/components/MusicToggle";
-import { Nav } from "@/components/Nav";
-import { Opening } from "@/components/Opening";
-import { RsvpSection } from "@/components/Rsvp";
-import { SmoothScroll } from "@/components/SmoothScroll";
-import { Story } from "@/components/Story";
-import { Venue } from "@/components/Venue";
+import { ArrivalPalaceScroll } from "@/components/ui/arrival-palace-scroll";
+import { ResortScrollHero } from "@/components/ui/resort-scroll-hero";
+import { Journey } from "@/components/journey/Journey";
+import { CelebrationStage } from "@/components/sections/CelebrationStage";
+import { Farewell } from "@/components/sections/Farewell";
+import { Gate } from "@/components/sections/Gate";
+import { GuideRoom } from "@/components/sections/GuideRoom";
+import { PalaceGallery } from "@/components/sections/PalaceGallery";
+import { PalaceRSVPForm } from "@/components/sections/PalaceRSVPForm";
+import { Storybook } from "@/components/sections/Storybook";
+import { FindUs, LookAround } from "@/components/sections/VenueRooms";
+import { WelcomeRoom } from "@/components/sections/WelcomeRoom";
 
-export default function Page() {
+/** The whole invitation is this one page: a single walk from the palace gate to the farewell. */
+export default function Home() {
   return (
     <>
-      <SmoothScroll />
-      <Opening />
-      <Nav />
-      <main id="main" tabIndex={-1}>
-        <Hero /><Story /><Events /><Celebration /><Gallery /><Venue /><RsvpSection /><Finale />
-      </main>
-      <MusicToggle />
+      <Gate />
+      <Journey first="arrival:first">
+        <ArrivalPalaceScroll next="hall" />
+        <WelcomeRoom />
+        <Storybook />
+        <CelebrationStage />
+        <ResortScrollHero next="hall" />
+        <LookAround />
+        <FindUs />
+        <PalaceGallery />
+        <GuideRoom />
+        <PalaceRSVPForm />
+        <Farewell />
+      </Journey>
     </>
   );
 }

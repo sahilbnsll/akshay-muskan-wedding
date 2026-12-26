@@ -142,5 +142,5 @@ for (const [name, comp] of [["bride", two[0]], ["groom", two[1]]]) {
   console.log(name, box);
   const cut = await sharp(out, { raw: { width: W, height: H, channels: 4 } }).extract(box).png().toBuffer();
   await sharp(cut).png({ compressionLevel: 9 }).toFile(`public/assets/${name}-chibi.png`);
-  await sharp(cut).webp({ quality: 90, alphaQuality: 95 }).toFile(`public/assets/characters/${name === "bride" ? "bride-terracotta" : name}.webp`);
+  await sharp(cut).webp({ quality: 90, alphaQuality: 95 }).toFile(`public/assets/characters/original/${name === "bride" ? "bride-terracotta" : name}.webp`);
 }

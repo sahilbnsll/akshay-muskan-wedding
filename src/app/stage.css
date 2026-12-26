@@ -1,0 +1,54 @@
+/* What every room is built from: scenery, characters, lanterns and frames. */
+
+.petal-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.room-body { position: relative; z-index: 1; min-height: 100svh; padding-bottom: clamp(3.5rem, 10vh, 7rem); }
+.room-body > .wrap, .room-body > div:not(.slab):not(.wrap) { padding-top: clamp(1rem, 4vh, 3rem); }
+.tone-light { color: var(--maroon); --glow: #fff2d8e6; }
+.tone-dark { color: var(--ivory); --glow: #2a0d1ecc; --accent-text: var(--champagne); }
+.scenery { position: absolute; inset: 0; overflow: clip; container-type: size; }
+.scenery-in, .on-set { --ratio: .5496; position: absolute; left: 50%; bottom: 0; width: max(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); translate: -50% 0; transform-origin: 50% 80%; }
+:is(.scenery-lake, .scenery-resort) .scenery-in { --ratio: .6281; }
+@media (min-aspect-ratio: 4/5) { .scenery-in, .on-set { --ratio: 1.7778; } :is(.scenery-lake, .scenery-resort) .scenery-in { --ratio: 2; } }
+.scenery img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ───────── characters ───────── */
+.character { position: relative; user-select: none; -webkit-user-select: none; flex: none; }
+.character img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.character canvas { position: absolute; max-width: none; pointer-events: none; }
+.character::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2%; height: 6%; background: radial-gradient(closest-side, #2a060a99, #2a060a00); z-index: -1; }
+.character.seated::after { bottom: -5%; height: 12%; }
+.couple { display: flex; align-items: flex-end; justify-content: center; isolation: isolate; position: relative; }
+.couple-groom, .couple-bride { position: relative; }
+.couple-bride { margin-left: calc(var(--couple-h) * -.035); z-index: 1; }
+.scene-video { height: var(--couple-h); width: auto; max-width: 100%; margin-inline: auto; display: block; }
+.guide { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: .4rem 1rem; --couple-h: clamp(210px, 30vw, 330px); }
+.guide-right { grid-template-columns: 1fr auto; } .guide-right .guide-figure { order: 2; }
+.guide-says { align-self: center; position: relative; background: #fffaf0; color: var(--ink); padding: 1rem 1.2rem; border: 1.5px solid var(--gold); border-radius: 18px; filter: drop-shadow(0 8px 14px #35070f33); font-size: 1.08rem; }
+.guide-says::before { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; background: inherit; border: inherit; border-width: 0 0 1.5px 1.5px; rotate: 45deg; left: -9px; translate: 0 -50%; }
+.guide-right .guide-says::before { left: auto; right: -9px; rotate: 225deg; }
+
+/* ───────── hanging things ───────── */
+.lantern { display: inline-block; aspect-ratio: 260 / 700; background: url(/assets/palace/lantern.webp) center / contain no-repeat; filter: drop-shadow(0 0 22px #ffb347aa); }
+.chandelier { display: block; aspect-ratio: 760 / 900; background: url(/assets/palace/chandelier.webp) center / contain no-repeat; filter: drop-shadow(0 0 26px #ffd98a88); }
+.swing { transform-origin: 50% 0; animation: swing 6s ease-in-out infinite alternate; }
+@keyframes swing { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
+.pframe { position: relative; display: block; filter: drop-shadow(0 14px 16px #35070f66); container-type: inline-size; }
+.pframe::after { content: ""; position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }
+.pframe-in { position: absolute; inset: 4.5% 6%; overflow: hidden; display: block; background: #e9cfa4; }
+.pframe-tall { aspect-ratio: 800 / 1040; } .pframe-tall::after { background-image: url(/assets/palace/frame-tall.webp); }
+.pframe-wide { aspect-ratio: 1040 / 780; } .pframe-wide::after { background-image: url(/assets/palace/frame-wide.webp); }
+.pframe-square { aspect-ratio: 1; } .pframe-square::after { background-image: url(/assets/palace/frame-square.webp); }
+@keyframes ping { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes breathe { from { opacity: .26; scale: .96; } to { opacity: .46; scale: 1.04; } } .look-phera .couple-bride { margin-left: calc(var(--couple-h) * .12); }
+@keyframes henna { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } } .guide { max-width: 40rem; margin: 1.5rem auto 0; } @keyframes lb { from { opacity: 0; transform: translateX(var(--from)); } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ───────── standing on the next floor: figures at the foot of a room rest on the marble below ───────── */
+.room-body:has(> .wrap > .cross:last-child), .room-body:has(.venue-row), .room-body:has(> .wrap > :is(.guide, .gallery-guides):last-child) { padding-bottom: 0; }
+
+/* ───────── a phone on its side: couple on the left, words and details on the right ─────────
+   CelebrationStage.tsx uses the same limits (640 wide, 500 high) to keep the picture still. */
+
+@media (min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  :root { --nav-h: 54px; --col: calc(44vw - .5rem); } }

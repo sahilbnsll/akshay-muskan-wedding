@@ -1,0 +1,150 @@
+/* The six ceremonies: one stage, six worlds. The drawings are in src/components/celebrations; CelebrationStage.tsx moves everything with the scroll.
+   journey.css comes after this file and holds the stage in place, so a rule that has to win over it starts with .cstage */
+
+.cstage { position: relative; color: var(--ivory); --bar: 82px; --col-l: max(5vw, calc(50vw - 720px)); }
+.cs-stage { background: var(--deep); }
+.flora-defs { position: absolute; }
+
+/* ───────── the picture ───────── */
+.cs-scene { position: absolute; inset: 0; z-index: 1; will-change: transform; transform-origin: 50% 82%; }
+/* A link straight to one ceremony: hold the picture back until the right room is on, instead of showing the Lagun first */
+.cstage:not([data-near]):has(.cs-event:target:not(#lagun)) :is(.cs-scene, .cs-title) { opacity: 0; }
+.cs-layer { position: absolute; inset: 0; will-change: transform; } .cs-layer > .scenery { transform-origin: 50% 66%; will-change: transform; }
+.cs-dim { position: absolute; inset: 0; background: var(--deep); opacity: 0; }
+.cs-spill { position: absolute; left: calc(50% - 200px); top: -200px; width: 400px; height: 400px; border-radius: 50%; opacity: 0; mix-blend-mode: soft-light; z-index: 1; }
+.cs-rim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; visibility: hidden; overflow: hidden; } .cs-rim path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.cs-rim .bead-a { stroke: var(--b0, #ffb02e); stroke-dasharray: .01 1.2; } .cs-rim .bead-b { stroke: var(--b1, #f27a1a); stroke-dasharray: .01 1.2; stroke-dashoffset: .6; }
+.cs-actors { position: absolute; inset: 0; z-index: 3; container-type: size; }
+.cs-actors .on-set { --sh: calc(max(100cqw, 100cqh * var(--ratio)) / var(--ratio)); }
+/* A soft floor of colour under the picture, for when it lifts to make room for the details */
+.cs-scene::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 9svh); height: 70svh; background: var(--deep); -webkit-mask: linear-gradient(transparent, #000 9svh); mask: linear-gradient(transparent, #000 9svh); z-index: 4; transition: background-color .7s, opacity .3s; }
+.cs-silk { position: absolute; left: 50%; top: 30%; width: max(195vw, 96svh); height: 66%; margin-left: calc(max(195vw, 96svh) / -2); z-index: 5; visibility: hidden; will-change: transform; } .cs-silk svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cs-scene > .petal-field { z-index: 6; }
+
+/* ───────── the two of them ───────── */
+.cs-couple { position: absolute; left: 50%; bottom: var(--ft); translate: -50% 0; transform-origin: 50% 100%; --couple-h: min(var(--sh) * .46, 98cqw, 46cqh); perspective: 1400px; will-change: transform; }
+.cs-couple::before { content: ""; position: absolute; width: 0; height: var(--couple-h); } /* CelebrationStage.tsx reads its height */
+.cs-couple .couple { transform-origin: 50% 100%; } .cs-couple .couple::before { content: ""; position: absolute; inset: -12% -18% 4%; background: radial-gradient(closest-side, var(--glow-c), transparent); opacity: .34; z-index: -1; }
+@media (min-aspect-ratio: 4/5) { .cs-couple { bottom: var(--fw); --couple-h: min(var(--sh) * .56, 62cqw, 45cqh); } }
+.cs-couple .look-couture .couple-bride { margin-left: calc(var(--couple-h) * .1); }
+
+/* ───────── each world: what hangs and lies in front, close to the guest ───────── */
+.cw { position: absolute; inset: 0; z-index: 2; pointer-events: none; visibility: hidden; }
+.cw-p { position: absolute; inset: 0; transform-origin: 50% 60%; will-change: transform, opacity; }
+.cw-side { position: absolute; inset: 0; } .cw-side[data-right] { scale: -1 1; }
+.cw-arch, .cw-strings { position: absolute; left: 0; top: 0; height: 134%; width: auto; aspect-ratio: 200 / 1400; overflow: visible; }
+.cw-strings { transform-origin: 20% 4%; animation: cw-sway 5.6s ease-in-out infinite alternate; } [data-right] > .cw-strings { animation-duration: 6.7s; animation-delay: -2s; }
+@keyframes cw-sway { from { rotate: -1.1deg; } to { rotate: 1.1deg; } }
+.cw-heap { position: absolute; left: -6%; bottom: 0; width: clamp(118px, 36vw, 176px); height: auto; overflow: visible; }
+.cw-shade { position: absolute; inset: 0; background: linear-gradient(var(--deep) 11svh, color-mix(in srgb, var(--deep) 86%, transparent) 22svh, color-mix(in srgb, var(--deep) 46%, transparent) 33svh, transparent 48svh); }
+.cw-shade::before { content: ""; position: absolute; inset: 0 0 auto; height: 46svh; background: var(--brocade) 50% 0 / 84px 112px; -webkit-mask: linear-gradient(#000 34%, transparent); mask: linear-gradient(#000 34%, transparent); opacity: .9; }
+
+/* between the painting and the couple */
+.cw-back { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 66%; will-change: transform; } .cw-back svg { position: absolute; overflow: visible; }
+.cw-flags svg { left: -4%; width: 108%; top: 46%; animation: cw-flap 5s ease-in-out infinite alternate; transform-origin: 50% 0; } .cw-flags svg + svg { top: 40.5%; animation-delay: -2.4s; animation-duration: 6.2s; }
+@keyframes cw-flap { from { transform: rotate(-.7deg) scaleY(.96); } to { transform: rotate(.7deg) scaleY(1.03); } }
+.cw-vines { color: #fff3d6; } .cw-vines svg { bottom: 9%; left: 0; height: 47%; width: auto; aspect-ratio: 280 / 1000; stroke: currentColor; filter: drop-shadow(0 2px 1px #0d352999); } .cw-vines svg + svg { left: auto; right: 0; scale: -1 1; }
+.vine-stem path { stroke-dasharray: 1; animation: cw-draw 3.2s cubic-bezier(.4, 0, .3, 1) both; } .vine-stem path + path { animation-delay: .9s; animation-duration: 1.8s; } .vine-stem path:nth-child(n + 4) { animation-delay: 1.5s; }
+.vine-leaf > g { animation: cw-bud .8s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.7s + var(--i) * .13s); transform-box: fill-box; transform-origin: 0 50%; } .vine-dots { animation: cw-in 1.4s 2.4s both; }
+@keyframes cw-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes cw-bud { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } } @keyframes cw-in { from { opacity: 0; } }
+.cw-back > i { position: absolute; display: block; }
+.cw-sun i { left: 50%; top: -20%; width: 34%; height: 120%; background: linear-gradient(#fff3c9cc, #ffe2a000 78%); transform-origin: 50% 0; rotate: 24deg; translate: 18% 0; opacity: .3; mix-blend-mode: soft-light; animation: cw-ray 7s ease-in-out infinite alternate; } .cw-sun i + i { rotate: 40deg; width: 20%; animation-duration: 9s; animation-delay: -3s; } .cw-sun i + i + i { rotate: 10deg; width: 14%; animation-delay: -5s; }
+.cw-sun-haldi i { background: linear-gradient(#fff08acc, #ffd84a00 80%); opacity: .42; }
+@keyframes cw-ray { from { opacity: .16; } to { opacity: .5; } }
+.cw-firelight i { left: 50%; bottom: 0; width: 150vmin; height: 110vmin; margin-left: -75vmin; background: radial-gradient(closest-side, #ff9a3c99, #ff7a1c33 55%, #ff7a1c00); mix-blend-mode: soft-light; animation: cw-fire 2.3s ease-in-out infinite alternate; } .cw-firelight i + i { width: 90vmin; margin-left: -45vmin; animation-duration: 1.3s; } .cw-firelight i + i + i { inset: 0; width: auto; height: auto; margin: 0; background: radial-gradient(1.5px 1.5px at 12% 8%, #fff, #fff0), radial-gradient(1.5px 1.5px at 31% 4%, #fff, #fff0), radial-gradient(2px 2px at 78% 9%, #ffe9c0, #fff0), radial-gradient(1.5px 1.5px at 90% 19%, #fff, #fff0), radial-gradient(1.5px 1.5px at 7% 23%, #fff, #fff0), radial-gradient(2px 2px at 64% 5%, #fff, #fff0), radial-gradient(1.5px 1.5px at 22% 16%, #ffe9c0, #fff0); mix-blend-mode: normal; animation-duration: 3.4s; }
+@keyframes cw-fire { from { opacity: .5; scale: .96; } to { opacity: 1; scale: 1.04; } }
+.cw-lustre i { left: 50%; top: 4%; width: 110vmin; height: 90vmin; margin-left: -55vmin; background: radial-gradient(closest-side, #fff0c088, #ffd98a33 50%, #ffd98a00); mix-blend-mode: soft-light; animation: cw-fire 4.6s ease-in-out infinite alternate; } .cw-lustre i + i { top: 34%; width: 60vmin; height: 60vmin; margin-left: -30vmin; animation-delay: -2s; }
+
+/* ───────── the medallions on their thread ───────── */
+.cstage .cs-bar { position: absolute; left: 0; right: 0; top: calc(var(--nav-h) + env(safe-area-inset-top)); height: var(--bar); margin: 0; z-index: 8; background: none; }
+.cs-bar::before { content: ""; position: absolute; inset: 0 0 -14px; background: var(--deep); -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); transition: background-color .7s; }
+.cs-bar ul { position: relative; height: 100%; display: flex; overflow-x: auto; scrollbar-width: none; padding-inline: .6rem; overscroll-behavior-x: contain; } .cs-bar ul::-webkit-scrollbar { display: none; }
+.cs-bar li { flex: none; position: relative; width: 76px; }
+.cs-bar li + li::before { content: ""; position: absolute; left: -50%; width: 100%; top: 31px; height: 5px; background: radial-gradient(circle, var(--champagne) 1.3px, transparent 1.8px) 0 50% / 7px 5px repeat-x; opacity: .42; transition: opacity .5s; } .cs-bar li[data-past] + li[data-past]::before { opacity: 1; }
+.cs-bar button { position: relative; width: 100%; height: 100%; padding-top: 11px; display: flex; flex-direction: column; align-items: center; font-weight: 600; font-size: 1rem; line-height: 1; color: var(--ivory); }
+.cb-seal { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--champagne); background: var(--deep); box-shadow: inset 0 0 0 1.5px #f0d79c99; transition: background-color .5s, color .5s, box-shadow .5s, scale .5s var(--ease); }
+.cb-seal .emblem { width: 27px; height: 27px; } .em-fill { fill: currentColor; fill-opacity: .16; stroke: none; }
+.cb-name { margin-top: 5px; transition: color .4s; } .cb-day { display: none; }
+.cs-bar [aria-current] { color: #ffe9b0; } .cs-bar [aria-current] .cb-seal { scale: 1.08; color: #4a1009; background: linear-gradient(165deg, #fdeebf, #e6bd68 55%, #c98f34); box-shadow: 0 0 0 2.5px var(--deep), 0 0 0 4px var(--champagne), 0 0 22px #ffd98a88; }
+.cs-bar button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .cs-bar button:hover .cb-seal { box-shadow: inset 0 0 0 2px var(--champagne); } .cs-bar [aria-current]:hover .cb-seal { box-shadow: 0 0 0 2.5px var(--deep), 0 0 0 4px var(--champagne), 0 0 22px #ffd98a88; } }
+
+/* ───────── the name of the ceremony ───────── */
+.cs-title { position: absolute; z-index: 6; left: 0; right: 0; top: calc(var(--nav-h) + var(--bar) + 1.5svh + env(safe-area-inset-top)); text-align: center; padding-inline: 1.25rem; text-shadow: 0 2px 16px var(--deep), 0 0 4px var(--deep); --accent-text: var(--champagne); }
+.cs-title .heading-hindi { font-size: 1.5rem; line-height: 1.3; }
+.cs-name { font-family: var(--font-serif); font-weight: 300; font-size: clamp(2.9rem, min(14.4vw, 9.4svh), 7rem); line-height: 1.04; } .cs-tag { font-size: clamp(1.08rem, 2.2svh, 1.35rem); font-weight: 500; margin: .5rem auto 0; max-width: 17rem; text-wrap: balance; }
+.lamps { display: flex; justify-content: center; gap: .55rem; margin: 1rem 0 .1rem; } .lamps i { width: 16px; height: 9px; border-radius: 2px 2px 9px 9px; background: linear-gradient(#ffe2a0, #c98a2e); position: relative; }
+.lamps i::before { content: ""; position: absolute; left: 50%; bottom: 80%; width: 7px; height: 13px; translate: -50% 0; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: radial-gradient(circle at 50% 75%, #fff6cf, #ffb52e 55%, #f06a12); opacity: 0; scale: .3; transition: .5s; box-shadow: 0 0 14px 4px #ffb52e88; } .lamps i.lit::before { opacity: 1; scale: 1; }
+
+/* ───────── the scroll: six stretches, each with its button and its card ───────── */
+.cs-event { position: relative; z-index: 2; height: 240svh; pointer-events: none; } .cs-event:last-child { height: 215svh; }
+.cs-event::before { content: ""; display: block; height: 78svh; }
+.cs-rail { position: absolute; inset: 0; } .cs-act { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .15rem; padding-bottom: calc(.5rem + var(--safe-b)); text-shadow: 0 1px 8px var(--deep); } .cs-act > button { pointer-events: auto; } .cs-act .rbtn { text-shadow: none; }
+.cs-more { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 1rem; font-weight: 600; font-size: 1.06rem; }
+.cs-pin { position: sticky; top: 0; height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding: 0 max(.8rem, env(safe-area-inset-left)) calc(.8rem + var(--safe-b)); }
+
+/* ───────── the invitation panel ───────── */
+.cs-panel { --crown: 62px; pointer-events: auto; position: relative; z-index: 6; width: min(100%, 27rem); max-height: calc(100svh - var(--nav-h) - var(--bar) - 1rem); display: flex; flex-direction: column; text-align: center; transform-origin: 50% 100%; filter: drop-shadow(0 18px 26px #1c050acc); }
+.cp-head { position: relative; flex: none; padding: calc(var(--crown) - 7px) 1.3rem .95rem; color: var(--ivory); background: var(--brocade) 50% 12px / 84px 112px, radial-gradient(90% 90% at 50% 20%, color-mix(in srgb, var(--accent) 46%, var(--deep)), var(--deep));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V64C0 52 6 48 14 48 17 48 20 47 22 43 24 39 28 37 32 37 35 37 37 35 38.5 31 40 27 43 25 45.5 21 47.5 18 48.8 11 50 2 51.2 11 52.5 18 54.5 21 57 25 60 27 61.5 31 63 35 65 37 68 37 72 37 76 39 78 43 80 47 83 48 86 48 94 48 100 52 100 64V100Z'/%3E%3C/svg%3E") top / 100% var(--crown) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--crown) + 1px) no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V64C0 52 6 48 14 48 17 48 20 47 22 43 24 39 28 37 32 37 35 37 37 35 38.5 31 40 27 43 25 45.5 21 47.5 18 48.8 11 50 2 51.2 11 52.5 18 54.5 21 57 25 60 27 61.5 31 63 35 65 37 68 37 72 37 76 39 78 43 80 47 83 48 86 48 94 48 100 52 100 64V100Z'/%3E%3C/svg%3E") top / 100% var(--crown) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--crown) + 1px) no-repeat; }
+.cp-crown { position: absolute; left: 0; top: 0; width: 100%; height: var(--crown); overflow: visible; fill: none; } .cp-crown path { vector-effect: non-scaling-stroke; stroke: var(--champagne); stroke-width: 5px; } .cp-crown path + path { stroke-width: 1px; stroke-opacity: .75; transform: translate(0, 9px); }
+.cp-emblem { position: absolute; left: 50%; top: calc(var(--crown) * .235); width: calc(var(--crown) * .6); height: auto; translate: -50% 0; color: var(--champagne); }
+.cstage .cs-panel h3 { position: relative; font-weight: 400; font-size: clamp(1.9rem, 8.4vw, 2.4rem); line-height: 1.1; color: #ffeec2; margin: 0; } .cstage .cs-panel h3 small { font-family: var(--font-hindi); font-size: .62em; color: var(--champagne); margin-left: .25em; white-space: nowrap; }
+.cs-desc { position: relative; font-size: 1.0625rem; line-height: 1.4; margin-top: .3rem; text-wrap: balance; }
+.cp-body { position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 1.05rem 1.25rem .45rem; color: var(--ink); background: radial-gradient(120% 90% at 50% 0, #fffaf0, #fdf0d8 60%, #f5dfb8); --c: 16px; -webkit-mask: radial-gradient(circle var(--c) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--c) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--c) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--c) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; }
+/* a gota fringe where silk meets paper, and a fine rule around the paper */
+.cp-body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: radial-gradient(circle at 50% 0, #d9a545 5.5px, #8a5f16 6px 6.6px, #0000 7px) 50% 0 / 14px 9px repeat-x, linear-gradient(#f3cf7c, #f3cf7c) top / 100% 2px no-repeat; }
+.cp-body::after { content: ""; position: absolute; inset: 13px 7px 7px; border: 1.5px solid var(--gold); border-top: 0; opacity: .7; pointer-events: none; --c: 12px; -webkit-mask: inherit; mask: inherit; }
+.cp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1.1rem; text-align: left; line-height: 1.28; } .cp-facts dt { font-size: 1rem; font-weight: 600; color: var(--gold-text); } .cp-facts dd { font-size: 1.0625rem; font-weight: 500; } .cp-kept { white-space: nowrap; }
+.cp-threads { display: inline-flex; margin-right: .4rem; vertical-align: -.1em; } .cp-threads i { width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px #7a5210aa; margin-left: -4px; } .cp-threads i:first-child { margin-left: 1px; }
+.cp-acts { display: flex; gap: .55rem; margin-top: .8rem; } .cstage .cp-acts .rbtn { flex: 1 1 0; margin: 0; min-height: 48px; padding: .5rem .5rem; gap: .4rem; font-size: 1.02rem; white-space: nowrap; }
+.cp-soon { flex: 1 1 0; display: grid; place-items: center; font-family: var(--font-hindi); font-style: italic; font-size: 1.0625rem; line-height: 1.2; color: var(--gold-text); text-align: center; text-wrap: balance; }
+.cp-note { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: .9rem; min-height: 44px; font-size: 1rem; line-height: 1.25; color: var(--gold-text); } .cp-note .textlink { color: var(--ink); font-weight: 500; padding-block: .4rem; } .cp-likely { display: block; text-wrap: balance; min-height: 0; margin-top: .6rem; color: #8c2f12; font-weight: 500; }
+
+/* ───────── wide screens: words on the left, the invitation on the right ───────── */
+@media (min-width: 760px) { .cs-bar ul { justify-content: center; padding-inline: 1rem; } .cs-bar li { width: 108px; } .cs-panel { width: 30rem; } .cw-heap { width: 23vw; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .cstage { --bar: 104px; }
+  .cs-bar li { width: clamp(112px, 11vw, 150px); } .cb-seal { width: 48px; height: 48px; } .cb-seal .emblem { width: 30px; height: 30px; } .cs-bar li + li::before { top: 33px; } .cb-name { font-size: 1.06rem; } .cb-day { display: block; margin-top: 4px; font-size: .95rem; font-weight: 400; color: #f6e5c6; }
+  .cs-couple { --couple-h: min(var(--sh) * .56, 38cqw, 68cqh); }
+  .cs-silk { width: 124vw; margin-left: -62vw; top: 20%; height: 84%; }
+  .cw-shade { background: linear-gradient(var(--deep) 16svh, transparent 38svh), radial-gradient(64vw 74svh at 0 48%, color-mix(in srgb, var(--deep) 90%, transparent) 25%, color-mix(in srgb, var(--deep) 52%, transparent) 58%, transparent); } .cw-shade::before { height: 100%; width: 46vw; -webkit-mask: radial-gradient(100% 62% at 0 44%, #000 22%, transparent 88%); mask: radial-gradient(100% 62% at 0 44%, #000 22%, transparent 88%); }
+  .cw-arch, .cw-strings { height: 176%; } .cw-heap { width: clamp(200px, 19vw, 330px); left: -2%; }
+  .cs-tag { margin-inline: 0; } .cs-title { text-align: left; left: calc(var(--col-l) + 2vw); right: auto; max-width: 28vw; top: 36svh; padding: 0; } .cs-name { font-size: clamp(2.9rem, min(5vw, 11svh), 5.2rem); } .lamps { justify-content: flex-start; }
+  .cs-act { position: sticky; align-items: flex-start; padding: 0 0 22svh calc(var(--col-l) + 2vw); } .cs-more { padding-inline: .2rem; }
+  .cs-pin { align-items: center; justify-content: flex-end; padding: calc(var(--nav-h) + var(--bar)) max(5vw, calc(50vw - 660px)) 1.5rem 0; }
+  .cs-panel { --crown: 104px; width: min(37vw, 29rem); transform-origin: 50% 50%; } .cp-head { padding-inline: 2rem; padding-bottom: 1.4rem; } .cstage .cs-panel h3 { font-size: clamp(2.3rem, 3.3vw, 3rem); }
+  .cp-body { padding: 1.5rem 2rem .7rem; } .cp-facts { grid-template-columns: 1fr; gap: 0; } .cp-facts > div { display: grid; grid-template-columns: 7.4rem 1fr; gap: .8rem; padding: .55rem 0; align-items: baseline; } .cp-facts > div + div { border-top: 1px solid #b8862f55; } .cp-acts { margin-top: .9rem; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 760px) { .cstage { --bar: 96px; } .cs-panel { --crown: 76px; } .cp-head { padding-bottom: .9rem; } .cp-body { padding-top: 1.1rem; } .cp-facts > div { padding: .38rem 0; } }
+
+/* ───────── small phones: the same invitation, folded tighter ───────── */
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) {
+  .cstage { --bar: 74px; } .cs-title { top: calc(var(--nav-h) + var(--bar) + .4svh + env(safe-area-inset-top)); } .cs-name { font-size: clamp(2.5rem, 9svh, 4rem); } .cs-tag { margin-top: .3rem; font-size: 1.0625rem; } .cs-title .heading-hindi { font-size: 1.2rem; } .lamps { margin-top: .8rem; }
+  .cs-couple { --couple-h: min(var(--sh) * .41, 94cqw, 41cqh); }
+  .cs-panel { --crown: 46px; } .cp-head { padding: calc(var(--crown) - 7px) 1.1rem .6rem; } .cstage .cs-panel h3 { font-size: 1.7rem; } .cs-desc { font-size: 1.0625rem; line-height: 1.28; margin-top: .1rem; } .cp-body { padding: .85rem 1.1rem 0; } .cp-facts { gap: .3rem 1rem; line-height: 1.2; } .cp-acts { margin-top: .5rem; } .cstage .cp-acts .rbtn { min-height: 44px; } .cp-likely { margin-top: .35rem; } }
+
+/* ───────── a phone on its side: the couple on the left, words and details on the right ───────── */
+@media (min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .cstage { --bar: 48px; }
+  .cs-bar li { width: auto; } .cs-bar li + li { margin-left: 30px; } .cs-bar li + li::before { left: -26px; width: 22px; top: 22px; } .cs-bar button { flex-direction: row; gap: .45rem; padding: 0; height: 46px; } .cb-seal { width: 36px; height: 36px; } .cb-seal .emblem { width: 23px; height: 23px; } .cb-name { margin: 0; }
+  .cs-scene { left: -44vw; } .cs-couple { --couple-h: 54svh; }
+  .cs-silk { width: 150vw; margin-left: -75vw; top: 14%; height: 90%; }
+  .cw-shade { background: linear-gradient(var(--deep) 22svh, transparent 46svh), radial-gradient(56vw 120svh at 100% 50%, color-mix(in srgb, var(--deep) 88%, transparent) 30%, transparent); } .cw-shade::before { display: none; }
+  .cw-arch, .cw-strings { height: 210%; } .cw-side[data-right] :is(.cw-arch, .cw-strings) { display: none; } .cw-heap { width: 120px; left: -3%; } .cw-side:not([data-right]) .cw-heap { display: none; }
+  .cs-title { left: auto; right: var(--safe-r); width: var(--col); max-width: none; top: calc(var(--nav-h) + var(--bar) + 1.5svh); text-align: center; padding: 0; } .cs-title .heading-hindi { font-size: 1.1rem; line-height: 1.3; } .cs-name { font-size: clamp(2.2rem, 12svh, 3.2rem); } .cs-tag { font-size: 1.0625rem; line-height: 1.3; margin-top: .2rem; } .lamps { justify-content: center; margin: .8rem 0 0; }
+  .cs-act { margin-left: auto; margin-right: var(--safe-r); width: var(--col); align-items: center; gap: 0; padding: 0 0 .3rem; }
+  .cs-pin { align-items: center; justify-content: flex-end; padding: calc(var(--nav-h) + var(--bar) + 2px) max(.8rem, env(safe-area-inset-right)) 4px 0; }
+  .cs-panel { --crown: 0px; width: 55vw; max-height: calc(100svh - var(--nav-h) - var(--bar) - 6px); transform-origin: 50% 50%; }
+  .cp-crown { display: none; } .cp-head { padding: .5rem 1rem .4rem 3.7rem; text-align: left; -webkit-mask: none; mask: none; border-top: 2px solid var(--champagne); } .cp-emblem { left: .9rem; top: 50%; width: 38px; translate: 0 -50%; } .cstage .cs-panel h3 { font-size: 1.45rem; } .cs-desc { font-size: 1rem; line-height: 1.2; margin: 0; }
+  .cp-body { padding: .75rem 1rem 0; } .cp-facts { gap: .2rem 1rem; font-size: 1rem; line-height: 1.18; } .cp-facts dd { font-size: 1rem; } .cp-acts { margin-top: .4rem; } .cstage .cp-acts .rbtn { min-height: 44px; padding-block: .3rem; } .cp-note { min-height: 32px; } .cp-note .textlink { min-height: 44px; margin-block: -6px; } .cp-likely { min-height: 0; margin-top: .25rem; } }
+
+/* ───────── the sacred fire ───────── */
+.agni { position: absolute; left: 50%; bottom: calc(var(--couple-h) * -.03); width: calc(var(--couple-h) * .19); aspect-ratio: 1 / 1.55; translate: -50% 0; z-index: 2; pointer-events: none; scale: var(--boost, 1); transform-origin: 50% 100%; transition: scale .8s; }
+.agni svg { position: absolute; left: 50%; translate: -50% 0; overflow: visible; } .agni-kund { bottom: 0; width: 112%; height: auto; }
+.agni-flame { bottom: 27%; width: 78%; height: auto; transform-origin: 50% 98%; animation: flick 1.3s ease-in-out infinite alternate; } .agni-flame + .agni-flame { width: 68%; animation-duration: .94s; animation-delay: -.4s; } .agni-flame + .agni-flame + .agni-flame { width: 58%; animation-duration: .7s; animation-delay: -.2s; }
+.agni b { position: absolute; inset: -80% -140% -34%; background: radial-gradient(closest-side, #ffc05a88, #ff8a1f33 48%, #ff8a1f00); animation: cw-fire 1.7s ease-in-out infinite alternate; } .agni b + b { inset: 10% -60% -20%; animation-duration: 1.1s; }
+@keyframes flick { from { transform: scale(.93, .88) skewX(-5deg); } to { transform: scale(1.05, 1.1) skewX(5deg); } }
+
+@media (prefers-reduced-motion: reduce) { .cs-silk, .cs-rim, .cs-spill { display: none; } }

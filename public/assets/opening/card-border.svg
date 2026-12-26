@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120">
+<!-- the border of the invitation card: lotus buds between a double rule, cut in nine (40 40 40) for border-image -->
+<defs>
+<g id="b" stroke="none"><path d="M0-8.500C4.200-4.500 4.200 1.500 0 5.800-4.200 1.500-4.200-4.500 0-8.500Z"/><path d="M2 5.600C3.600 2.800 4.600 0 4.700-3 6.400-3.700 7.900-4.200 9.200-4.300 9.500 1 6.800 4.900 2 5.600ZM-2 5.600C-3.600 2.800-4.600 0-4.700-3-6.400-3.700-7.900-4.200-9.200-4.300-9.500 1-6.800 4.900-2 5.600Z"/><path d="M4.500 6.300C7.600 5 9.600 3 10.600.4 12 .4 13 .7 14 1.200 12.200 5.200 8.800 7.200 4.500 6.300ZM-4.500 6.300C-7.600 5-9.600 3-10.600.4-12 .4-13 .7-14 1.200-12.200 5.200-8.800 7.200-4.500 6.300Z"/><circle cy="8.800" r="1.100"/></g>
+<g id="e"><path stroke-width="1.700" d="M0 4H40M0 31.500H40"/><path stroke-width=".7" d="M0 7.500H40M0 28H40"/><use href="#b" x="20" y="17.500" fill="#b8862f"/><path stroke="none" fill="#a8452b" d="M0 13L2.600 17.500 0 22ZM40 13L37.400 17.500 40 22Z"/><g stroke="none" fill="#b8862f"><circle cx="0" cy="10.500" r=".9"/><circle cx="40" cy="10.500" r=".9"/><circle cx="0" cy="24.500" r=".9"/><circle cx="40" cy="24.500" r=".9"/></g></g>
+<g id="c"><path stroke-width="1.700" d="M40 4H21.600A22 22 0 0 1 4 21.600V40M40 31.500H38.100A49.400 49.400 0 0 1 31.500 38.100V40"/><path stroke-width=".7" d="M40 7.500H24.400A25.500 25.500 0 0 1 7.500 24.400V40M40 28H36.500A46 46 0 0 1 28 36.500V40"/><use href="#b" transform="translate(25.800 25.800) rotate(-45)" fill="#a8452b"/></g>
+</defs>
+<g fill="none" stroke="#b8862f">
+<use href="#c"/><use href="#c" transform="translate(120) scale(-1 1)"/><use href="#c" transform="translate(0 120) scale(1 -1)"/><use href="#c" transform="translate(120 120) scale(-1)"/>
+<use href="#e" x="40"/><use href="#e" transform="translate(80 120) scale(-1)"/><use href="#e" transform="translate(0 80) rotate(-90)"/><use href="#e" transform="translate(120 40) rotate(90)"/>
+</g></svg>

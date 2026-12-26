@@ -1,7 +1,7 @@
 /**
  * Alternative dress colours for the bride. Only fabric pixels change: her face, hair,
  * skin, jewellery, bouquet and shoes are copied across untouched.
- * Output: public/assets/characters/bride-<name>.webp  +  docs/dress-options.jpg
+ * Output: public/assets/characters/original/bride-<name>.webp  +  docs/dress-options.jpg
  */
 import sharp from "sharp";
 const { data, info } = await sharp("public/assets/bride-chibi.png").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -82,7 +82,7 @@ for (const [name, v] of Object.entries(VARIANTS)) {
     for (let c = 0; c < 3; c++) out[i * 4 + c] = data[i * 4 + c] * (1 - m) + (cloth[c] * (1 - g) + foil[c] * g) * m;
   }
   const img = sharp(out, { raw: { width: W, height: H, channels: 4 } });
-  await img.clone().webp({ quality: 90, alphaQuality: 95 }).toFile(`public/assets/characters/bride-${name}.webp`);
+  await img.clone().webp({ quality: 90, alphaQuality: 95 }).toFile(`public/assets/characters/original/bride-${name}.webp`);
   cards.push([v.label, await img.clone().png().toBuffer()]);
 }
 // Comparison sheet, each beside the groom

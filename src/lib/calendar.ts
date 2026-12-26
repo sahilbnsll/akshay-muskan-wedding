@@ -1,24 +1,34 @@
-import { wedding, type WeddingEvent } from "@/config/wedding";
+import { wedding } from "@/config/wedding";
+import type { Place } from "@/config/wedding";
+import { placeOf, type WeddingEvent } from "@/config/weddingEvents";
+
+/** Calendar links need a confirmed date, and one that is no longer only likely. */
+export type DatedEvent = WeddingEvent & { date: string };
+export const isDated = (e: WeddingEvent): e is DatedEvent => e.date !== null && !e.tentative;
 
 const compact = (s: string) => s.replace(/[-:]/g, "");
 const nextDay = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 864e5).toISOString().slice(0, 10);
 const title = (e: WeddingEvent) => `${e.name}: ${wedding.couple.groom.name} & ${wedding.couple.bride.name}`;
 
 export const mapsSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(wedding.venue.mapsQuery)}`;
+/** Directions to a place, or null while its address is not known. */
+export const directionsTo = (p: Place) => (p.mapsQuery ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.mapsQuery)}` : null);
+/** The three ways to plan a trip to the resort. */
+export const planLink = (mode: "driving" | "transit" | "stay") => (mode === "stay" ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`hotels near ${wedding.venue.mapsQuery}`)}` : `https://www.google.com/maps/dir/?api=1&travelmode=${mode}&destination=${encodeURIComponent(wedding.venue.mapsQuery)}`);
 export const mapsDirections = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(wedding.venue.mapsQuery)}`;
 export const mapsEmbed = `https://www.google.com/maps?q=${encodeURIComponent(wedding.venue.mapsQuery)}&output=embed`;
 
 /** Without a confirmed time the entry is an all-day one, so no timing is ever made up. */
-export function googleCalendar(e: WeddingEvent) {
+export function googleCalendar(e: DatedEvent) {
   const day = compact(e.date);
   const dates = e.startTime
     ? `${day}T${compact(e.startTime)}00/${day}T${compact(e.endTime ?? e.startTime)}00`
     : `${day}/${compact(nextDay(e.date))}`;
-  const q = new URLSearchParams({ action: "TEMPLATE", text: title(e), dates, location: wedding.venue.full, ctz: wedding.timeZone });
+  const q = new URLSearchParams({ action: "TEMPLATE", text: title(e), dates, location: placeOf(e).full, ctz: wedding.timeZone });
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
-export function icsFile(e: WeddingEvent) {
+export function icsFile(e: DatedEvent) {
   const day = compact(e.date);
   const esc = (s: string) => s.replace(/([,;\\])/g, "\\$1");
   // India has no daylight saving, so IST converts to UTC with a fixed offset.
@@ -30,6 +40,6 @@ export function icsFile(e: WeddingEvent) {
     ...(e.startTime
       ? [`DTSTART:${utc(e.startTime)}`, ...(e.endTime ? [`DTEND:${utc(e.endTime)}`] : [])]
       : [`DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${compact(nextDay(e.date))}`]),
-    `SUMMARY:${esc(title(e))}`, `LOCATION:${esc(wedding.venue.full)}`, "END:VEVENT", "END:VCALENDAR",
+    `SUMMARY:${esc(title(e))}`, `LOCATION:${esc(placeOf(e).full)}`, "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

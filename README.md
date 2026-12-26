@@ -1,6 +1,9 @@
-# Akshay & Muskan: wedding invitation
+# Akshay & Muskan: a wedding invitation set in a palace
 
-Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger, and Lenis.
+One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, six
+ceremonies, the resort, photos, guest information, RSVP and the farewell.
+
+Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger, Lenis and Framer Motion.
 
 ```
 npm install
@@ -10,25 +13,50 @@ npm run build    # then: npm start
 
 ## Edit your details
 
-Everything is in **`src/config/wedding.ts`**: names, date, venue, events, story, photos, travel, contact, music, videos.
-Text in `[square brackets]` is a placeholder and shows with a dashed underline until you replace it.
+| File | What is in it |
+| --- | --- |
+| **`src/config/weddingEvents.ts`** | The six ceremonies: date, start and end time, venue, description, outfits, colours |
+| **`src/config/wedding.ts`** | Everything else: names, blessing, venues, story, photos, travel, questions, contact, music, link preview |
 
-**The bride's dress** is one word, `brideDress`, at the top of that file. See `docs/dress-options.jpg` for the choices and `docs/BRIDE_OUTFIT_PROMPTS.md` for a completely new outfit.
+Anything still missing is written as `null` or in `[square brackets]`. Guests see a polite line such as "Time to be announced", never the brackets.
 
 Before you share the link:
 
-- [ ] Phere and Reception timings (`startTime`, for example `"19:30"`), and the countdown moment (`date`)
-- [ ] Four story chapters
+- [ ] Date for Lagun, and start and end times for all six ceremonies (`startTime: "19:30"`)
+- [ ] Bhaat is marked as tentative at Skyzza on 15 February. Remove `tentative` when it is certain
+- [ ] Skyzza's address (`mapsQuery` in `wedding.ts`). Its directions button appears once this is set
+- [ ] The address of Krishna Resort comes from the resort's Instagram page. Please check it
+- [ ] The countdown moment (`date` in `wedding.ts`) once you know when Phere starts
+- [ ] Your story, in your own words
 - [ ] Gallery photos (put files in `public/assets/gallery/`, then set `src`)
-- [ ] Venue address or landmark, travel and hotel details
-- [ ] Contact name and phone
-- [ ] Your own music (the current file is a placeholder)
+- [ ] Travel, stay, parking and a contact name and phone
+- [ ] Your own music (the current file is a short piece made for this site)
 - [ ] RSVP storage: `docs/RSVP_SETUP.md`
-- [ ] `NEXT_PUBLIC_SITE_URL` on your host
+- [ ] `NEXT_PUBLIC_SITE_URL` on your host, so link previews work
 
-## Good to know
+## Links to a part of the page
 
-- **Characters.** `src/lib/puppet.ts` animates your artwork by gently warping it. The artwork is not redrawn. If you replace the images, re-measure the eye and neck positions in `RIGS`.
-- **Videos.** None exist yet. See `VIDEO_ASSETS.md` for prompts and how to add them.
+`/#story` · `/#celebrations` · `/#lagun` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#rsvp`
+
+## How it is built
+
+- **Characters.** Your original faces and hair on outfits sculpted for this site (`scripts/characters/studio/`). Every gesture is painted frame by frame, and `src/lib/puppet.ts` plays them: it joins the head to the body, blinks, looks around, breathes and moves from one gesture to the next. `<WeddingCharacters event="haldi" />` shows the right pair anywhere.
+- **Palace.** Every room is a picture of a 3D palace made for this site (`scripts/palace/`). It is imagined, not a copy of a real palace.
+- **Venue.** Krishna Resort is a separate 3D model (`scripts/palace/resort.glsl`) built from your photographs and the resort's own Instagram posts. Parts no photo shows clearly are a best guess.
+- **Camera flights.** The walk into the courtyard and the flight to the resort are rows of pictures tied to the scroll (`src/lib/scrollFilm.ts`), not videos.
 - **Hosting.** Needs a host that runs Next.js (such as Vercel), because the RSVP form uses a small server route.
-- **Artwork scripts.** `npm run assets` rebuilds the cut-outs, flowers and placeholder music.
+
+## Painting the artwork again
+
+Windows with Microsoft Edge, which does the drawing. Run one at a time.
+
+```
+node scripts/palace/fine.mjs haldi-wide .3 preview     # quick look at one room, saved in the folder "preview"
+node scripts/palace/fine.mjs haldi-wide                # the same room at full size
+node scripts/palace/publish.mjs                        # finished rooms, doors and frames → public/assets
+node scripts/palace/films.mjs                          # the two camera flights → public/assets/films
+node scripts/palace/venue.mjs                          # the turning model of the resort → public/assets/venue/model
+node scripts/characters/studio/build.mjs haldi.groom   # his Haldi gestures (no name: whatever is missing)
+node scripts/characters/studio/faces.mjs               # still pictures and head positions, after build.mjs
+node scripts/share.mjs                                 # the picture shown when the link is shared
+```

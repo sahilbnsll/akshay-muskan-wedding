@@ -1,7 +1,7 @@
 # Video clips for the character scenes
 
 **No videos have been generated.** No video generation tool was available while this site was built.
-Every scene currently runs on your original artwork, animated live in the browser. When you have real
+Every scene currently runs on the character pictures, animated live in the browser. When you have real
 clips, drop them in and the site uses them automatically.
 
 ## Adding a clip
@@ -12,54 +12,44 @@ clips, drop them in and the site uses them automatically.
 
 | Config key | Where it appears | Length |
 | --- | --- | --- |
-| `reveal` | Behind the envelope on the opening screen | 5 s loop |
-| `entrance` | Under the arch in the hero | 6 s loop |
-| `celebration` | "Come, let the flowers fall" | 6 s loop |
-| `farewell` | Final scene | 6 s loop |
+| `entrance` | The hall on the home page | 6 s loop |
+| `glance` | Top of the story page | 6 s loop |
+| `lagun` `bhaat` `haldi` `mehendi` `phera` `reception` | That ceremony on the celebrations page | 6 s loop |
+| `farewell` | Last scene of the home page | 6 s loop |
 
-`glance` is a spare slot. To use it, wrap a couple in `<SceneVideo clip="glance">` (see `src/components/Hero.tsx`).
+A clip replaces the characters only. The palace behind them stays.
 
 ## Format
 
 - Portrait or square, 1080 px tall, 24 or 30 fps, no sound, under about 3 MB each.
-- Transparent background: **WebM (VP9 with alpha)**. Safari on iPhone does not show alpha in VP9, so for iPhones use an HEVC-with-alpha `.mov`, or render on the solid scene colour below and use a normal MP4.
+- Transparent background: **WebM (VP9 with alpha)**. Safari on iPhone does not show alpha in VP9, so for iPhones use an HEVC-with-alpha `.mov`, or render on a plain colour close to the scene and use a normal MP4.
 - Characters stand on the bottom edge of the frame: groom on the viewer's left, bride on the right.
 - End on the same pose as the start so that it loops.
 - Most tools cannot output transparency. Generate on flat green `#00B140`, then key it out in an editor. The bouquet has sage-green leaves, so check that they survive the key, or use flat blue `#0047BB`.
 
 ## Reference images
 
-Upload `public/assets/bride-chibi.png`, `public/assets/groom-chibi.png` and `public/assets/couple/chibi-couple-original.webp`.
+For `entrance` and `glance` upload `public/assets/characters/couture/couple.webp`.
+For everything else upload the pair from that ceremony's folder, for example `public/assets/characters/haldi/couple.webp`. For `farewell` use `phera/couple.webp`.
 
 **Paste at the start of every prompt:**
 
-> Use the two reference characters exactly as they are. Stylised 3D chibi figures with large heads and a soft clay-like finish. Bride: long straight black hair, coral flower clip on the side of her hair, pearl necklace, strapless terracotta lace tea-length dress with gold embroidery (change this if you switch her dress), bouquet of coral and blush roses with eucalyptus, white heels. Groom: curly black hair, short beard and moustache, charcoal three-piece suit, dusty-rose tie and pocket square, coral rose boutonniere, silver watch, black shoes. Keep faces, hair, outfits, colours and proportions identical in every frame. Soft warm studio light from the upper left. Locked camera, full bodies in frame, feet on the bottom edge. Natural, restrained movement.
+> Use the reference characters exactly as they are. Stylised 3D chibi figures with large heads and a soft clay-like finish. Keep faces, hair, outfits, jewellery, colours and proportions identical in every frame. Soft warm light from the upper left. Locked camera, full bodies in frame, feet on the bottom edge. Natural, restrained movement. Flat solid background.
 
 **Negative prompt:**
 
-> change of outfit, change of face, realistic skin, extra fingers, extra limbs, morphing, flicker, text, watermark, logo, camera shake, zoom, exaggerated cartoon motion, lip sync, other people
+> turban, veil, maang tikka, dupatta on the head, change of outfit, change of face, realistic skin, extra fingers, extra limbs, morphing, flicker, text, watermark, logo, camera shake, zoom, exaggerated cartoon motion, lip sync, other people
 
-### 1. `entrance`: walking in together
-> The groom walks in from the left and the bride from the right with small, relaxed steps. They meet in the centre, stop side by side and turn gently to face the viewer. Her dress and hair settle a moment after she stops. Both smile. Flat solid background.
-
-Scene colour for a non-transparent version: `#A33A33`
-
-### 2. `glance`: a romantic look
-> The couple stand side by side. He turns his head slowly towards her. A beat later she looks up at him, smiles shyly and lowers her eyes to her bouquet. He smiles. They return to facing the viewer. Slow blinks, gentle breathing. Flat solid background.
-
-### 3. `reveal`: presenting the invitation
-> The couple stand close together, visible from the waist up. They look down together at something in front of them, look at each other with a spark of excitement, then look up at the viewer. She gives her bouquet a tiny lift. Flat solid background.
-
-Scene colour: `#6E1D2A`
-
-### 4. `celebration`: under the petals
-> The couple sway softly from side to side in time with each other while marigold and rose petals drift down. She tilts her head back and laughs quietly. He raises his free hand, palm up, and catches a petal. A few tiny gold sparkles. Flat solid background.
-
-Scene colour: `#7A1F2B`
-
-### 5. `farewell`: the final greeting
-> The couple turn from each other to the viewer, bring their palms together at chest height in a warm namaste, bow their heads slightly, then lower their hands and lean gently together, smiling. Slow, graceful timing. Flat solid background.
-
-Scene colour: `#E39A48`
+| Clip | Prompt |
+| --- | --- |
+| `entrance` | He walks in from the left and she from the right with small, relaxed steps. They meet in the centre, stop side by side and turn gently to face the viewer. Her dress and hair settle a moment after she stops. Both smile. |
+| `glance` | They stand side by side. He turns his head slowly towards her. A beat later she looks up at him, smiles shyly and lowers her eyes to her bouquet. They return to facing the viewer. Slow blinks. |
+| `lagun` | He raises one hand in welcome. She lifts the thali a little and its flame flickers. They share a small smile. |
+| `bhaat` | He waves to arriving family with an easy laugh. She brings her palms together in welcome and bows her head slightly. |
+| `haldi` | Sitting side by side, he dabs a little haldi on her cheek. She gasps, laughs, and dabs some back. Marigold petals drift down. |
+| `mehendi` | She turns her palms slowly to show the mehendi. He leans in to look for his name, finds it, and grins. |
+| `phera` | They walk one slow circle around a small sacred fire, he a step ahead, her dupatta trailing, and come back to face the viewer. Warm firelight moves on their clothes. |
+| `reception` | They sway gently in time with each other while gold confetti falls. He offers his hand, she takes it and turns once. |
+| `farewell` | They turn from each other to the viewer, bring their palms together in a warm namaste, bow their heads slightly, then lean gently together, smiling. |
 
 If a tool loses the likeness, shorten the clip to 3 or 4 seconds, animate one character at a time, or give it the same image as the first and last frame.
