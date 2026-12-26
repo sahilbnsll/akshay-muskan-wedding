@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { wedding } from "@/config/wedding";
 import { eventDate } from "@/config/weddingEvents";
 import { gsap, useMotion } from "@/lib/motion";
@@ -7,14 +7,16 @@ import { CharacterScene } from "../characters/WeddingCharacters";
 import { Lantern } from "../palace/pieces";
 import { Room } from "../palace/Room";
 import { shower } from "../PetalAnimation";
-import { Diya, Garland, Words } from "../rooms/art";
+import { Diya, Garland, SkyLantern, Words } from "../rooms/art";
 import { programme } from "../rooms/places";
 
 const { couple, finale, places } = wedding, LAMPS = 13;
+/** Where each sky lantern comes to rest, in % of the screen, and its size. The larger ones are nearer and rise from further down. */
+const SKY: [x: number, y: number, size: number][] = [[7, 17, 34], [91, 14.5, 40], [20, 12.5, 20], [78, 19.5, 18], [35, 15, 14], [62, 12, 16], [50, 18, 11]];
 /** Both days and both places. */
 const DAYS = programme().filter((d) => d.date).map((d) => ({ key: d.key, day: eventDate(d.events[0]), where: places[d.place].short }));
 
-/** The last scene: night in the mandap. The closing words fade, the lamps are lit one by one, the two of them meet and bow to the guests. */
+/** The last scene: night in the mandap. The closing words fade, the lamps are lit one by one, lanterns rise into the sky, and the two of them meet and bow to the guests. */
 export function Farewell() {
   const root = useRef<HTMLDivElement>(null), [met, setMet] = useState(false);
   useMotion(root, (q) => {
@@ -30,6 +32,7 @@ export function Farewell() {
       .to(q(".bye-title"), { opacity: 0, y: -46, duration: 9 }, 43)
       .fromTo(q(".couple-groom"), { x: () => -far() }, { x: 0, duration: 62 }, 12).fromTo(q(".couple-bride"), { x: () => far() }, { x: 0, duration: 62 }, 12)
       .to(q(".rdiya-flame"), { opacity: 1, scale: 1, duration: 5, stagger: { each: 2.6, from: "edges" } }, 38).to(q(".bye-lamp"), { "--glow-on": 1, duration: 5, stagger: { each: 2.6, from: "edges" } }, 38)
+      .fromTo(q(".skylamp"), { y: (i: number) => innerHeight * (0.34 + SKY[i][2] / 90), opacity: 0 }, { y: 0, opacity: 1, duration: 40, ease: "power1.out", stagger: 2.4 }, 44)
       .to(names, { opacity: 1, y: 0, duration: 9, stagger: 4 }, 52)
       .to({}, { duration: 6 }, 94);
     return () => root.current?.classList.remove("is-live");
@@ -39,6 +42,7 @@ export function Farewell() {
       <div ref={root} className="bye">
         <div className="bye-frame">
           <div className="bye-toran" aria-hidden><Garland swags={10} drop={3} /></div>
+          <div className="bye-sky" aria-hidden>{SKY.map(([x, y, size], i) => <SkyLantern key={i} style={{ left: `${x}%`, top: `${y}%`, "--size": size, "--i": i } as CSSProperties} />)}</div>
           <Lantern className="swing" /><Lantern className="swing" />
           <div className="bye-words">
             <h2 id="bye-title" className="bye-title"><Words>{finale.title}</Words></h2>

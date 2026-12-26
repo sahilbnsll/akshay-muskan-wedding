@@ -70,7 +70,8 @@ function edgeOf(foils: number) {
   const arcs = cusps.slice(1).map(([x, y], i) => { const r = f(Math.hypot(x - cusps[i][0], y - cusps[i][1]) * 0.56); return `A${r} ${r} 0 0 0 ${f(x)} ${f(y)}`; }).join("");
   // the same curve again, as points to pin flowers to
   const pins = cusps.slice(1).flatMap(([x, y], i) => { const [px, py] = cusps[i], n = Math.max(2, Math.round(Math.hypot(x - px, y - py) / 17)); return Array.from({ length: n }, (_, k) => { const t = k / n, mx = px + (x - px) * t, my = py + (y - py) * t, l = Math.hypot(x - px, y - py), sag = Math.sin(t * Math.PI) * l * 0.3; return { x: mx - ((py - y) / l) * -sag, y: my - ((x - px) / l) * -sag, cusp: k === 0 }; }); });
-  return { d: `M0 0H${x0}V${y0}${arcs}V1400H0Z`, line: `M${x0} ${y0}${arcs}V1400`, cusps, pins };
+  // it reaches past the corner of the screen, so no edge of the paper shows while the arch is still coming closer
+  return { d: `M-150-140H${x0}V${y0}${arcs}V1400H-150Z`, line: `M${x0} ${y0}${arcs}V1400`, cusps, pins };
 }
 
 /** The left half of the doorway a guest looks through, cut from two sheets of paper. The right half is its mirror image. */

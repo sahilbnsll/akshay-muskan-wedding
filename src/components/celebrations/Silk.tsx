@@ -12,12 +12,10 @@ const MOTIF: Record<World["motif"], ReactNode> = {
 
 /* A long dupatta caught by the wind: the top and the hem as one outline, then folds that run its whole length. */
 const CLOTH = "M40 190C150 60 260 110 400 128S640 20 800 74 1040 190 1180 118 1330 60 1400 150C1350 260 1392 330 1360 430 1330 520 1372 580 1330 690 1230 760 1130 640 980 668S760 790 600 742 380 640 250 690 90 760 60 700C96 600 30 520 66 420 96 330 10 280 40 190Z";
-const FOLDS: [string, "lit" | "dark"][] = [
-  ["M52 236C170 130 270 176 410 190S650 92 806 140 1040 250 1180 184 1320 140 1385 214L1376 262C1310 196 1270 206 1180 244 1040 306 940 218 806 200S550 236 410 246 170 200 44 300Z", "lit"],
-  ["M34 300C170 214 270 262 410 288S640 206 800 262 1040 356 1180 290 1300 250 1378 312L1372 352C1300 300 1270 306 1180 346 1040 404 940 330 800 312S550 340 410 340 200 300 52 374Z", "dark"],
-  ["M66 420C190 330 280 378 420 398S650 316 810 372 1050 470 1190 404 1310 372 1366 414L1360 470C1310 420 1280 424 1190 458 1050 512 950 430 810 416S560 450 420 450 200 410 62 494Z", "lit"],
-  ["M58 520C190 446 290 486 430 506S650 428 810 484 1050 572 1190 512 1300 486 1352 526L1344 576C1290 532 1270 532 1190 560 1050 612 940 538 810 528S560 556 430 554 210 520 66 590Z", "dark"],
-];
+/** One fold: a soft shadow or a soft shine, built from ever thinner strokes along the same wave. */
+const wave = (y: number) => `M20 ${y}C170 ${y - 100} 270 ${y - 55} 410 ${y - 42}S650 ${y - 142} 806 ${y - 95} 1040 ${y + 15} 1180 ${y - 52} 1330 ${y - 95} 1420 ${y - 20}`;
+const FOLDS: [number, "lit" | "dark"][] = [[232, "lit"], [322, "dark"], [424, "lit"], [520, "dark"], [618, "lit"], [726, "dark"]];
+const SOFT = { lit: [74, 62, 50, 38, 26, 14], dark: [102, 87, 72, 57, 42, 27, 13] };
 
 /** The silk itself. It is moved by CelebrationStage.tsx. */
 export const Silk = memo(function Silk({ id, world }: { id: string; world: World }) {
@@ -33,7 +31,7 @@ export const Silk = memo(function Silk({ id, world }: { id: string; world: World
       <path d={CLOTH} fill={`url(#sk-${id})`} />
       <g clipPath={`url(#sk-${id}c)`}>
         <path d={CLOTH} fill={`url(#sk-${id}p)`} opacity=".62" />
-        {FOLDS.map(([d, k], i) => <path key={i} d={d} fill={k === "lit" ? shine : fold} fillOpacity={k === "lit" ? 0.3 : 0.46} />)}
+        <g fill="none">{FOLDS.map(([y, k]) => SOFT[k].map((w) => <path key={`${y} ${w}`} d={wave(y)} stroke={k === "lit" ? shine : fold} strokeWidth={w} strokeOpacity={k === "lit" ? 0.11 : 0.145} />))}</g>
         {/* zari along the top and a wide border at the hem */}
         <path d={CLOTH} fill="none" stroke={zari} strokeWidth="30" /><path d={CLOTH} fill="none" stroke={fold} strokeWidth="19" /><path d={CLOTH} fill="none" stroke={zari} strokeWidth="13" strokeDasharray=".1 24" strokeLinecap="round" />
         <path d="M54 640C190 590 290 590 430 640S650 690 810 650 1050 560 1190 590 1300 640 1350 610" fill="none" stroke={zari} strokeWidth="5" /><path d="M54 622C190 572 290 572 430 622S650 672 810 632 1050 542 1190 572 1300 622 1350 592" fill="none" stroke={zari} strokeWidth="9" strokeDasharray=".1 19" strokeLinecap="round" />

@@ -115,5 +115,18 @@ export const Diya = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
+/** A paper lantern let go into the night sky. */
+export const SkyLantern = ({ className = "", style }: { className?: string; style?: CSSProperties }) => {
+  const id = useId();
+  return (
+    <span className={`skylamp ${className}`} style={style}><svg viewBox="0 0 60 76" aria-hidden>
+      <defs><radialGradient id={id} cx=".5" cy=".86" r=".95"><stop stopColor="#fff3c4" /><stop offset=".3" stopColor="#ffc85c" /><stop offset=".68" stopColor="#ee8130" /><stop offset="1" stopColor="#b9482a" /></radialGradient></defs>
+      <path d="M30 3C45 3 55 12 54 25C53 41 47 54 44 66H16C13 54 7 41 6 25C5 12 15 3 30 3Z" fill={`url(#${id})`} />
+      <path d="M30 3C22 14 20 40 24 66M30 3C38 14 40 40 36 66M9 38C22 43 38 43 51 38" fill="none" stroke="#8a3216" strokeWidth="1" opacity=".45" />
+      <path d="M15 65H45L43.500 71H16.500Z" fill="#8a3a18" /><path d="M30 52C34 59 34 64 30 67C26 64 26 59 30 52Z" fill="#fffbe6" />
+    </svg></span>
+  );
+};
+
 /** Text whose words can arrive one after another. Read out as one ordinary sentence. */
 export const Words = ({ children }: { children: string }) => <>{children.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="w">{w}</span></span>)}</>;

@@ -62,13 +62,15 @@
 
 /* ───────── headings ───────── */
 .heading { position: relative; isolation: isolate; max-width: 46rem; padding-inline: .2rem; }
-/* Lamplight in the room: it falls away so slowly that it has no edge, while a close halo keeps every letter clear of the painting. */
-.heading::before, .fin-text::before { content: ""; position: absolute; inset: -44% -34%; z-index: -1; background: var(--glow); pointer-events: none; --v: radial-gradient(50% 50%, rgb(0 0 0 / .92), rgb(0 0 0 / .87) 18%, rgb(0 0 0 / .74) 34%, rgb(0 0 0 / .53) 50%, rgb(0 0 0 / .31) 65%, rgb(0 0 0 / .14) 79%, rgb(0 0 0 / .04) 91%, #0000); -webkit-mask: var(--v); mask: var(--v); }
-.heading > :not(.flourish) { text-shadow: 0 0 .1em var(--glow), 0 0 .42em var(--glow); }
+/* Lamplight in the room: a band as wide as the words that melts away on all four sides, so the last line of text is as clear as the first and no edge shows. A close halo keeps every letter off the painting. */
+.heading::before, .fin-text::before { content: ""; position: absolute; inset: -7.5rem -30%; z-index: -1; background: var(--glow); pointer-events: none;
+  --v: linear-gradient(#0000, rgb(0 0 0 / .05) 1.6rem, rgb(0 0 0 / .2) 3.4rem, rgb(0 0 0 / .46) 5.4rem, rgb(0 0 0 / .7) 7.5rem, rgb(0 0 0 / .84) 10rem, rgb(0 0 0 / .84) calc(100% - 9.5rem), rgb(0 0 0 / .72) calc(100% - 7.5rem), rgb(0 0 0 / .46) calc(100% - 5.2rem), rgb(0 0 0 / .2) calc(100% - 3.2rem), rgb(0 0 0 / .05) calc(100% - 1.5rem), #0000);
+  --u: linear-gradient(90deg, #0000, rgb(0 0 0 / .06) 5%, rgb(0 0 0 / .26) 11%, rgb(0 0 0 / .6) 18%, rgb(0 0 0 / .88) 25%, #000 32% 68%, rgb(0 0 0 / .88) 75%, rgb(0 0 0 / .6) 82%, rgb(0 0 0 / .26) 89%, rgb(0 0 0 / .06) 95%, #0000);
+  -webkit-mask-image: var(--v), var(--u); -webkit-mask-composite: source-in; mask-image: var(--v), var(--u); mask-composite: intersect; }
+.heading > :not(.flourish) { text-shadow: 0 0 .1em var(--glow), 0 0 .42em var(--glow); } .heading > .heading-text { text-shadow: 0 0 2px var(--glow), 0 0 7px var(--glow), 0 0 14px var(--glow); }
 .heading h1, .heading h2 { font-size: clamp(2.4rem, 10.6vw, 4.7rem); line-height: 1.05; letter-spacing: -.008em; }
-.heading-hindi { font-family: var(--font-hindi); font-size: clamp(1.45rem, 5.6vw, 1.95rem); line-height: 1.45; margin-bottom: .15rem; color: var(--accent-text, #93351f); }
-.heading-text { font-size: clamp(1.12rem, 2.6vw, 1.28rem); line-height: 1.6; max-width: 33rem; margin-inline: auto; }
-@media (min-width: 900px) { .heading h1, .heading h2 { font-weight: 300; } }
+.heading-hindi { font-family: var(--font-hindi); font-size: clamp(1.45rem, 5.6vw, 1.95rem); line-height: 1.45; margin-bottom: .15rem; color: var(--accent-text, #7f2415); }
+.heading-text { font-size: clamp(1.12rem, 2.6vw, 1.28rem); line-height: 1.6; font-weight: 450; max-width: 33rem; margin-inline: auto; }
 
 /* the lotus between two stems: petals unfold, then the stems grow outward, once */
 .flourish { width: clamp(214px, 60vw, 290px); height: auto; color: var(--gold); display: block; margin: .85rem auto .95rem; overflow: visible; } .tone-dark .flourish { color: var(--champagne); }
@@ -100,10 +102,10 @@
 .mono { display: block; width: 50px; height: 50px; filter: drop-shadow(0 3px 4px #35070f4d); transition: transform .6s var(--ease); } @media (hover: hover) { .rnav-mark:hover .mono { transform: rotate(-15deg); } }
 .crest text { font-weight: 400; }
 /* the place the guest is in, beside the crest */
-.rnav-place { flex: 1; min-width: 0; padding-left: .7rem; overflow: hidden; white-space: nowrap; opacity: 0; transition: opacity .4s; } .rnav.solid .rnav-place { opacity: 1; }
+.rnav-place { flex: 1; min-width: 0; padding-left: .7rem; overflow: hidden; white-space: nowrap; opacity: 0; transition: opacity .4s; } .rnav.solid:not(.is-open) .rnav-place { opacity: 1; }
 .rnav-place b { display: block; font-family: var(--font-serif); font-weight: 400; font-size: 1.12rem; line-height: 1.5; animation: place .6s var(--ease); } @keyframes place { from { opacity: 0; transform: translateY(60%); } }
 .rnav-links { display: none; }
-.rnav-end { flex: none; display: flex; align-items: center; gap: .15rem; margin-left: auto; }
+.rnav-end { flex: none; display: flex; align-items: center; gap: .3rem; margin-left: auto; }
 .rnav-rsvp { --c: 9px; --i: 4px; min-height: 44px; padding: .5rem 1.15rem; font-size: 1rem; transition: transform .45s var(--ease), filter .45s var(--ease), opacity .3s, visibility 0s; } .is-open .rnav-rsvp { opacity: 0; visibility: hidden; }
 .rnav-toggle { width: 46px; height: 48px; display: grid; place-items: center; margin-right: -11px; -webkit-tap-highlight-color: transparent; }
 .rnav-toggle > span { position: relative; width: 24px; height: 16px; } .rnav-toggle i { position: absolute; left: 0; right: 0; height: 1.75px; border-radius: 2px; background: currentColor; transition: transform .5s var(--ease), opacity .3s; } .rnav-toggle i:nth-child(1) { top: 0; } .rnav-toggle i:nth-child(2) { top: 7px; left: 5px; right: 5px; } .rnav-toggle i:nth-child(3) { top: 14px; }
@@ -150,6 +152,9 @@
 .playing .music-face svg { opacity: 0; transform: scale(.5); } .playing .music-off { opacity: 0; transform: scaleX(0); } .playing .music-bars { opacity: 1; }
 .playing .music-rim { animation: ring 40s linear infinite; } .playing .music-bars i { animation: string 1.15s ease-in-out infinite alternate; } .playing .music-bars i:nth-child(2) { animation-duration: .85s; animation-delay: -.4s; } .playing .music-bars i:nth-child(3) { animation-duration: 1.35s; animation-delay: -.9s; }
 @keyframes string { from { transform: scaleY(.28); } to { transform: scaleY(1); } }
+/* on its way: the note breathes and a bead of light runs around the rim until the first sound */
+.music-wait { position: absolute; inset: 0; width: var(--d); height: var(--d); margin: auto; opacity: 0; transition: opacity .3s; } .music-wait::after { content: ""; position: absolute; left: 50%; top: -1px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff6d6; box-shadow: 0 0 0 1.5px #5d1420, 0 0 8px 2px #ffd98a; }
+.waiting .music-wait { opacity: 1; animation: ring 1.6s linear infinite; } .waiting .music-off { opacity: 0; transform: scaleX(0); } .waiting .music-face svg { animation: lamp .8s ease-in-out infinite alternate; }
 .music:active .music-face { scale: .72; } .rnav .music:focus-visible, .music:focus-visible { border-radius: 50%; outline-offset: 0; }
 .music-float { display: none; }
 @media (min-width: 1000px) { .music-float { --d: 58px; display: grid; position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(20px + var(--safe-b)); z-index: 45; width: 62px; height: 62px; } }
