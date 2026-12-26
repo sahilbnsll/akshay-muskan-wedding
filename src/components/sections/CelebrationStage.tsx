@@ -10,7 +10,7 @@ import type { Mood } from "@/lib/puppet";
 import { Backdrop } from "../celebrations/Backdrop";
 import { CeremonyBar } from "../celebrations/CeremonyBar";
 import { CeremonyCard } from "../celebrations/CeremonyCard";
-import { ArchSide, FloraDefs, Strings } from "../celebrations/Flora";
+import { ArchFlowers, ArchSide, FloraDefs, Strings } from "../celebrations/Flora";
 import { Heap } from "../celebrations/Heaps";
 import { Silk } from "../celebrations/Silk";
 import { WORLDS } from "../celebrations/worlds";
@@ -253,7 +253,7 @@ export function CelebrationStage() {
         {EV.map((ev, i) => shown(i) && (
           <div key={ev.id} data-world={i} className={`cw cw-${ev.id}`} style={tones(ev)} aria-hidden>
             <div className="cw-shade" />
-            {[0, 1].map((s) => <div key={`a${s}`} className="cw-p" data-half={s} data-z=".5"><div className="cw-side" data-right={s ? "" : undefined}><ArchSide id={ev.id} world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
+            {[0, 1].map((s) => <div key={`a${s}`} className="cw-p" data-half={s} data-z=".5"><div className="cw-side" data-right={s ? "" : undefined}><ArchSide id={ev.id} world={WORLDS[ev.id]} flip={!!s} /><ArchFlowers world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
             {[0, 1].map((s) => <div key={`s${s}`} className="cw-p" data-half={s} data-z=".72"><div className="cw-side" data-right={s ? "" : undefined}><Strings world={WORLDS[ev.id]} flip={!!s} /></div></div>)}
             {([0, 1] as const).map((s) => <div key={`h${s}`} className="cw-p" data-half={s} data-z="1" data-low=""><div className="cw-side cw-low" data-right={s ? "" : undefined}><Heap id={ev.id} side={s} /></div></div>)}
           </div>

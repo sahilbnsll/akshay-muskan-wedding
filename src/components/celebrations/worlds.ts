@@ -1,7 +1,8 @@
 import type { EventId } from "@/config/weddingEvents";
 
-/** The flowers a ceremony is dressed with. Each one is drawn in Flora.tsx. */
-export type Bloom = "marigold" | "gold" | "ivory" | "rose" | "coral" | "blush" | "jasmine" | "pom-pink" | "pom-teal" | "pom-violet" | "pom-sun" | "pearl" | "leaf";
+/** The flowers a ceremony is dressed with (src/lib/garland.ts). */
+export type { Bloom } from "@/lib/garland";
+import type { Bloom } from "@/lib/garland";
 /** What drifts through the air. Drawn by src/lib/petals.ts. */
 import type { Air } from "@/lib/petals";
 

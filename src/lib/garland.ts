@@ -14,14 +14,15 @@ export type Pin = { k: Bloom; x: number; y: number; d: number; r?: number; view?
 
 // ── the pictures, shared by every garland ──
 let sheet: Promise<HTMLImageElement> | null = null; const sized = new Map<number, HTMLCanvasElement>();
-const load = () => (sheet ??= new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => { sheet = null; no(); }; i.src = "/assets/decor/flowers.webp"; }));
+export const loadFlowers = () => (sheet ??= new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => { sheet = null; no(); }; i.src = "/assets/decor/flowers.webp"; }));
 /** The sheet with cells of about `px` pixels, so the flowers are never shrunk while they move. */
 function cells(im: HTMLImageElement, px: number) {
-  const full = im.width / SIDES, s = Math.min(full, Math.max(12, Math.ceil(px / 6) * 6)); let c = sized.get(s); if (c) return { c, s };
+  const full = im.width / SIDES, s = Math.min(full, STEPS.find((n) => n >= px * 0.94) ?? full); let c = sized.get(s); if (c) return { c, s };
   c = document.createElement("canvas"); c.width = s * SIDES; c.height = s * ROWS; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); sized.set(s, c); return { c, s };
 }
 let shade: HTMLCanvasElement | null = null;
 const shadow = () => { if (shade) return shade; shade = document.createElement("canvas"); shade.width = shade.height = 64; const g = shade.getContext("2d")!, r = g.createRadialGradient(32, 32, 6, 32, 32, 32); r.addColorStop(0, "rgba(38,6,10,.62)"); r.addColorStop(0.55, "rgba(38,6,10,.34)"); r.addColorStop(1, "rgba(38,6,10,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return shade; };
+const STEPS = [16, 20, 25, 32, 40, 50, 63, 80, 100, 128];
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 type P = { x: number; y: number; ox: number; oy: number; w: number };
@@ -49,11 +50,11 @@ const rest = (h: Hung) => { if (live.delete(h) && !live.size) { cancelAnimationF
 type Hung = { step: (dt: number, t: number) => void };
 
 const H = 1 / 60, G = 1500;
-export type HangOptions = { /** Lays the strings out for a box of this size. */ ropes: (w: number, h: number) => Rope[]; pins?: (w: number, h: number) => Pin[]; /** Room for flowers that reach outside the box. */ room?: number; still?: boolean; onDrawn?: () => void };
+export type HangOptions = { /** Lays the strings out for a box of this size. */ ropes: (w: number, h: number) => Rope[]; pins?: (w: number, h: number) => Pin[]; /** Room for flowers that reach outside the box. */ room?: number; still?: boolean; /** The box is shown mirrored. */ mirror?: boolean; onDrawn?: () => void };
 
 /** Hangs garlands on a canvas laid over `box`. Returns how to run, pause and take them down. */
 export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions) {
-  const g = canvas.getContext("2d")!, room = o.room ?? 40; let w = 0, h = 0, dpr = 1, im: HTMLImageElement | null = null, strings: String_[] = [], pins: Pin[] = [], debt = 0, gone = false, on = false, idle = 0, odd = false, back: HTMLCanvasElement | null = null;
+  const g = canvas.getContext("2d")!, room = o.room ?? 40; let w = 0, h = 0, dpr = 1, im: HTMLImageElement | null = null, strings: String_[] = [], pins: Pin[] = [], debt = 0, gone = false, on = false, idle = 0, odd = false, tick = 0, seen = true, back: HTMLCanvasElement | null = null;
   const lay = () => {
     w = box.clientWidth; h = box.clientHeight; if (!w) return false; dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round((w + room * 2) * dpr); canvas.height = Math.round((h + room * 2) * dpr); Object.assign(canvas.style, { position: "absolute", left: `${-room}px`, top: `${-room}px`, width: `${w + room * 2}px`, height: `${h + room * 2}px`, maxWidth: "none", pointerEvents: "none" });
     pins = o.pins?.(w, h) ?? []; back = null;
@@ -67,10 +68,10 @@ export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions
   };
   /** One small step of time for every string. */
   const move = (dt: number, t: number, keep = 0.991) => {
-    const r = on ? canvas.getBoundingClientRect() : null, k = r && r.width ? (w + room * 2) / r.width : 1, hx = r ? (hand.x - r.left) * k - room : -1e4, hy = r ? (hand.y - r.top) * k - room : -1e4, reach = Math.min(70, 34 + w * 0.03);
+    const r = on ? canvas.getBoundingClientRect() : null, k = r && r.width ? (w + room * 2) / r.width : 1, hx = r ? (o.mirror ? r.right - hand.x : hand.x - r.left) * k - room : -1e4, hy = r ? (hand.y - r.top) * k - room : -1e4, reach = Math.min(70, 34 + w * 0.03);
     for (const s of strings) {
       const air = t ? 58 * Math.sin(t * 0.83 + s.seed) + 34 * Math.sin(t * 1.9 + s.seed * 2.3) : 0, last = s.p.length - 1;
-      for (let i = 0; i <= last; i++) { const p = s.p[i]; if (!p.w) continue; const vx = (p.x - p.ox) * keep, vy = (p.y - p.oy) * keep; p.ox = p.x; p.oy = p.y; let ax = air * (0.5 + 0.5 * Math.sin(p.x * 0.013 + t * 0.6)), ay = G; if (t) { ay -= pull * 0.55; ax += pull * 0.16 * Math.sin(s.seed * 1.7 + p.x * 0.004); const dx = p.x - hx, dy = p.y - hy, q = dx * dx + dy * dy; if (q < reach * reach) { const f = 1 - Math.sqrt(q) / reach; ax += Math.max(-9000, Math.min(9000, hand.vx * 5 * f)); ay += Math.max(-5000, Math.min(5000, hand.vy * 2 * f)); } } p.x += vx + ax * dt * dt; p.y += vy + ay * dt * dt; }
+      for (let i = 0; i <= last; i++) { const p = s.p[i]; if (!p.w) continue; const vx = (p.x - p.ox) * keep, vy = (p.y - p.oy) * keep; p.ox = p.x; p.oy = p.y; let ax = air * (0.5 + 0.5 * Math.sin(p.x * 0.013 + t * 0.6)), ay = G; if (t) { ay -= pull * 0.55; ax += pull * 0.16 * Math.sin(s.seed * 1.7 + p.x * 0.004); const dx = p.x - hx, dy = p.y - hy, q = dx * dx + dy * dy; if (q < reach * reach) { const f = 1 - Math.sqrt(q) / reach; ax += Math.max(-9000, Math.min(9000, hand.vx * 5 * f)) * (o.mirror ? -1 : 1); ay += Math.max(-5000, Math.min(5000, hand.vy * 2 * f)); } } p.x += vx + ax * dt * dt; p.y += vy + ay * dt * dt; }
       for (let n = 0; n < 9; n++) for (let i = 0; i < last; i++) { const a = s.p[i], b = s.p[i + 1], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1e-3, e = (l - s.seg) / l / ((a.w + b.w) || 1); a.x += dx * e * a.w; a.y += dy * e * a.w; b.x -= dx * e * b.w; b.y -= dy * e * b.w; }
       for (const f of s.leaves) { const p = s.p[f.i], ax = (p.x - p.ox) / dt; f.om += (-(f.th - f.at) * 62 - f.om * 2.6 - ax * 0.35 + (t ? air * 0.02 * Math.sin(t * 2.2 + f.i) : 0)) * dt; f.th += f.om * dt; }
     }
@@ -94,10 +95,11 @@ export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions
     g.setTransform(1, 0, 0, 1, 0, 0);
   };
   const me: Hung = { step: (dt, t) => {
+    if (tick++ % 10 === 0) seen = canvas.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true; if (!seen) return; // a ceremony that is not on stage costs nothing
     debt = Math.min(debt + dt, 0.05); let n = 0, stir = 0; while (debt >= H && n++ < 3) { move(H, t); debt -= H; } if (!n) return;
     for (const s of strings) for (const p of s.p) stir = Math.max(stir, Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy)); idle = stir < 0.16 ? Math.min(60, idle + 1) : 0; odd = !odd; if (idle >= 60 && odd) return; draw(); // in still air every second picture is enough
   } };
-  load().then((i) => { if (gone) return; im = i; if (lay()) { draw(); o.onDrawn?.(); } if (on && !o.still && strings.length) wake(me); }, () => {});
+  loadFlowers().then((i) => { if (gone) return; im = i; if (lay()) { draw(); o.onDrawn?.(); } if (on && !o.still && strings.length) wake(me); }, () => {});
   return {
     run: (yes: boolean) => { on = yes; if (yes && im && !o.still && strings.length) wake(me); else rest(me); },
     size: () => { if (im && box.clientWidth && (box.clientWidth !== w || Math.abs(box.clientHeight - h) > 1)) { lay(); draw(); } },

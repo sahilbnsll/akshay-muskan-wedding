@@ -1,6 +1,8 @@
+"use client";
 import { memo, type ReactNode } from "react";
 import type { EventId } from "@/config/weddingEvents";
-import { Flower } from "./Flora";
+import type { Pin } from "@/lib/garland";
+import { LivingGarland } from "../LivingGarland";
 import type { Bloom } from "./worlds";
 
 type Pile = { blooms: Bloom[]; big?: number; leaves?: boolean; thing?: ReactNode; front?: ReactNode };
@@ -45,14 +47,20 @@ const PILES: Record<EventId, [Pile, Pile]> = {
   ],
 };
 
+const LEAVES: [number, number, number, number][] = [[30, 150, 152, 2.6], [10, 130, 186, 2.6], [58, 150, 124, 2.5], [84, 176, 104, 2.6], [20, 118, 168, 2.1], [40, 126, 138, 2.2], [120, 200, 96, 2.2]];
+const rad = Math.PI / 180;
+
 export const Heap = memo(function Heap({ id, side }: { id: EventId; side: 0 | 1 }) {
   const { blooms, leaves, thing, front, big = 0 } = PILES[id][side];
+  const green = (w: number): Pin[] => LEAVES.map(([x, y, r, s], i) => ({ k: "leaf", x: (x * w) / 240, y: (y * w) / 240, d: (s * 19 * w) / 240, r: r * rad, view: i % 7 }));
+  const flowers = (w: number): Pin[] => LIE.slice(thing ? 3 + big : 0).flatMap(([x, y, s], i): Pin[] => { const k = blooms[i % blooms.length], u = w / 240, at = { x: x * u, y: y * u }; return k === "leaf" ? [120, 165, 210].map((r, j) => ({ k, ...at, d: s * 17 * u, r: r * rad, view: j })) : [{ k, ...at, d: s * (k === "jasmine" ? 18 : k.startsWith("pom") ? 21 : 22.5) * u, view: (i * 5 + side * 2) % 6 }]; });
   return (
-    <svg viewBox="0 0 240 230" className="cw-heap" aria-hidden>
-      {leaves && [[30, 150, 152, 2.6], [10, 130, 186, 2.6], [58, 150, 124, 2.5], [84, 176, 104, 2.6], [20, 118, 168, 2.1], [40, 126, 138, 2.2], [120, 200, 96, 2.2]].map(([x, y, r, s], i) => <use key={i} href="#cf-leaf" transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} />)}
-      {thing}
-      {LIE.slice(thing ? 3 + big : 0).map(([x, y, s], i) => { const b = blooms[i % blooms.length]; return b === "leaf" ? <g key={i}>{[120, 165, 210].map((r) => <Flower key={r} b="leaf" x={x} y={y} s={s * 0.8} r={r} />)}</g> : <Flower key={i} b={b} x={x} y={y} s={s * (b === "jasmine" ? 1.05 : 1.2)} r={i * 53} />; })}
-      {front}
-    </svg>
+    <span className="cw-heap" aria-hidden>
+      {leaves && thing && <LivingGarland ropes={none} pins={green} room={24} mirror={!!side} />}
+      {thing && <svg viewBox="0 0 240 230">{thing}</svg>}
+      <LivingGarland ropes={none} pins={(w) => [...(leaves && !thing ? green(w) : []), ...flowers(w)]} room={24} mirror={!!side} />
+      {front && <svg viewBox="0 0 240 230">{front}</svg>}
+    </span>
   );
 });
+const none = () => [];

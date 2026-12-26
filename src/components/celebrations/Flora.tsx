@@ -1,4 +1,7 @@
+"use client";
 import { memo } from "react";
+import type { Pin, Rope } from "@/lib/garland";
+import { LivingGarland } from "../LivingGarland";
 import type { Bloom, World } from "./worlds";
 
 const f = (n: number) => +n.toFixed(1);
@@ -76,7 +79,7 @@ function edgeOf(foils: number) {
 
 /** The left half of the doorway a guest looks through, cut from two sheets of paper. The right half is its mirror image. */
 export const ArchSide = memo(function ArchSide({ id, world, flip }: { id: string; world: World; flip?: boolean }) {
-  const { d, line, cusps, pins } = edgeOf(world.foils), g = `ca-${id}${flip ? "r" : ""}`, [lit, dark, back] = world.paper, rich = world.edge.length > 1;
+  const { d, line, cusps } = edgeOf(world.foils), g = `ca-${id}${flip ? "r" : ""}`, [lit, dark, back] = world.paper;
   return (
     <svg viewBox="0 0 200 1400" className="cw-arch" aria-hidden>
       <defs>
@@ -87,29 +90,26 @@ export const ArchSide = memo(function ArchSide({ id, world, flip }: { id: string
       <path d={d} fill="#2a0710" fillOpacity=".34" transform="translate(4.5 6)" />
       <path d={d} fill={`url(#${g})`} /><path d={d} fill={`url(#${g}p)`} />
       <path d={line} fill="none" stroke="url(#cf-goldv)" strokeWidth="3.4" /><path d={line} fill="none" stroke="#fff3cf" strokeWidth="1.7" strokeDasharray=".1 5.5" strokeLinecap="round" transform="translate(-7.5 -6)" strokeOpacity=".85" />
-      {rich
-        ? pins.map((p, i) => { const b = world.edge[i % world.edge.length]; return b === "leaf" ? <g key={i}><Flower b="leaf" x={p.x} y={p.y} s={0.62} r={-58 + ((i * 37) % 30)} /><Flower b="leaf" x={p.x} y={p.y} s={0.54} r={20 + ((i * 23) % 24)} /></g> : <Flower key={i} b={b} x={p.x} y={p.y} s={(p.cusp ? 1.2 : 0.86) + ((i * 7) % 3) * 0.05} r={i * 47} />; })
-        : pins.map((p, i) => <Flower key={i} b="pearl" x={p.x} y={p.y} s={p.cusp ? 2 : 0.95} />)}
       {cusps.slice(1).map(([x, y], i) => <path key={i} d="M0-7C2.5-3 2.5 3 0 7-2.5 3-2.5-3 0-7Z" transform={`translate(${f(x * 0.46)} ${f(y - 26)}) rotate(${-34 + i * 9}) scale(1.5)`} fill="url(#cf-goldv)" opacity=".85" />)}
     </svg>
   );
 });
 
-/** Flower strings that hang from the points of the arch and sway a little. */
+/** The flowers along the edge of the arch. They never move. */
+export const ArchFlowers = memo(function ArchFlowers({ world, flip }: { world: World; flip?: boolean }) {
+  const lay = (w: number): Pin[] => {
+    const u = w / 200, { pins } = edgeOf(world.foils), leaves: Pin[] = [], blooms: Pin[] = [];
+    pins.forEach((p, i) => { const b = world.edge[i % world.edge.length], x = p.x * u, y = p.y * u; if (b === "leaf") { leaves.push({ k: "leaf", x, y, d: 30 * u, r: ((-58 + ((i * 37) % 30)) * Math.PI) / 180, view: i % 7 }, { k: "leaf", x, y, d: 27 * u, r: ((20 + ((i * 23) % 24)) * Math.PI) / 180, view: (i + 3) % 7 }); if (world.edge.length > 1) blooms.push({ k: world.edge.find((e) => e !== "leaf")!, x, y, d: 13 * u }); } else blooms.push({ k: b, x, y, d: (b === "pearl" ? (p.cusp ? 15 : 7.5) : p.cusp ? 29 : 21 + ((i * 7) % 3) * 1.4) * u }); });
+    return [...leaves, ...blooms.sort((m, n) => m.d - n.d)];
+  };
+  return <span className="cw-flowers"><LivingGarland ropes={() => []} pins={lay} room={18} mirror={flip} /></span>;
+});
+
+/** Strings of flowers that hang from the points of the arch and swing. */
 export const Strings = memo(function Strings({ world, flip }: { world: World; flip?: boolean }) {
-  const { cusps } = edgeOf(world.foils), pearl = world.strings[0] === "pearl", from = cusps.slice(world.foils - 3, world.foils), long = flip ? [40, 150, 262] : [54, 176, 300];
-  return (
-    <svg viewBox="0 0 200 1400" className="cw-strings" aria-hidden>
-      {from.map(([x, y], i) => {
-        const step = pearl ? 9 : 13.5, n = Math.round(long[i] / step), sx = f(x + (i === 2 ? 5 : 2)), tone = world.strings[(i + 1) % world.strings.length];
-        return (
-          <g key={i} transform={`translate(${sx} ${f(y)})`} color={tone === "pom-teal" ? "#12817d" : tone === "pom-violet" ? "#663a99" : tone === "pom-sun" ? "#e08a10" : "#c21c5f"}>
-            <path d={`M0 0V${f(n * step + 6)}`} stroke="#f0d79c" strokeWidth="1.1" />
-            {Array.from({ length: n }, (_, k) => { const b = world.strings[(k + i) % world.strings.length]; return b === "leaf" ? <g key={k}><Flower b="leaf" x={0} y={k * step + 4} s={0.5} r={-52} /><Flower b="leaf" x={0} y={k * step + 4} s={0.5} r={52} /></g> : <Flower key={k} b={b} x={0} y={k * step + 12} s={pearl ? (k % 6 === 5 ? 1.5 : 0.8) : 0.8 + ((k * 5 + i) % 3) * 0.05} r={k * 61} />; })}
-            <g transform={`translate(0 ${f(n * step + 10)})`}>{world.tip === "leaf" ? [-38, 0, 38].map((r) => <use key={r} href="#cf-leaf" transform={`rotate(${r}) scale(.8)`} />) : <use href={`#cf-${world.tip}`} transform={`scale(${world.tip === "drop" ? 1.05 : 0.95})`} />}</g>
-          </g>
-        );
-      })}
-    </svg>
-  );
+  const lay = (w: number): Rope[] => {
+    const u = w / 200, { cusps } = edgeOf(world.foils), pearl = world.strings[0] === "pearl", long = flip ? [36, 106, 262] : [48, 128, 300];
+    return cusps.slice(world.foils - 3, world.foils).map(([x, y], i): Rope => ({ a: [(x + (i === 2 ? 5 : 2)) * u, y * u], len: long[i] * u, d: (pearl ? 12 : 21) * u, of: world.strings.map((_, k) => world.strings[(k + i) % world.strings.length]), pack: pearl ? 0.72 : 0.6, tip: world.tip }));
+  };
+  return <span className="cw-strings"><LivingGarland ropes={lay} room={36} mirror={flip} /></span>;
 });
