@@ -104,7 +104,7 @@ export function WishWall() {
           )}
         </div>
         <div className="center wall-add"><PalaceLink href="#wishes">{shown.length ? "Add your wishes" : "Send your wishes"}</PalaceLink></div>
-        <CharacterGuide who="groom" look="mehendi" side="left" mood="talk">{shown.length ? wall.guide : wall.empty.guide}</CharacterGuide>
+        <CharacterGuide who="groom" look="mehendi" side="left" mood="talk" role="wall">{shown.length ? wall.guide : wall.empty.guide}</CharacterGuide>
       </div>
     </Room>
   );

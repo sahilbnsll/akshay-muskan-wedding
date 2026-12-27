@@ -14,7 +14,7 @@ type Stop = { el: HTMLElement; scene: Backdrop; out: Backdrop; through: boolean;
 type Layer = { name: Backdrop; dark: boolean };
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const MIX: Partial<Record<Backdrop, Burst>> = { haldi: "marigold", mehendi: "leaf", phera: "marigold", reception: "gold", lake: "gold" };
+const MIX: Partial<Record<Backdrop, Burst>> = { haldi: "marigold", mehendi: "leaf", phera: "marigold", baraat: "marigold", reception: "gold", lake: "gold" };
 
 function Picture({ name }: { name: Backdrop }) {
   const [film, still] = name.split(":");

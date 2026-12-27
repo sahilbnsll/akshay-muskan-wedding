@@ -152,8 +152,8 @@ export function Gate() {
             <img className="gate-wall" src={`${WALL}tall-m.webp`} srcSet={`${WALL}tall-m.webp 1080w, ${WALL}tall.webp 1440w`} sizes="90vw" alt="" fetchPriority="high" />
           </picture>
           <Seal className="gate-seal" decorative={false} />
-          <div className="gate-bride"><div className="gate-bride-in"><Character who="bride" eager mood="idle" dir={-1} /></div></div>
-          <div className="gate-groom"><Character who="groom" look="lagan" eager mood="glance" dir={1} /></div>
+          <div className="gate-bride"><div className="gate-bride-in"><Character who="bride" role="gate" eager mood="idle" dir={-1} /></div></div>
+          <div className="gate-groom"><Character who="groom" look="lagan" role="gate" eager mood="glance" dir={1} /></div>
         </div>
       </div>
       <div className="gate-burst" aria-hidden />

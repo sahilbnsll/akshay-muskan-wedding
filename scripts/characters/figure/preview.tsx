@@ -8,6 +8,7 @@ import { actor, leadOf, live, type Mood, type Trip } from "@/lib/figure/actor";
 import { drawHead, headReady, loadHead } from "@/lib/figure/head";
 import { circle, line } from "@/lib/figure/gait";
 import { ACTS, type ActName } from "@/lib/figure/moves";
+import { startBeat } from "@/lib/beat";
 import type { Look, Who } from "@/lib/looks";
 export default function P() {
   useEffect(() => { (async () => {
@@ -16,7 +17,7 @@ export default function P() {
     for (const l of looks) for (const w of whos) { const [f, hd] = await Promise.all([loadFigure(st, l, w), loadHead(st, w)]); while (!headReady(st) || !st.thread || !f.prog.ready() || !st.dark.ready()) await new Promise((r) => setTimeout(r, 50));
       for (const act of acts) { const row = document.createElement("div"); row.className = "strip"; row.style.cssText = "display:flex"; host.append(row); const a = actor(l, w, 0); const walkTo = n("d", 9), path = act === "circle" ? circle(n("r", 3), w === "groom" ? Math.PI * 0.78 : Math.PI * 0.22) : line(0, 0, walkTo, n("dz", 0), 0, 0), lead = leadOf(w, path.S), trip: Trip | null = act === "walk" || act === "circle" ? { path, q: -lead } : null;
         const moods = ["idle", "glance", "celebrate", "greet", "talk", "act"]; const dt = 1 / 60, pre = 30; let t = 0; for (let i = 0; i < pre; i++) { t += dt; live(a, f.rest, { mood: "idle", dir: w === "groom" ? 1 : -1, haldi: 0, pointer: 0, trip: null, tilt }, t, dt); }
-        if (act in ACTS) { a.was = { pose: a.out.slice(), turn: 0 }; a.fade = 0; a.into = ACTS[act as ActName].into ?? 0.5; a.now = { name: act as ActName, t: 0, e: 0 }; } const t0 = t; let k = 0; const mood = (moods.includes(act) ? act : "idle") as Mood;
+        if (act in ACTS) { a.was = { pose: a.out.slice(), turn: 0 }; a.fade = 0; a.into = ACTS[act as ActName].into ?? 0.5; a.now = { name: act as ActName, t: 0, tempo: 1, size: 1, long: 99, flip: q.has("flip") }; } const t0 = t; startBeat(t0 * 1000); let k = 0; const mood = (moods.includes(act) ? act : "idle") as Mood;
         while (k < count) { const at = from + ((to - from) * k) / Math.max(1, count - 1); if (trip) trip.q = -lead + ((path.S + 2 * lead) * Math.min(1, (t - t0) / Math.max(0.01, to))); const v = live(a, f.rest, { mood, dir: w === "groom" ? 1 : -1, haldi: n("haldi", 0), pointer: 0, trip, tilt }, t, dt);
           if (t - t0 >= at - 1e-6) { const c = document.createElement("canvas"); c.width = W; c.height = H; c.style.cssText = `display:block;flex:none;outline:1px solid #0001;width:${W}px;height:${H}px`; row.append(c); const b = performance.now(); draw(st, { fig: f, built: v.built, head: (p, VP, _e, SM) => drawHead(st, hd, p, VP, SM, v.head, v.chest, v.sway, v.face), hem: v.hem, at: v.at, view: q.has("face") ? { x: -2, y: 5.2, w: 4, h: (4 * H) / W, tilt } : { x: -wide / 2, y: -0.75, w: wide, h: hu, tilt }, W, H }); c.getContext("2d")!.drawImage(el, 0, 0); ms += performance.now() - b; shots++; k++; }
           t += dt; } } }

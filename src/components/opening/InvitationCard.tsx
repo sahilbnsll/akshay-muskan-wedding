@@ -11,7 +11,7 @@ import { Toran } from "./Toran";
 
 const { couple, invitation } = wedding;
 /** The ceremonies of the wedding day itself, for the last line of the card. */
-const day = weddingEvents.filter((e) => e.date === wedding.date.slice(0, 10) && !e.tentative);
+const day = weddingEvents.filter((e) => e.date === wedding.date.slice(0, 10) && e.place && !e.tentative);
 const where = day.length && day.every((e) => e.place === day[0].place) ? { what: listed(day.map((e) => e.name)), at: placeOf(day[0]).short } : null;
 
 /**
@@ -49,8 +49,8 @@ export function InvitationCard({ ref, out, draw, onEnter }: { ref: Ref<HTMLDivEl
           <div className="inv-enter"><PalaceButton look="maroon" onClick={(e) => { e.stopPropagation(); onEnter(); }}>{invitation.button}</PalaceButton></div>
         </article>
         {out && <div className="inv-people">
-          <div className="inv-him"><Character who="groom" eager mood="greet" decorative /></div>
-          <div className="inv-her"><Character who="bride" eager mood="greet" decorative /></div>
+          <div className="inv-him"><Character who="groom" eager role="invitation" mood="greet" decorative /></div>
+          <div className="inv-her"><Character who="bride" eager role="invitation" mood="greet" decorative /></div>
         </div>}
       </div>
     </div>

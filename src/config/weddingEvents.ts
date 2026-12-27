@@ -1,18 +1,18 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  THE SIX CELEBRATIONS. Every event card, scene, calendar link
+ *  THE SEVEN CELEBRATIONS. Every event card, scene, calendar link
  *  and timing on the site reads from this one file.
  *
  *  date: "YYYY-MM-DD", or null until it is confirmed.
  *  startTime / endTime: 24-hour "HH:MM" India time, or null.
- *  place: "resort" or "skyzza", described in wedding.ts under places.
+ *  place: "resort" or "skyzza", described in wedding.ts under places, or null until it is known.
  *  tentative: true while the day and place are only likely. Guests are told so.
  *  Anything left null is shown to guests as "to be announced".
  * ─────────────────────────────────────────────────────────────
  */
-import { wedding, type PlaceId } from "./wedding";
+import { wedding, type Place, type PlaceId } from "./wedding";
 
-export const EVENT_IDS = ["lagan", "bhaat", "haldi", "mehendi", "phera", "reception"] as const;
+export const EVENT_IDS = ["lagan", "bhaat", "haldi", "mehendi", "phera", "baraat", "reception"] as const;
 export type EventId = (typeof EVENT_IDS)[number];
 
 export type WeddingEvent = {
@@ -26,8 +26,8 @@ export type WeddingEvent = {
   date: string | null;
   startTime: string | null;
   endTime: string | null;
-  /** Where it is held: a key of `places` in wedding.ts. */
-  place: PlaceId;
+  /** Where it is held: a key of `places` in wedding.ts, or null until it is known. */
+  place: PlaceId | null;
   tentative?: boolean;
   /** The colours of the day, for guests who like to match. */
   wear: string;
@@ -40,7 +40,7 @@ export type WeddingEvent = {
   /** Where their feet (or seat) rest, in % from the bottom of each background. */
   floor: { tall: number; wide: number };
   /** What a guest's tap does in this scene. */
-  activity: { kind: "flowers" | "dhol" | "haldi" | "mehendi" | "phera" | "confetti"; label: string };
+  activity: { kind: "flowers" | "dhol" | "haldi" | "mehendi" | "phera" | "baraat" | "confetti"; label: string };
   /** Drifting particles behind the couple. */
   petals: "mixed" | "marigold" | "leaf" | "gold";
 };
@@ -97,6 +97,15 @@ export const weddingEvents: WeddingEvent[] = [
     activity: { kind: "phera", label: "Walk a phera with them" }, petals: "marigold",
   },
   {
+    id: "baraat", name: "Baraat", hindi: "बारात", setting: "The Lantern Avenue",
+    tagline: "Dhol, lights and nobody standing still",
+    description: "Dhol, lanterns and dancing feet. Come and dance along with Akshay's family and friends.",
+    date: "2027-02-16", startTime: null, endTime: null, place: null, wear: "Something bright that you can dance in",
+    outfits: { groom: "a wine-red sherwani embroidered in gold with an ivory and gold stole", bride: "a tangerine lehenga deepening to hot pink with mirror work" },
+    colors: { accent: "#a03a10", deep: "#3a0d2e", glow: "#ffbf6a" }, ...assets("baraat"), floor: { tall: 13.5, wide: 7 },
+    activity: { kind: "baraat", label: "Dance with the baraat" }, petals: "marigold",
+  },
+  {
     id: "reception", name: "Reception", hindi: "स्वागत समारोह", setting: "The Grand Ballroom",
     tagline: "The lamps are lit and the hall is yours",
     description: "Good food, warm wishes and a hall full of everyone we love.",
@@ -109,13 +118,15 @@ export const weddingEvents: WeddingEvent[] = [
 
 export const DATE_PLACEHOLDER = "Date to be announced";
 export const TIME_PLACEHOLDER = "Timing to be announced";
+export const PLACE_PLACEHOLDER = "Place to be announced";
+const SOMEWHERE: Place = { name: PLACE_PLACEHOLDER, short: PLACE_PLACEHOLDER, full: PLACE_PLACEHOLDER, mapsQuery: null };
 
 export const eventById = (id: string) => weddingEvents.find((e) => e.id === id);
 const clock = (t: string) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
 export const eventDate = (e: WeddingEvent) => (e.date ? new Date(e.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : DATE_PLACEHOLDER);
 /** "15 February 2027", or "Most likely 15 February 2027" while it is not settled. */
 export const eventDay = (e: WeddingEvent) => (e.date && e.tentative ? `Most likely ${eventDate(e)}` : eventDate(e));
-export const placeOf = (e: WeddingEvent) => wedding.places[e.place];
+export const placeOf = (e: WeddingEvent) => (e.place ? wedding.places[e.place] : SOMEWHERE);
 export const eventPlace = (e: WeddingEvent) => placeOf(e).full + (e.tentative ? " (to be confirmed)" : "");
 /** The ceremonies held at one place, in order: "Lagan, Phere and Reception". */
 export const heldAt = (p: PlaceId) => listed(weddingEvents.filter((e) => e.place === p).map((e) => e.name));

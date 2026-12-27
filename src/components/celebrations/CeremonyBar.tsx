@@ -6,7 +6,7 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** "15 Feb", "Likely 15 Feb" or "Date to come": only on wide screens. */
 const short = (e: WeddingEvent) => (e.date ? `${e.tentative ? "Likely " : ""}${new Date(e.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}` : "Date to come");
 
-/** The six ceremonies as medallions on one gold thread. It brings the current one into view by itself. */
+/** The seven ceremonies as medallions on one gold thread. It brings the current one into view by itself. */
 export const CeremonyBar = memo(function CeremonyBar({ at, onPick }: { at: number; onPick: (i: number) => void }) {
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => { const ul = list.current, li = ul?.children[at] as HTMLElement | undefined; if (ul && li) ul.scrollTo({ left: li.offsetLeft - (ul.clientWidth - li.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" }); }, [at]);

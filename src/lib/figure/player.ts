@@ -1,5 +1,5 @@
 import { camera, draw, loadFigure, studio, type Figure, type Studio } from "./body";
-import { actor, live, type Actor } from "./actor";
+import { actor, live, pair, type Actor, type Pair } from "./actor";
 import { drawHead, headReady, loadHead, type Head } from "./head";
 import { PAD, rigOf, type Look, type Who } from "../looks";
 import { gsap, stage } from "../motion";
@@ -9,7 +9,10 @@ import type { Puppet } from "../puppet";
 type Engine = { gl: WebGL2RenderingContext; el: HTMLCanvasElement; st: Studio };
 let engine: Engine | null = null, last = 0, pace = 16.7, fine = 1, rest = 200, trial: { from: number; pace: number; down: boolean } | null = null; const small = innerWidth < 820 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
 const figures = new Map<string, Figure | null>(), heads = new Map<Who, Head | null>(); let everyone: Set<Puppet>;
-const life = new WeakMap<Puppet, Actor>();
+const life = new WeakMap<Puppet, Actor>(), pairs = new WeakMap<Element, Pair>();
+/** The other one, if both of them are in the same scene and on screen. */
+const mateOf = (p: Puppet) => { if (p.scene) for (const q of everyone) if (q !== p && q.scene === p.scene && q.visible) return life.get(q) ?? null; return null; };
+const pairOf = (p: Puppet) => { if (!p.scene) return undefined; let q = pairs.get(p.scene); if (!q) pairs.set(p.scene, (q = pair())); return q; };
 const TILT = 0.1;
 /** The very first drawing of an outfit takes a computer a moment. It is spent while the guest is reading, not while they scroll towards the ceremony. */
 const fresh = new Set<Figure>(), ahead: [Look, Who][] = [["haldi-sit", "groom"], ["haldi-sit", "bride"]]; let wasY = 0, quiet = 0;
@@ -46,8 +49,8 @@ function frame(ms: number) {
   for (const p of everyone) {
     if (!p.visible || (!p.intro && !stage.opened) || p.h < 8 || p.look === "original") continue;
     let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(p.who); if (!f || !h || !headReady(st)) continue;
-    if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
-    const trip = p.trip, v = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT }, t, dt);
+    if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; me.heat = old.heat; me.breath = old.breath; me.last = old.last; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
+    const trip = p.trip, v = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, dt);
     // the canvas is a window around the feet, with room for raised arms and a turning skirt
     const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
     const own = trip?.from, tilt = own?.tilt ?? TILT, z = v.spot.z, from: [number, number, number] | undefined = own && [own.x, -Math.sin(tilt) * z, own.far - Math.cos(tilt) * z];

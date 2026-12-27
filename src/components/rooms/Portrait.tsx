@@ -18,6 +18,7 @@ export const PORTRAITS: PortraitPiece[] = [
   { look: "haldi-sit", scene: "haldi", frame: "tall", label: "Haldi", seated: true, fit: [92, 31], at: "50% 66%" },
   { look: "mehendi-sit", scene: "mehendi", frame: "arch", label: "Mehendi", seated: true, fit: [100, 33], at: "50% 70%" },
   { look: "phera-sit", scene: "phera", frame: "wide", label: "Phere", seated: true, fit: [58, 27], at: "50% 66%" },
+  { look: "baraat", scene: "baraat", frame: "oval", label: "Baraat", fit: [100, 20], at: "50% 45%" },
   { look: "reception", scene: "reception", frame: "oval", label: "Reception", fit: [100, 19], at: "50% 45%" },
   { look: "couture", who: "groom", scene: "hall", frame: "round", label: wedding.couple.groom.name, fit: [80, 17], at: "50% 40%" },
   { look: "couture", who: "bride", scene: "lake", frame: "round", label: wedding.couple.bride.name, fit: [98, 16], at: "50% 45%" },

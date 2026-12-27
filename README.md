@@ -1,6 +1,6 @@
 # Akshay & Muskan: a wedding invitation set in a palace
 
-One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, six
+One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, seven
 ceremonies, the resort, photos, guest information, a letter for their wishes, the wall where all wishes hang, and the farewell.
 
 Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger, Lenis and Framer Motion.
@@ -17,14 +17,14 @@ Carrying on from another computer: `docs/HANDOVER.md`.
 
 | File | What is in it |
 | --- | --- |
-| **`src/config/weddingEvents.ts`** | The six ceremonies: date, start and end time, venue, description, outfits, colours |
+| **`src/config/weddingEvents.ts`** | The seven ceremonies: date, start and end time, venue, description, outfits, colours |
 | **`src/config/wedding.ts`** | Everything else: names, blessing, venues, story, photos, travel, questions, contact, music, link preview |
 
 Anything still missing is written as `null` or in `[square brackets]`. Guests see a polite line such as "Time to be announced", never the brackets.
 
 Before you share the link:
 
-- [ ] Date for Lagan, and start and end times for all six ceremonies (`startTime: "19:30"`)
+- [ ] Date for Lagan, and start and end times for all seven ceremonies, and the place for the Baraat (`startTime: "19:30"`)
 - [ ] Bhaat is marked as tentative at Skyzza on 15 February. Remove `tentative` when it is certain
 - [ ] Skyzza's address (`mapsQuery` in `wedding.ts`). Its directions button appears once this is set
 - [ ] The address of Krishna Resort comes from the resort's Instagram page. Please check it
@@ -38,7 +38,7 @@ Before you share the link:
 
 ## Links to a part of the page
 
-`/#story` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
+`/#story` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#baraat` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
 
 ## How it is built
 

@@ -24,7 +24,7 @@ export function googleCalendar(e: DatedEvent) {
   const dates = e.startTime
     ? `${day}T${compact(e.startTime)}00/${day}T${compact(e.endTime ?? e.startTime)}00`
     : `${day}/${compact(nextDay(e.date))}`;
-  const q = new URLSearchParams({ action: "TEMPLATE", text: title(e), dates, location: placeOf(e).full, ctz: wedding.timeZone });
+  const q = new URLSearchParams({ action: "TEMPLATE", text: title(e), dates, ...(e.place && { location: placeOf(e).full }), ctz: wedding.timeZone });
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
@@ -40,6 +40,6 @@ export function icsFile(e: DatedEvent) {
     ...(e.startTime
       ? [`DTSTART:${utc(e.startTime)}`, ...(e.endTime ? [`DTEND:${utc(e.endTime)}`] : [])]
       : [`DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${compact(nextDay(e.date))}`]),
-    `SUMMARY:${esc(title(e))}`, `LOCATION:${esc(placeOf(e).full)}`, "END:VEVENT", "END:VCALENDAR", "",
+    `SUMMARY:${esc(title(e))}`, ...(e.place ? [`LOCATION:${esc(placeOf(e).full)}`] : []), "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

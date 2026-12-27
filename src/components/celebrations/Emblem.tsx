@@ -2,7 +2,7 @@ import type { EventId } from "@/config/weddingEvents";
 
 const dot = (x: number, y: number, r = 0.9) => <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
 
-/** Six small drawings in gold line, one for each ceremony. They take the colour of the text around them. */
+/** Seven small drawings in gold line, one for each ceremony. They take the colour of the text around them. */
 const DRAWN: Record<EventId, React.ReactNode> = {
   // a coconut tied with sacred thread, on a thali with leaves
   lagan: <>
@@ -45,6 +45,14 @@ const DRAWN: Record<EventId, React.ReactNode> = {
     <path className="em-fill" d="M8 30.5h32v4.7H8ZM12 35.2h24l-2.6 5.6H14.6Z" />
     <path d="M8 30.5h32v4.7H8ZM12 35.2h24l-2.6 5.6H14.6ZM9.5 44h29M14.6 40.8 12.8 44M33.4 40.8l1.8 3.2" />
     {[[14, 32.9], [19, 32.9], [24, 32.9], [29, 32.9], [34, 32.9]].map(([x, y]) => dot(x, y, 0.75))}
+  </>,
+  // a dhol with its sticks, and a burst of light above it
+  baraat: <>
+    <path className="em-fill" d="M12 23.5C17 19.5 31 19.5 36 23.5V37.5C31 41.5 17 41.5 12 37.5Z" />
+    <path d="M12 23.5C17 19.5 31 19.5 36 23.5V37.5C31 41.5 17 41.5 12 37.5Z" />
+    <path d="M12 23.5C8.8 23.5 6.8 26.6 6.8 30.5S8.8 37.5 12 37.5 16 34.4 16 30.5 14.8 23.5 12 23.5ZM36 23.5C39.2 23.5 41.2 26.6 41.2 30.5S39.2 37.5 36 37.5 32 34.4 32 30.5 33.2 23.5 36 23.5Z" />
+    <path d="M16.5 22 20 39.7 24 20.7 28 39.7 31.5 22M7 16.5 13.2 26.5M41 16.5 34.8 26.5" /><path d="M10 41c4 4.5 24 4.5 28 0" strokeDasharray="0.1 2.6" strokeWidth="2.2" />
+    <path d="M24 3v4.5M24 13.5V11.5M17.5 5.5l2.8 3.2M30.5 5.5l-2.8 3.2M14.5 11h4.3M33.5 11h-4.3" />{[[24, 10], [6.6, 14.8], [41.4, 14.8]].map(([x, y]) => dot(x, y, 1.5))}
   </>,
   // a chandelier with its candles lit
   reception: <>

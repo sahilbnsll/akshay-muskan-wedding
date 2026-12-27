@@ -12,7 +12,7 @@ export function heldLine(p: PlaceId) {
 /** The settled days at one place: "15 February 2027". Empty while none is known. */
 export const daysAt = (p: PlaceId) => listed([...new Set(eventsAt(p).filter((e) => e.date && !e.tentative).map((e) => eventDate(e)))]);
 
-export type Day = { key: string; date: string | null; place: PlaceId; events: WeddingEvent[] };
+export type Day = { key: string; date: string | null; /** null: not known yet */ place: PlaceId | null; events: WeddingEvent[] };
 /** The ceremonies as a programme: one entry for each day and place, in order, with anything undated at the end. */
 export function programme(): Day[] {
   const days = new Map<string, Day>();

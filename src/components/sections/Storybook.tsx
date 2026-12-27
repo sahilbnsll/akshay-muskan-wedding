@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import type { Look } from "@/lib/looks";
 import { gsap, ScrollTrigger, useMotion } from "@/lib/motion";
-import type { Mood } from "@/lib/puppet";
+import type { Mood, Role } from "@/lib/puppet";
 import { enter } from "@/lib/transition";
 import { WeddingCharacters } from "../characters/WeddingCharacters";
 import { Heading } from "../palace/pieces";
@@ -14,11 +14,11 @@ import { ArchWindow, Lotus, Words } from "../rooms/art";
 import { Garland } from "../rooms/Garland";
 
 /** How each chapter is staged. `apart` is how far each of them stands from the middle, in widths of the picture. The words are in src/config/wedding.ts. */
-const LEAVES: { scene: SceneName; look: Look; apart: number; mood: Mood }[] = [
-  { scene: "court", look: "original", apart: 0.15, mood: "idle" },
-  { scene: "lagan", look: "lagan", apart: 0.075, mood: "wave" },
-  { scene: "hall", look: "reception", apart: 0.02, mood: "glance" },
-  { scene: "phera", look: "couture", apart: -0.012, mood: "greet" },
+const LEAVES: { scene: SceneName; look: Look; apart: number; mood: Mood; role: Role }[] = [
+  { scene: "court", look: "original", apart: 0.15, mood: "idle", role: "beginning" },
+  { scene: "lagan", look: "lagan", apart: 0.075, mood: "wave", role: "stories" },
+  { scene: "hall", look: "reception", apart: 0.02, mood: "glance", role: "connection" },
+  { scene: "phera", look: "couture", apart: -0.012, mood: "greet", role: "forever" },
 ];
 const COUNT = ["One", "Two", "Three", "Four", "Five", "Six"], NUMERAL = "१२३४५६";
 
@@ -67,7 +67,7 @@ export function Storybook() {
                 <div className="folio-plate">
                   <ArchWindow scene={p.scene} at="50% 88%" corners><Garland swags={4} drop={2} /></ArchWindow>
                   <span className="folio-sill" aria-hidden />
-                  <div className="folio-couple"><WeddingCharacters event={p.look} mood={seen > i ? p.mood : "idle"} /></div>
+                  <div className="folio-couple"><WeddingCharacters event={p.look} mood={seen > i ? p.mood : "idle"} role={p.role} /></div>
                 </div>
                 <div className="folio-text">
                   <Lotus lang="hi">{NUMERAL[i] ?? i + 1}</Lotus>

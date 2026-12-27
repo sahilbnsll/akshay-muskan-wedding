@@ -28,7 +28,7 @@ export function WelcomeRoom() {
         <Blessing />
         <Heading id="welcome-title" title={welcome.title}><p>{welcome.text}</p></Heading>
         <DayBanners />
-        <div className="cross-way"><div className="cross"><WeddingCharacters mood={near ? "greet" : "idle"} decorative /></div></div>
+        <div className="cross-way"><div className="cross"><WeddingCharacters mood={near ? "greet" : "idle"} role="welcome" decorative /></div></div>
       </div>
     </Room>
   );

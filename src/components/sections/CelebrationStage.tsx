@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { flushSync } from "react-dom";
 import { wedding } from "@/config/wedding";
 import { leaderOf, vows, weddingEvents, type WeddingEvent } from "@/config/weddingEvents";
+import { BEAT } from "@/lib/beat";
 import { playDhol } from "@/lib/dhol";
 import { archPath } from "@/lib/journey";
 import { imageOf, rigOf, UNIT, type Look, type Who } from "@/lib/looks";
@@ -25,6 +26,9 @@ import { Heading, PalaceButton } from "../palace/pieces";
 import { Gathbandhan } from "../palace/Gathbandhan";
 import { SacredFire } from "../palace/SacredFire";
 import { Scenery } from "../palace/Room";
+
+/** Four beats of the dhol, in milliseconds: they dance for whole bars. */
+const BAR = BEAT * 4000;
 
 const EV = weddingEvents, N = EV.length;
 /** On wide screens the picture moves aside and closer while the details are read. */
@@ -53,7 +57,7 @@ type Ride = { from: number; to: number; y0: number; y1: number; m: number; end: 
 type View = { a: number; b: number; t: number; m: number; of: number; d: number; card: number; past: boolean };
 
 /**
- * Six ceremonies on one stage, and one unbroken walk through them. Everything that moves here is worked out from the
+ * Seven ceremonies on one stage, and one unbroken walk through them. Everything that moves here is worked out from the
  * scroll position alone (view, then paint), so it plays backwards as well as forwards and can never be left half done.
  * React only hears about it when the guest has reached the next room.
  */
@@ -67,7 +71,8 @@ export function CelebrationStage() {
   const setMood = useCallback((m: Mood) => { if (live.current.mood !== m) { live.current.mood = m; setMoodNow(m); } }, []);
   /** Plays a few moods one after another, then lets them be. */
   const play = useCallback((...scenes: [Mood, number][]) => { clearTimeout(acting.current); const next = (k: number) => { if (k >= scenes.length) { setMood("idle"); return; } setMood(scenes[k][0]); acting.current = window.setTimeout(() => next(k + 1), scenes[k][1]); }; next(0); }, [setMood]);
-  const burst = useCallback((type: Burst, n: number, high = 0.45) => { const r = couple.current?.getBoundingClientRect(); if (r && scene.current) shower(scene.current, r.left + r.width / 2, r.top + r.height * high, n, type); }, []);
+  const burst = useCallback((type: Burst, n: number, high = 0.45) => { const r = couple.current?.getBoundingClientRect(); if (!r || !scene.current) return; if (type === "haldi") { shower(scene.current, r.left + r.width / 2, r.top + r.height * high, n, type); return; }
+    for (const x of [r.left - r.width * 0.06, r.right + r.width * 0.06]) shower(scene.current, x, r.top + r.height * high, Math.ceil(n / 2), type); /* from both sides, so their faces stay free */ }, []);
   /** Leaving in the middle of a circle: stop walking, or the next room would inherit their steps. */
   const halt = useCallback(() => { clearTimeout(acting.current); clearTimeout(resting.current); setBusy(false); setTurn(0); if (walk.current) { walk.current.kill(); walk.current = null; for (const el of couple.current?.querySelectorAll<HTMLElement>(".couple, .couple-groom, .couple-bride") ?? []) { el.style.cssText = ""; lead(el, null, "fire"); } const fire = couple.current?.querySelector<HTMLElement>(".agni"); if (fire) fire.style.zIndex = ""; } }, []);
 
@@ -82,7 +87,7 @@ export function CelebrationStage() {
       H = innerHeight; SW = sc.offsetWidth; SH = sc.offsetHeight; side = matchMedia("(min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4)").matches; wide = innerWidth >= 900 && innerWidth > innerHeight;
       const head = bar.offsetHeight + parseFloat(getComputedStyle(bar).top) + 6, unit = parseFloat(getComputedStyle(cp, "::before").height) || cp.offsetHeight, set = (cp.parentElement as HTMLElement).offsetHeight, floor = matchMedia("(min-aspect-ratio: 4/5)").matches ? "wide" : "tall";
       const words = title.current!, lamps = words.querySelector(".lamps"), under = words.offsetTop + words.offsetHeight - (lamps ? 26 : 0), vowed = words.offsetTop + (words.querySelector<HTMLElement>(".cs-ghost")?.offsetHeight ?? 0);
-      // Every ceremony is measured with its own outfits, floor and card, so the faces stay clear of the bar and the details in all six.
+      // Every ceremony is measured with its own outfits, floor and card, so the faces stay clear of the bar and the details in all seven.
       geo.current = arts.map((a, n) => {
         const ev = EV[n], pose = dressed(ev.id, false), gr = rigOf(pose, "groom"), br = rigOf(pose, "bride"), panel = pans[n].offsetHeight, gap = parseFloat(getComputedStyle(pans[n].parentElement!).paddingBottom) || 0;
         const tall = (Math.max(gr.h, br.h) / UNIT) * unit + 6, broad = ((gr.w + br.w) / UNIT + (pose === "phera" ? 0.2 : -0.035)) * unit, feet = SH - (set * ev.floor[floor]) / 100, sill = H - panel - gap - 2, room = sill - head;
@@ -129,7 +134,7 @@ export function CelebrationStage() {
       const y = scrollY, L = live.current; if (!force && y === seen) return; seen = y;
       const v = view(y), { a, b, t, m, d } = v, n = t >= 0.5 ? b : a, g = G[v.of], moved = n !== L.at, intro = clamp((y - (G[0].top - 1.02 * H)) / (0.9 * H)), first = a === 0 && b === 0 && intro < 1;
 
-      if (moved) { halt(); L.at = n; L.left = leaderOf(0); L.vam = false; setLeft(L.left); setVam(false); setAt(n); setRounds(0); setSmeared(false); setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
+      if (moved) { halt(); L.at = n; L.left = leaderOf(0); L.vam = false; setLeft(L.left); setVam(false); setAt(n); setDrawn(0); setRounds(0); setSmeared(false); setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
       L.covered = t > 0.4 && t < 0.6;
       wear(n, SITS.has(EV[n].id) && !walk.current && (L.ride ? n === L.ride.from && L.seated && t === 0 : t === 0 && (m > 0.3 || L.vam)), moved);
 
@@ -185,7 +190,7 @@ export function CelebrationStage() {
       // ── how they feel about it ──
       const stepping = !still && ((t > 0 && t < 1) || (first && intro > 0));
       if (stepping) { clearTimeout(acting.current); setMood("idle"); }
-      else if (L.t !== 0 && !walk.current) play(["greet", 2700], ["glance", 1900]); // they have arrived
+      else if (L.t !== 0 && !walk.current) { if (EV[n].id === "baraat") play(["greet", 1900], ["celebrate", BAR * 3]); else play(["greet", 3000], ["glance", 1900]); } // they have arrived
       else if (n === N - 1 && y > G[n].top + G[n].h - H * 1.02 && L.mood === "idle") play(["wave", 2600]);
       L.t = stepping ? 1 : 0;
     };
@@ -230,11 +235,12 @@ export function CelebrationStage() {
     const { kind } = e.activity; if (busy) return;
     const cheer = (ms: number, as: Mood = "act") => { play([as, ms], ["glance", 2400]); setBusy(true); setTimeout(() => setBusy(false), ms); };
     if (kind === "phera") { walkRound(); return; }
-    if (kind === "flowers") { burst("petals", 60, 0.1); setTimeout(() => burst("marigold", 34, 0.05), 380); cheer(3500); }
-    if (kind === "dhol") { playDhol(); burst("confetti", 80); setTimeout(() => burst("confetti", 60), 1300); cheer(4000, "celebrate"); }
-    if (kind === "haldi") { setSmeared(true); burst("haldi", 48); setTimeout(() => burst("marigold", 30, 0.2), 300); setTimeout(() => burst("haldi", 26), 1500); cheer(3400); }
-    if (kind === "mehendi") { setDrawn((n) => n + 1); burst("leaf", 26, 0.3); cheer(3800); }
-    if (kind === "confetti") { burst("gold", 70, 0.2); setTimeout(() => burst("confetti", 80, 0.3), 260); setTimeout(() => burst("gold", 60, 0.1), 1200); cheer(3800, "celebrate"); }
+    if (kind === "flowers") { burst("petals", 60, 0.1); setTimeout(() => burst("marigold", 34, 0.05), 380); cheer(5200); }
+    if (kind === "dhol") { playDhol(); burst("confetti", 80); setTimeout(() => burst("confetti", 60), 1300); cheer(BAR * 2, "celebrate"); }
+    if (kind === "baraat") { playDhol(4); setDrawn((n) => n + 1); burst("marigold", 60, 0.3); [2, 4, 6].forEach((k) => setTimeout(() => burst(k % 4 ? "confetti" : "marigold", 40), (BAR / 2) * k)); cheer(BAR * 4, "celebrate"); }
+    if (kind === "haldi") { setSmeared(true); burst("haldi", 48); setTimeout(() => burst("marigold", 30, 0.2), 300); setTimeout(() => burst("haldi", 26), 1500); cheer(6000); }
+    if (kind === "mehendi") { setDrawn((n) => n + 1); burst("leaf", 26, 0.3); cheer(6600); }
+    if (kind === "confetti") { burst("gold", 70, 0.2); setTimeout(() => burst("confetti", 80, 0.3), 260); setTimeout(() => burst("gold", 60, 0.1), 1200); cheer(6800, "celebrate"); }
   }
 
   /** Runs a walk they do by themselves. put gets 0 to 1 and places both; afterwards everything stands where the page puts it. */
@@ -281,7 +287,7 @@ export function CelebrationStage() {
       <div className="cs-stage" data-dissolve>
         <CeremonyBar at={bound ?? at} onPick={jump} />
         <div ref={scene} className="cs-scene">
-          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer" style={tones(ev)}><Scenery name={ev.id} eager /><Backdrop id={ev.id} drawn={ev.id === "mehendi" ? drawn : 0} /><i className="cs-dim" /></div>)}
+          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer" style={tones(ev)}><Scenery name={ev.id} eager /><Backdrop id={ev.id} drawn={ev.id === e.id ? drawn : 0} /><i className="cs-dim" /></div>)}
           <div ref={spill} className="cs-spill" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={gate} className="cs-gate" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} />
@@ -311,7 +317,7 @@ export function CelebrationStage() {
 
       <p className="sr-only" role="status">{verse ? `${verse.over}. ${verse.name}${verse.theme ? `, ${verse.theme}` : ""}. ${verse.text}` : ""}</p>
       {/* The arch opens on the first room while this rises, and the menu of ceremonies follows it. */}
-      <header className="cs-intro"><div data-rest><Heading id="cel-title" title="Six celebrations, one palace"><p>Every ceremony has its own room, its own colours and its own clothes. Come along with us.</p></Heading></div></header>
+      <header className="cs-intro"><div data-rest><Heading id="cel-title" title="Seven celebrations, one palace"><p>Every ceremony has its own room, its own colours and its own clothes. Come along with us.</p></Heading></div></header>
       {EV.map((ev, i) => (
         <article key={ev.id} id={ev.id} data-backdrop={ev.id} className="cs-event" aria-labelledby={`t-${ev.id}`} style={tones(ev)}>
           <div className="cs-rail"><div className="cs-act">

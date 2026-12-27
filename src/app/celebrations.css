@@ -1,4 +1,4 @@
-/* The six ceremonies: one stage, six worlds. The drawings are in src/components/celebrations; CelebrationStage.tsx moves everything with the scroll.
+/* The seven ceremonies: one stage, seven worlds. The drawings are in src/components/celebrations; CelebrationStage.tsx moves everything with the scroll.
    journey.css comes after this file and holds the stage in place, so a rule that has to win over it starts with .cstage */
 
 .cstage { position: relative; color: var(--ivory); --bar: 82px; --col-l: max(5vw, calc(50vw - 720px)); }
@@ -61,6 +61,13 @@
 .cw-firelight i { left: 50%; bottom: 0; width: 150vmin; height: 110vmin; margin-left: -75vmin; background: radial-gradient(closest-side, #ff9a3c42, #ff7a1c1a 55%, #ff7a1c00); animation: cw-fire 2.3s ease-in-out infinite alternate; } .cw-firelight i + i { width: 90vmin; margin-left: -45vmin; animation-duration: 1.3s; } .cw-firelight i + i + i { inset: 0; width: auto; height: auto; margin: 0; background: radial-gradient(1.5px 1.5px at 12% 8%, #fff, #fff0), radial-gradient(1.5px 1.5px at 31% 4%, #fff, #fff0), radial-gradient(2px 2px at 78% 9%, #ffe9c0, #fff0), radial-gradient(1.5px 1.5px at 90% 19%, #fff, #fff0), radial-gradient(1.5px 1.5px at 7% 23%, #fff, #fff0), radial-gradient(2px 2px at 64% 5%, #fff, #fff0), radial-gradient(1.5px 1.5px at 22% 16%, #ffe9c0, #fff0); animation-duration: 3.4s; }
 @keyframes cw-fire { from { opacity: .5; scale: .96; } to { opacity: 1; scale: 1.04; } }
 .cw-lustre i { left: 50%; top: 4%; width: 110vmin; height: 90vmin; margin-left: -55vmin; background: radial-gradient(closest-side, #fff0c03d, #ffd98a1c 50%, #ffd98a00); animation: cw-fire 4.6s ease-in-out infinite alternate; } .cw-lustre i + i { top: 34%; width: 60vmin; height: 60vmin; margin-left: -30vmin; animation-delay: -2s; }
+/* the baraat's night: fireworks far behind the palace, and bulbs strung across the avenue */
+.fw { width: 40vmin; left: var(--x, 4%); top: var(--y, 9%); } .fw path { stroke-dasharray: .34 1.4; animation: fw-ray 6.4s calc(var(--i) * 1.55s) cubic-bezier(.1, .7, .3, 1) infinite both; } .fw-heart { opacity: 0; animation: fw-heart 6.4s calc(var(--i) * 1.55s) infinite both; } .fw-ends { opacity: 0; animation: fw-ends 6.4s calc(var(--i) * 1.55s) infinite both; }
+.fw:nth-child(2) { --x: 58%; --y: 5%; } .fw:nth-child(3) { --x: 30%; --y: 14%; width: 30vmin; } .fw:nth-child(4) { --x: 70%; --y: 17%; width: 30vmin; }
+.fw-more .fw path, .fw-more .fw-heart, .fw-more .fw-ends { animation-iteration-count: 1; animation-delay: calc(var(--i) * .42s); } .fw-more .fw { --x: 16%; --y: 3%; width: 46vmin; } .fw-more .fw + .fw { --x: 52%; --y: 12%; } .fw-more .fw + .fw + .fw { --x: -6%; --y: 16%; } .fw-more .fw:nth-child(4) { --x: 66%; --y: 1%; } .fw-more .fw:nth-child(5) { --x: 32%; --y: 8%; }
+@keyframes fw-ray { 0% { stroke-dashoffset: .34; opacity: 1; } 18% { stroke-dashoffset: -.62; opacity: 1; } 32%, 100% { stroke-dashoffset: -1.02; opacity: 0; } } @keyframes fw-heart { 0% { opacity: .9; scale: .2; } 9% { opacity: .32; scale: 1.5; } 18%, 100% { opacity: 0; scale: 2.2; } } @keyframes fw-ends { 0%, 11% { opacity: 0; translate: 0 0; } 17% { opacity: 1; } 24% { opacity: .5; } 28% { opacity: 1; } 42%, 100% { opacity: 0; translate: 0 9px; } }
+.cw-bulbs svg { left: -4%; width: 108%; top: 33%; animation: cw-flap 6s ease-in-out infinite alternate; transform-origin: 50% 0; } .cw-bulbs svg + svg { display: none; } @media (min-aspect-ratio: 4/5) { .cw-bulbs svg { display: none; } .cw-bulbs svg + svg { display: block; top: 25%; } }
+.bulbs circle { fill: #ffd27a; stroke: #ffb54a66; stroke-width: 7; } .bulbs { animation: bulb 1.62s ease-in-out infinite alternate; } .bulbs + .bulbs { animation-delay: -1.62s; } @keyframes bulb { from { opacity: 1; } to { opacity: .42; } }
 
 /* ───────── the medallions on their thread ───────── */
 .cstage .cs-bar { position: absolute; left: 0; right: 0; top: calc(var(--nav-h) + env(safe-area-inset-top)); height: var(--bar); margin: 0; z-index: 8; background: none; }
@@ -87,7 +94,7 @@
 .lamps { display: flex; justify-content: center; gap: .55rem; margin: 1rem 0 .1rem; } .lamps i { width: 16px; height: 9px; border-radius: 2px 2px 9px 9px; background: linear-gradient(#ffe2a0, #c98a2e); position: relative; }
 .lamps i::before { content: ""; position: absolute; left: 50%; bottom: 80%; width: 7px; height: 13px; translate: -50% 0; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: radial-gradient(circle at 50% 75%, #fff6cf, #ffb52e 55%, #f06a12); opacity: 0; scale: .3; transition: .5s; box-shadow: 0 0 14px 4px #ffb52e88; } .lamps i.lit::before { opacity: 1; scale: 1; }
 
-/* ───────── the scroll: six stretches, each with its button and its card ───────── */
+/* ───────── the scroll: seven stretches, each with its button and its card ───────── */
 .cs-event { position: relative; z-index: 2; height: 240svh; pointer-events: none; } .cs-event:last-child { height: 215svh; }
 .cs-event::before { content: ""; display: block; height: 78svh; }
 .cs-rail { position: absolute; inset: 0; } .cs-act { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .15rem; padding-bottom: calc(.5rem + var(--safe-b)); text-shadow: 0 1px 8px var(--deep); } .cs-act > button { pointer-events: auto; } .cs-act .rbtn { text-shadow: none; }

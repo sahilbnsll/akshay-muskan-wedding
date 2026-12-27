@@ -18,7 +18,7 @@ export const FindUs = () => (
       <Reveal className="places"><PlacePanel id="resort" /><PlacePanel id="skyzza" /></Reveal>
       <h3 className="tickets-title" id="travel">Getting to {places.resort.name}</h3>
       <Tickets />
-      <CharacterGuide who="groom" look="lagan" mood="talk">For the {heldAt("resort")}, ask for {places.resort.short}.{other && <> On {other}, we are at {places.skyzza.name}.</>}</CharacterGuide>
+      <CharacterGuide who="groom" look="lagan" mood="talk" role="venue">For the {heldAt("resort")}, ask for {places.resort.short}.{other && <> On {other}, we are at {places.skyzza.name}.</>}</CharacterGuide>
     </div>
   </Room>
 );

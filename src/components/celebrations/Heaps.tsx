@@ -42,6 +42,10 @@ const PILES: Record<EventId, [Pile, Pile]> = {
     { blooms: ["rose", "ivory", "rose", "rose"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
     { blooms: ["rose", "rose", "ivory", "rose"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
   ],
+  baraat: [
+    { blooms: ["pom-sun", "rose", "pom-pink", "pom-sun"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
+    { blooms: ["pom-pink", "pom-sun", "rose", "pom-sun"], leaves: true, front: [{ n: CANDLE, x: 142, y: 218, w: 116 }] },
+  ],
   reception: [
     { blooms: ["blush", "ivory", "rose", "blush"], leaves: true, front: [{ n: CANDLE, x: 118, y: 208, w: 132 }, { n: STUB, x: 170, y: 220, w: 108 }] },
     { blooms: ["ivory", "blush", "blush", "rose"], leaves: true, front: [{ n: CANDLE, x: 142, y: 218, w: 116 }] },

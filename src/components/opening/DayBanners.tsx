@@ -3,13 +3,13 @@ import { useRef } from "react";
 import { eventDate, listed, placeOf, weddingEvents, type WeddingEvent } from "@/config/weddingEvents";
 import { gsap, useMotion } from "@/lib/motion";
 
-type Day = { date: string | null; sure: WeddingEvent[]; maybe: WeddingEvent[] };
+type Day = { date: string | null; sure: WeddingEvent[]; maybe: WeddingEvent[]; /** The day is known, the place is not. */ open: WeddingEvent[] };
 const names = (l: WeddingEvent[]) => listed(l.map((e) => e.name));
 const places = (l: WeddingEvent[]) => listed([...new Set(l.map((e) => placeOf(e).short))]);
 /** The ceremonies gathered by day: the days that are fixed come first, in order, then whatever has no date yet. */
 const DAYS: Day[] = [...new Set(weddingEvents.map((e) => e.date))]
   .sort((a, b) => (a ?? "9999").localeCompare(b ?? "9999"))
-  .map((date) => { const all = weddingEvents.filter((e) => e.date === date); return { date, sure: all.filter((e) => !e.tentative), maybe: all.filter((e) => e.tentative) }; });
+  .map((date) => { const all = weddingEvents.filter((e) => e.date === date); return { date, sure: all.filter((e) => e.place && !e.tentative), maybe: all.filter((e) => e.place && e.tentative), open: all.filter((e) => !e.place) }; });
 const CLOTH = ["emerald", "maroon", "neel"];
 
 const Tassel = () => (
@@ -34,15 +34,15 @@ export function DayBanners() {
   });
   return (
     <ol ref={ref} className="banners">
-      {DAYS.map(({ date, sure, maybe }, i) => {
-        const main = sure.length ? sure : maybe, [num, ...rest] = eventDate(main[0]).split(" ");
+      {DAYS.map(({ date, sure, maybe, open }, i) => {
+        const main = sure.length ? sure : maybe.length ? maybe : open, [num, ...rest] = eventDate(main[0]).split(" ");
         return (
           <li key={date ?? "later"} className={`ban ban-${CLOTH[i % 3]}`}>
             <span className="ban-rod" aria-hidden />
             <a href={`#${main[0].id}`} className="ban-cloth">
               <i aria-hidden /><i aria-hidden />
               {date ? <time dateTime={date} className="ban-day"><b>{num}</b> <span>{rest.join(" ")}</span></time> : <span className="ban-day"><Lotus /><span>{eventDate(main[0])}</span></span>}
-              <span className="ban-what"><b>{names(main)}</b><span>{places(main)}</span>{sure.length > 0 && maybe.length > 0 && <em>{names(maybe)} most likely too</em>}</span>
+              <span className="ban-what"><b>{names(main)}</b><span>{places(main)}</span>{sure.length > 0 && maybe.length > 0 && <em>{names(maybe)} most likely too</em>}{open.length > 0 && main !== open && <em>and the {names(open)}, its place to be announced</em>}</span>
             </a>
             <Tassel />
           </li>

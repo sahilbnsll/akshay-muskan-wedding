@@ -14,7 +14,7 @@ clips, drop them in and the site uses them automatically.
 | --- | --- | --- |
 | `entrance` | The hall, right after the palace gate | 6 s loop |
 | `glance` | Beginning of Our Story | 6 s loop |
-| `lagan` `bhaat` `haldi` `mehendi` `phera` `reception` | That ceremony's room | 6 s loop |
+| `lagan` `bhaat` `haldi` `mehendi` `phera` `baraat` `reception` | That ceremony's room | 6 s loop |
 | `farewell` | The farewell at the very end | 6 s loop |
 
 A clip replaces the characters only. The palace behind them stays.
@@ -49,6 +49,7 @@ For everything else upload the pair from that ceremony's folder, for example `pu
 | `haldi` | Sitting side by side, he dabs a little haldi on her cheek. She gasps, laughs, and dabs some back. Marigold petals drift down. |
 | `mehendi` | She turns her palms slowly to show the mehendi. He leans in to look for his name, finds it, and grins. |
 | `phera` | They walk one slow circle around a small sacred fire, he a step ahead, her dupatta trailing, and come back to face the viewer. Warm firelight moves on their clothes. |
+| `baraat` | A night street of lanterns. He does the nagin dance, she snaps her fingers beside him, then both dance to the dhol while fireworks open behind them. |
 | `reception` | They sway gently in time with each other while gold confetti falls. He offers his hand, she takes it and turns once. |
 | `farewell` | They turn from each other to the viewer, bring their palms together in a warm namaste, bow their heads slightly, then lean gently together, smiling. |
 

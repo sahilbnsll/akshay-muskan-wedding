@@ -16,7 +16,7 @@ const { couple, finale, places } = wedding, LAMPS = 13;
 /** Where each sky lantern comes to rest, in % of the screen, and its size. The larger ones are nearer and rise from further down. */
 const SKY: [x: number, y: number, size: number][] = [[7, 17, 34], [91, 14.5, 40], [20, 12.5, 20], [78, 19.5, 18], [35, 15, 14], [62, 12, 16], [50, 18, 11]];
 /** Both days and both places. */
-const DAYS = programme().filter((d) => d.date).map((d) => ({ key: d.key, day: eventDate(d.events[0]), where: places[d.place].short }));
+const DAYS = programme().flatMap((d) => (d.date && d.place ? [{ key: d.key, day: eventDate(d.events[0]), where: places[d.place].short }] : []));
 
 /** The last scene: night in the mandap. The closing words fade, the lamps are lit one by one, lanterns rise into the sky, and the two of them meet and bow to the guests. */
 export function Farewell() {
@@ -57,7 +57,7 @@ export function Farewell() {
               <ul className="bye-days">{DAYS.map((d) => <li key={d.key}><b>{d.day}</b><span>{d.where}</span></li>)}</ul>
             </div>
           </div>
-          <div className="bye-couple"><CharacterScene clip="farewell" mood={met ? "greet" : "idle"} /></div>
+          <div className="bye-couple"><CharacterScene clip="farewell" mood={met ? "greet" : "idle"} role="farewell" /></div>
           <div className="bye-lamps" aria-hidden>{Array.from({ length: LAMPS }, (_, i) => <span key={i} className="bye-lamp"><Diya /></span>)}</div>
         </div>
       </div>

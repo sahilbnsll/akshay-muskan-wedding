@@ -38,8 +38,8 @@ Everything on the list is built and on `master`.
 | --- | --- | --- |
 | 1 | The doors, the Ganesha blessing and the invitation card | `src/components/opening`, `sections/Gate.tsx`, `sections/WelcomeRoom.tsx` |
 | 2 | The walk into the courtyard and the flight to the resort, tied to the scroll | `src/components/ui`, `src/lib/scrollFilm.ts`, pictures in `public/assets/films` |
-| 3 | The two living characters: skeleton, cloth, hair, faces, gestures, dances, walking, the circles round the fire | `src/lib/figure` (`moves.ts`, `gait.ts`, `actor.ts`), `src/lib/puppet.ts` |
-| 4 | Six ceremonies on one stage, with their silk, gate, garland and lamp transitions | `sections/CelebrationStage.tsx`, `src/components/celebrations`, `src/app/celebrations.css` |
+| 3 | The two living characters: skeleton, cloth, hair, faces, gestures, dances, walking, the circles round the fire | `src/lib/figure` (`gestures.ts`, `manners.ts` and `dances.ts` hold the movements, `cast.ts` says who does which one in which ceremony and section, how they pair up and how they answer each other, `actor.ts` acts it out, `gait.ts` walks), `src/lib/puppet.ts`, the shared beat in `src/lib/beat.ts` |
+| 4 | Seven ceremonies on one stage, with their silk, gate, garland and lamp transitions | `sections/CelebrationStage.tsx`, `src/components/celebrations`, `src/app/celebrations.css` |
 | 5 | Garlands of real flowers and falling 3D petals | `src/lib/garland.ts`, `src/lib/petals.ts` |
 | 6 | Two places to find us, with directions and travel. The page with the turning resort model and its photographs was taken out at the couple's wish: do not bring it back | `sections/VenueRooms.tsx`, `rooms/PlacePanel.tsx`, `rooms/Tickets.tsx` |
 | 7 | Story, gallery, guest guide, farewell | `src/components/sections`, `src/components/rooms` |
@@ -49,6 +49,9 @@ Everything on the list is built and on `master`.
 What only the couple can add (times, Lagan's date, Skyzza's address, their story, photos, a place to keep the wishes, hosting) is the checklist in `README.md`.
 
 ### Good to know before changing something
+
+- **The family's customs.** The spelling is Lagan. The Baraat comes after the Phere and before the Reception, and its place is not known yet. In the Phere, Muskan leads four rounds and Akshay the last three (`firstLead` in `weddingEvents.ts`; some families do 3 and 4), their clothes are tied, and at the end she sits at his left. No garland on their backs.
+- **Movements are cast, not random.** No two parts of the page share a routine: give a new section a `role` in `figure/cast.ts`. Dances count in beats, not seconds, so they stay with the dhol. To look at one movement, copy `scripts/characters/figure/preview.tsx` to `src/app/zz-player/page.tsx` and open `/zz-player?look=baraat&who=groom&act=nagin&n=8&to=5` (git ignores that folder).
 
 - **Phones come first.** A phone's own bars take 100 to 180 px, so look at short screens too: 360x560, 375x553, 390x664, 412x732 and 430x740.
 - The couple is never placed by eye. In the courtyard film they are fitted between the words and the lower edge of the visible screen; on the ceremony stage `measure()` fits them under the title and above the card.

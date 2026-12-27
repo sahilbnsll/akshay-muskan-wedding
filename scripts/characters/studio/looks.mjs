@@ -34,8 +34,12 @@ export const LOOKS = {
     groom: { d: { ...g, ...seat, YOKE: 1, STOLE: "4.05", MAIN_K: ".70", ...mala(1.75) }, c: ["#f0e2c4", "#8e1f33", "#b5763a", "#f0e2c4", "#efe3cb", "#6e0f22", "#7a1226"] },
     bride: { d: { ...b, ...seat, CUSHW: "1.98", DIAG: "3.05", DSPR: ".62", SKW: "1.86", BORDER: ".70", KALI: "22.", ...mala(1.32) }, c: ["#75091d", "#d0485a", "#f0d49a", "#6d0a1c", "#480614", "#8a1128", "#7a1226"] },
   },
+  baraat: {
+    groom: { d: { ...g, MAIN_S: SHEET.jaal, MAIN_K: ".66", YOKE: 1, PEARLS: 1, STOLE: "2.55", HEM: "1.90" }, c: ["#6b1031", "#f1cf86", "#e08a3c", "#6b1031", "#f1e6cf", "#efdcb4", "#7c0d4c"], gold: "#edbb5c" },
+    bride: { d: { ...b, OMBRE: 1, HAAR: 1, FALL: "1.35", SKW: "2.10", KALI: "24.", SKIRT_S: SHEET.gota, SKIRT_K: "1.2", CHOLI_S: SHEET.gota, CHOLI_K: "1.", BORDER: ".70", SLV: ".62", SHAWL_S: SHEET.gota }, c: ["#ef7a1c", "#fff0c4", "#ffd98a", "#c1105c", "#c30f63", "#f7b32a", "#7c0d4c"], gold: "#edbb5c" },
+  },
   reception: {
-    groom: { d: { ...g, YOKE: 1, MAIN_K: ".78", STOLE: "2.75", HEM: "1.85", SASH: undefined, PEARLS: 1 }, c: ["#141c40", "#c9b48a", "#5a6bb0", "#141c40", "#ece2cb", "#0f1530", "#0f1530"], gold: "#e2c089" },
+    groom: { d: { ...g, YOKE: 1, MAIN_K: ".78", STOLE: "2.75", HEM: "1.85", SASH: undefined, PEARLS: 1 }, c: ["#141c40", "#c9b48a", "#5a6bb0", "#141c40", "#ece2cb", "#e3cfa4", "#0f1530"], gold: "#e2c089" },
     bride: { d: { ...b, OMBRE: 1, HAAR: 1, FALL: "1.25", SKW: "2.12", KALI: "26.", SKIRT_S: SHEET.kali, CHOLI_S: SHEET.jaal, BORDER: ".62", SLV: ".45" }, c: ["#efd6b4", "#fff3e2", "#c4566c", "#9c3049", "#86203c", "#d9909a", "#7a2a38"], gold: "#eec08a" },
   },
 };

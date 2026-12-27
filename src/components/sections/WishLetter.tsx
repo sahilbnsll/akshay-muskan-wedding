@@ -70,7 +70,7 @@ export function WishLetter() {
   return (
     <Room id="wishes" nav="wishes" scene="hall" label="wishes-title" className="letter-room">
       <div ref={root} className="letter-body">
-        <div className="letter-couple"><WeddingCharacters event={done ? "reception" : "couture"} mood={done ? "celebrate" : "welcome"} /></div>
+        <div className="letter-couple"><WeddingCharacters event={done ? "reception" : "couture"} mood={done ? "celebrate" : "welcome"} role={done ? "sent" : "letter"} /></div>
         <div className={`letter ${done ? "is-sent" : ""}`}>
           {CORNERS.map((c) => <svg key={c} className={`letter-corner lc-${c}`} viewBox="0 0 80 80" aria-hidden><path d="M6 78V30C6 14 14 6 30 6H78" /><path d="M14 78V36C14 22 22 14 36 14H78" /><path className="fill" d="M22 22C34 20 44 26 48 40C36 40 26 34 22 22ZM30 20C40 14 52 16 60 24C50 28 38 28 30 20ZM20 30C14 40 16 52 24 60C28 50 28 38 20 30Z" /></svg>)}
           <div className="letter-in">

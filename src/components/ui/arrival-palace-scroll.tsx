@@ -81,8 +81,8 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
           <div ref={dusk} className="film-dusk" aria-hidden />
           <FilmDoor scene={next} />
         </div>
-        <div ref={him} className="film-person" style={{ visibility: "hidden" }}><Character who="groom" mood={mood} followPointer eager /></div>
-        <div ref={her} className="film-person" style={{ visibility: "hidden" }}><Character who="bride" mood={mood} followPointer eager /></div>
+        <div ref={him} className="film-person" style={{ visibility: "hidden" }}><Character who="groom" role="arrival" mood={mood} followPointer eager /></div>
+        <div ref={her} className="film-person" style={{ visibility: "hidden" }}><Character who="bride" role="arrival" mood={mood} followPointer eager /></div>
 
         <Beat name="opening" open className="film-opening">
           <p className="hero-line">{hero.line1} {hero.line2}</p>

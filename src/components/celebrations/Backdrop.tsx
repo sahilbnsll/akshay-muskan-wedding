@@ -36,11 +36,28 @@ const Vine = () => (
   </g>
 );
 
-/** What stands between the painting and the two of them, and moves at a pace of its own. `drawn` counts how often a guest asked for more mehndi. */
+const FW = 16, RAYS = Array.from({ length: FW }, (_, i) => { const a = (i / FW) * 2 * Math.PI + (i % 2) * 0.12, r = i % 2 ? 74 : 92, x = Math.cos(a) * r, y = Math.sin(a) * r; return { d: `M${n1(Math.cos(a) * 7)} ${n1(Math.sin(a) * 7)}Q${n1(x * 0.62)} ${n1(y * 0.62 - 5)} ${n1(x)} ${n1(y + 13)}`, x: n1(x), y: n1(y + 13) }; });
+/** One firework: sparks that fly out, slow down and sink. */
+const Firework = ({ c, i }: { c: string; i: number }) => (
+  <svg viewBox="-100 -100 200 215" className="fw" style={{ "--i": i, color: c } as React.CSSProperties} aria-hidden>
+    <circle className="fw-heart" r="26" fill="currentColor" />
+    {RAYS.map((r, k) => <path key={k} pathLength="1" d={r.d} fill="none" stroke={k % 2 ? "#fff3cf" : "currentColor"} strokeWidth={k % 2 ? 2 : 3} strokeLinecap="round" />)}
+    <g className="fw-ends" fill="#fff3cf">{RAYS.map((r, k) => <circle key={k} cx={r.x} cy={r.y} r={k % 2 ? 1.8 : 2.6} />)}</g>
+  </svg>
+);
+/** A string of bulbs across the avenue. The even ones and the odd ones take turns. */
+function Bulbs({ N, sag }: { N: number; sag: number }) {
+  const W = N * 40, dots = (odd: number) => <g className="bulbs">{Array.from({ length: N }, (_, i) => i % 2 === odd && <circle key={i} cx={(i + 0.5) * 40} cy={n1(8 + Math.sin(((i + 0.5) / N) * Math.PI) * sag + 9)} r="6" />)}</g>;
+  return <svg viewBox={`0 0 ${W} ${sag + 40}`} preserveAspectRatio="xMidYMin meet" aria-hidden><path d={`M0 8Q${W / 2} ${8 + sag * 2} ${W} 8`} fill="none" stroke="#2a0a1e" strokeWidth="2.5" />{dots(0)}{dots(1)}</svg>;
+}
+const SKY = ["#ffb64d", "#ff6f91", "#9fe0ff", "#ffd66b", "#c79bff"];
+
+/** What stands between the painting and the two of them, and moves at a pace of its own. `drawn` counts how often a guest asked for more mehndi, or more fireworks. */
 export const Backdrop = memo(function Backdrop({ id, drawn = 0 }: { id: EventId; drawn?: number }) {
   if (id === "bhaat") return <div className="cw-back cw-flags">{[13, 31].map((N) => <svg key={N} viewBox={`0 0 ${N * 77} 170`} preserveAspectRatio="xMidYMin meet" aria-hidden><Flags N={N} y={8} sag={N * 2.6} colours={["#d42a6b", "#f2a71b", "#12817d", "#6d3fa0", "#e8552b"]} /></svg>)}</div>;
   if (id === "mehendi") return <div className="cw-back cw-vines" key={drawn} data-again={drawn ? "" : undefined}>{[0, 1].map((s) => <svg key={s} viewBox="-20 0 280 1000" preserveAspectRatio="xMinYMax meet" aria-hidden><Vine /></svg>)}</div>;
   if (id === "phera") return <div className="cw-back cw-firelight"><i /><i /><i /></div>;
+  if (id === "baraat") return <div className="cw-back cw-sky">{SKY.slice(0, 4).map((c, i) => <Firework key={c} c={c} i={i} />)}{drawn > 0 && <div key={drawn} className="fw-more">{SKY.map((c, i) => <Firework key={c} c={c} i={i} />)}</div>}<div className="cw-bulbs">{[15, 34].map((N) => <Bulbs key={N} N={N} sag={N * 2.4} />)}</div></div>;
   if (id === "reception") return <div className="cw-back cw-lustre"><i /><i /></div>;
   return <div className={`cw-back cw-sun cw-sun-${id}`}><i /><i /><i /></div>;
 });

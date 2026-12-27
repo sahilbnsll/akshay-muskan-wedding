@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import { eventById } from "@/config/weddingEvents";
 import { imageOf, PAD, rigOf, UNIT, type Look, type Who } from "@/lib/looks";
-import { enrol, isLive, preload, show, type Mood, type Puppet } from "@/lib/puppet";
+import { enrol, isLive, preload, show, type Mood, type Puppet, type Role } from "@/lib/puppet";
 
 export type CharacterProps = {
   who: Who;
   /** "couture" is their wedding couture. The id of a ceremony dresses them for it, "original" is the artwork as supplied. */
   look?: Look;
   mood?: Mood;
+  /** The part of the page this is, for movements of its own (src/lib/figure/cast.ts). */
+  role?: Role;
   /** Which side their partner is on. */
   dir?: 1 | -1;
   followPointer?: boolean;
@@ -22,7 +24,7 @@ export type CharacterProps = {
 };
 
 /** One character in one outfit. Sized by the CSS variable --couple-h set on any ancestor. */
-export function Character({ who, look = "couture", mood = "idle", dir = who === "groom" ? 1 : -1, followPointer, eager, haldi, decorative, className = "" }: CharacterProps) {
+export function Character({ who, look = "couture", mood = "idle", role, dir = who === "groom" ? 1 : -1, followPointer, eager, haldi, decorative, className = "" }: CharacterProps) {
   const canvas = useRef<HTMLCanvasElement>(null), puppet = useRef<Puppet | null>(null);
   const [alive, setAlive] = useState(false);
   const rig = rigOf(look, who);
@@ -30,7 +32,7 @@ export function Character({ who, look = "couture", mood = "idle", dir = who === 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !canvas.current) return;
     const el = canvas.current;
-    const p: Puppet = (puppet.current = { who, look, mood, dir, haldi: haldi ? 1 : 0, canvas: el, visible: false, intro: !!el.closest("#gate"), drawn: false, pointer: 0, h: 0, trip: null, onFirstFrame: () => setAlive(true) }), remove = enrol(p);
+    const p: Puppet = (puppet.current = { who, look, mood, role, scene: el.closest("[data-together], .couple"), dir, haldi: haldi ? 1 : 0, canvas: el, visible: false, intro: !!el.closest("#gate"), drawn: false, pointer: 0, h: 0, trip: null, onFirstFrame: () => setAlive(true) }), remove = enrol(p);
     // Outfits are only fetched when their scene is near, so the first screen stays light.
     const io = onScreen((e) => { p.visible = e.isIntersecting; if (e.isIntersecting) show(p); }, { rootMargin: "160px" });
     io.observe(el); const size = new ResizeObserver(() => { p.h = el.clientHeight; }); size.observe(el);
@@ -46,7 +48,7 @@ export function Character({ who, look = "couture", mood = "idle", dir = who === 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [who, followPointer]);
 
-  useEffect(() => { const p = puppet.current; if (p) Object.assign(p, { mood, dir, look, haldi: haldi ? 1 : 0 }); }, [mood, dir, look, haldi]);
+  useEffect(() => { const p = puppet.current; if (p) Object.assign(p, { mood, role, dir, look, haldi: haldi ? 1 : 0 }); }, [mood, role, dir, look, haldi]);
 
   const outfit = eventById(look.replace("-sit", ""))?.outfits[who], pct = (n: number) => `${(n * 100).toFixed(3)}%`, live = alive && isLive(look);
   return (

@@ -234,7 +234,7 @@ vec2 map(vec3 p){
   { vec3 d=vec3(rep(p.x,.6),p.y-.25,abs(p.z)-2.68); U(r,max(length(d*vec3(1,1.7,1))-.085,ax-2.9),3.); U(r,max(length((d-vec3(0,.09,0))*vec3(1.6,.9,1.6))-.045,ax-2.9),9.);
     d=vec3(ax-1.55,p.y-.05,rep(p.z,.9)); float k=max(3.3-p.z,p.z-9.); U(r,max(length(d*vec3(1,1.7,1))-.085,k),3.); U(r,max(length((d-vec3(0,.09,0))*vec3(1.6,.9,1.6))-.045,k),9.); }
   { vec3 l=vec3(rep(p.x,2.7),p.y-2.9,p.z+8.7); U(r,length(l)-.16,9.); l=vec3(ax-7.9,p.y-2.9,rep(p.z,2.7)); U(r,length(l)-.16,9.); }
-#elif VAR==1 // Lagun: rangoli, kalash and brass lamps in front of a garlanded court
+#elif VAR==1 // Lagan: rangoli, kalash and brass lamps in front of a garlanded court
   U(r,cy(p-vec3(0,.03,RGZ),1.62,.02),26.);
   if(p.y<3.8&&p.y>1.6){ festoon(vec3(ax-4.42,p.y-3.36,p.z+7.60),1.16,2.,.34,.078,.62,r); festoon(vec3(p.z-1.35,p.y-3.36,6.84-ax),1.35,6.,.38,.078,.70,r); }
   { vec3 t=p-vec3(-1.95,0,1.0); U(r,bx(t-vec3(0,.36,0),vec3(.62,.36,.5),.04),14.); U(r,bx(t-vec3(0,.70,0),vec3(.66,.03,.54),.02),3.); vec3 k=t-vec3(0,1.03,0); U(r,smin(length(k*vec3(1,1.1,1))-.31,cy(k-vec3(0,.32,0),.17,.05),.10),3.); U(r,length(vec2(length(k.xz)-.20,k.y-.38))-.035,3.); for(int i=0;i<5;i++){ float a=float(i)*1.2566+.3; vec3 lq=k-vec3(cos(a)*.22,.50,sin(a)*.22); lq.xz=rot(a)*lq.xz; lq.xy=rot(-.6)*lq.xy; U(r,(length(lq/vec3(.05,.24,.12))-1.)*.05,7.); } U(r,length((k-vec3(0,.60,0))*vec3(1,.85,1))-.18,6.); U(r,marig(k-vec3(0,.02,.33),.10,3.),19.); }
@@ -256,6 +256,15 @@ vec2 map(vec3 p){
   { CT=CW; vec2 q=takht(p-vec3(0,.08,1.9),29.,30.); if(q.x<r.x)r=q; else CW=CT; }
   { vec3 q=vec3(ax-1.15,p.y-4.75,p.z-2.7); if(length(q+vec3(0,.7,0))<1.5){ CT=CW; vec2 k=lantern(q,.46); if(k.x<r.x)r=k; else CW=CT; } else U(r,length(q+vec3(0,.7,0))-1.2,3.); }
   { vec3 b=vec3(ax-2.2,p.y-.05,p.z-4.9); CT=CW; vec2 q=urli(b,.46); if(q.x<r.x)r=q; else CW=CT; }
+#elif VAR==5 // Baraat: a carpet between lantern posts at night, bulbs strung from post to post, two dhols waiting
+  U(r,bx(p-vec3(0,.035,0),vec3(1.5,.03,9.),.01),14.); U(r,max(length(vec2(ax-1.5,p.y-.06))-.030,abs(p.z)-9.),3.);
+  { vec3 t=vec3(ax-2.35,p.y,repc(p.z+.7,3.4,1.)); U(r,cy(t-vec3(0,.10,0),.24,.10),2.); U(r,cy(t-vec3(0,.24,0),.15,.05),3.); U(r,cy(t-vec3(0,1.65,0),.050,1.5),3.); float a=atan(t.z,t.x),l=length(t.xz); if(l<.5)U(r,max(garl(vec2(l-.10,rep(t.y-a/(2.*PI)*.50,.50)),a*.10+round(t.y/.50)*1.2,.045,.055),abs(t.y-1.7)-1.2)*.65,19.); else U(r,l-.3,19.);
+    vec3 k=t-vec3(0,3.36,0); U(r,length(k*vec3(1,.8,1))-.17,9.); U(r,cy(k-vec3(0,-.20,0),.13,.03),3.); U(r,length((k-vec3(0,.24,0))*vec3(1,1.4,1))-.10,3.); vec2 c=pol(t.xz,6.,0.); U(r,length(vec2(length(vec2(c.x,(k.y)*.86))-.185,c.y))-.010,3.);
+    float y=3.12-.50*(1.-(p.x*p.x)/(2.35*2.35)); U(r,max(length(vec2((p.y-y)*.92,t.z))-.012,ax-2.35),6.); U(r,max(length(vec3(rep(p.x,.31),p.y-y+.085,t.z)*vec3(1,.85,1))-.050,ax-2.25)*.8,9.);
+    float z=repc(p.z+.7-1.7+1.7,3.4,1.),e=abs(p.z+.7)<3.4?mod(p.z+.7+3.4,3.4)-1.7:1.7; y=3.12-.42*(1.-e*e/2.89); U(r,max(length(vec2(ax-2.35,(p.y-y)*.92))-.012,abs(p.z+.7)-3.4),6.); U(r,max(length(vec3(ax-2.35,p.y-y+.085,rep(p.z+.7,.34))*vec3(1,.85,1))-.050,abs(p.z+.7)-3.35)*.8,9.); }
+  { vec3 t=vec3(ax-2.0,p.y-.48,p.z-5.0); t.xz=rot(.5)*t.xz; float q=length(t.yz); float rad=.40-.10*smoothstep(.1,.62,abs(t.x))+.0; U(r,max(q-rad,abs(t.x)-.62),6.); U(r,max(q-rad+.03,abs(t.x)-.64),31.); U(r,length(vec2(q-.31,abs(t.x)-.60))-.05,14.); float a=atan(t.z,t.y); float zz=abs(fract(a*7./PI+.5*sign(t.x)*0.)-.5)*2.; U(r,max(length(vec2(q-rad,(abs(abs(t.x)-.3)-.3*zz)*.5))-.018,abs(t.x)-.6)*.6,3.); }
+  { vec3 g=vec3(rep(p.x,.33),p.y-.075,rep(p.z,.33)); vec2 id=floor(p.xz/.33+.5); g.xz+=.12*(vec2(h21(id),h21(id+9.))-.5); if(h21(id+2.)>.62)U(r,max(length(g*vec3(1,2.2,1))-.045,max(ax-1.3,abs(p.z-3.)-4.))*.7,h21(id)>.5?19.:21.); }
+  if(p.y<3.8&&p.y>1.6){ festoon(vec3(ax-4.42,p.y-3.36,p.z+7.60),1.16,2.,.34,.078,.62,r); festoon(vec3(p.z-1.35,p.y-3.36,6.84-ax),1.35,6.,.38,.078,.70,r); }
 #else
   { vec3 f=p-vec3(0,0,1.2); float a=atan(f.z,f.x),q=length(f.xz); float oc=pol(f.xz,8.,0.).x; U(r,max(abs(oc-1.55)-.13,abs(f.y-.26)-.26)-.01,2.); U(r,length(vec2(oc-1.55,f.y-.54))-.05,3.); U(r,max(oc-1.5,abs(f.y-.2)-.2),8.);
     U(r,pil(f,1.05,.22),2.); float b=length(vec3(f.x,(f.y-1.42)*1.5,f.z))-.78*(1.+.02*cos(a*20.)); b=max(b,-(length(vec3(f.x,(f.y-1.48)*1.5,f.z))-.72)); b=max(b,f.y-1.40); U(r,b*.65,2.); U(r,max(q-.68,abs(f.y-1.31)-.02),8.);
@@ -267,6 +276,8 @@ vec4 light(int i){
 #ifdef MANDAP
   if(i==0)return vec4(0,1.25,FZ,2.6); if(i==1)return vec4(0,3.9,.6,4.); if(i==2)return vec4(-4.6,3.2,4.6,2.6); if(i==3)return vec4(4.6,3.2,4.6,2.6);
   float f=float(i-4); if(i<7)return vec4(-2.7+2.7*f,2.9,-8.7,1.5); if(i<9)return vec4(-7.9+15.8*(f-3.),2.9,-2.7,1.5); return vec4(-7.9+15.8*(f-5.),2.9,2.7,1.5);
+#elif VAR==5
+  float f=float(i); if(i<6)return vec4(i<3?-2.35:2.35,3.36,-4.1+3.4*mod(f,3.),2.2); if(i<9)return vec4(-6.75+6.75*(f-6.),2.62,-7.9,1.4); if(i<11)return vec4(-7.0+14.*(f-9.),2.62,.0,1.6); return vec4(0,3.4,6.5,3.4);
 #else
   return vec4(0,2,0,0);
 #endif

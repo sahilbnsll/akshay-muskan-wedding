@@ -5,7 +5,7 @@
  */
 import fs from "node:fs"; import sharp from "sharp";
 const [src = "scripts/palace/out", filter = ".", all] = process.argv.slice(2), BG = "public/assets/backgrounds/palace", EL = "public/assets/palace";
-const rooms = ["gate", "hall", "court", "lake", "lagun", "bhaat", "haldi", "mehendi", "phere", "reception", "resort"], SIZES = { tall: [1440, 1080], wide: [2560, 1600] };
+const rooms = ["gate", "hall", "court", "lake", "lagan", "bhaat", "haldi", "mehendi", "phere", "baraat", "reception", "resort"], SIZES = { tall: [1440, 1080], wide: [2560, 1600] };
 const jobs = [
   ...rooms.flatMap((n) => Object.entries(SIZES).flatMap(([s, ws]) => ws.map((w, i) => [`${n}-${s}`, `${BG}/${n === "phere" ? "phera" : n}-${s}${i ? "-m" : ""}.webp`, i ? 74 : 72, w]))),
   ...["door", "portal", "slab", "jharokha", "chandelier", "lantern", "frame-tall", "frame-wide", "frame-square"].map((n) => [n, `${EL}/${n}.webp`, 84, 0]),

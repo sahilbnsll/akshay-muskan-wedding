@@ -71,8 +71,8 @@ export function PalaceGallery() {
           </ul>
         </div>
         {painted
-          ? <CharacterGuide who="bride" look="mehendi" side="right" mood="talk">These are illustrations, not photographs. The real ones join them after the wedding.</CharacterGuide>
-          : <CharacterGuide who="bride" look="mehendi" side="right" mood="welcome">Tap a picture to see it properly.</CharacterGuide>}
+          ? <CharacterGuide who="bride" look="mehendi" side="right" mood="talk" role="gallery">These are illustrations, not photographs. The real ones join them after the wedding.</CharacterGuide>
+          : <CharacterGuide who="bride" look="mehendi" side="right" mood="welcome" role="gallery">Tap a picture to see it properly.</CharacterGuide>}
       </div>
       <dialog ref={dialog} className="lightbox" aria-label={painted ? "Portrait viewer" : "Photo viewer"} data-lenis-prevent onClose={() => { setAt(null); stage.lenis?.start(); opener.current?.focus({ preventScroll: true }); }} onClick={(e) => {
         // Beside the picture closes it. On the picture itself, or at the end of a drag with the mouse, it stays.

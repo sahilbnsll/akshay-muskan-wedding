@@ -1,14 +1,15 @@
 "use client";
 import type { Look, Who } from "./looks";
 import type { Mood, Trip } from "./figure/actor";
+import type { Role } from "./figure/cast";
 /**
  * The two of them, alive: real figures with bones, cloth, hair and faces (src/lib/figure), made from the studio models and
  * the original artwork by scripts/characters/figure. This file is the small part every page needs; the rest is fetched when
  * the first of them comes into view. Without WebGL 2 the still picture simply stays.
  */
-export type { Mood, Trip };
+export type { Mood, Role, Trip };
 export type Puppet = {
-  who: Who; look: Look; mood: Mood;
+  who: Who; look: Look; mood: Mood; /** The part of the page they are in: it gives them movements of their own (figure/cast.ts). */ role?: Role; /** The box they share with the other one. */ scene: Element | null;
   /** +1 when the partner stands to the right, -1 when to the left. */
   dir: 1 | -1;
   /** Turmeric on the cheeks, 0 to 1. */

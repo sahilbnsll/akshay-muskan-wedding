@@ -36,7 +36,7 @@
 .finale > .room-body { padding-bottom: 0; }
 .lost { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; overflow: clip; --couple-h: min(46svh, 90vw); isolation: isolate; } .lost > .scenery { z-index: -1; } .lost-text { padding-top: calc(var(--nav-h) + 6svh); } .lost-text .rbtn { margin-top: 1rem; }
 
-/* ───────── the six ceremonies: their stage stays put and dissolves at both ends ───────── */
+/* ───────── the seven ceremonies: their stage stays put and dissolves at both ends ───────── */
 .cstage { z-index: 1; background: none; }
 .cs-stage { position: fixed; inset: 0; margin: 0; height: 100vh; height: 100lvh; background: none; overflow: clip; z-index: 0; }
 .cstage:not([data-near]) .cs-stage { visibility: hidden; }
