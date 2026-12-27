@@ -1,4 +1,4 @@
-import { camera, draw, loadFigure, studio, type Figure, type Studio } from "./body";
+import { camera, draw, loadFigure, studio, type Figure, type Shot, type Studio } from "./body";
 import { actor, live, pair, type Actor, type Pair } from "./actor";
 import { drawChild } from "./child";
 import { drawHead, headReady, loadHead, type Head } from "./head";
@@ -16,7 +16,7 @@ const mateOf = (p: Puppet) => { if (p.scene) for (const q of everyone) if (q !==
 const pairOf = (p: Puppet) => { if (!p.scene) return undefined; let q = pairs.get(p.scene); if (!q) pairs.set(p.scene, (q = pair())); return q; };
 const TILT = 0.1;
 /** The very first drawing of an outfit takes a computer a moment. It is spent while the guest is reading, not while they scroll towards the ceremony. */
-const fresh = new Set<Figure>(), ahead: [Look, Who][] = [["haldi-sit", "groom"], ["haldi-sit", "bride"]]; let wasY = 0, quiet = 0;
+const fresh = new Set<Figure>(), ahead: [Look, Who][] = [["haldi-sit", "groom"], ["haldi-sit", "bride"]]; let wasY = 0, quiet = 0, round = 0;
 function prepare(st: Studio, ms: number) {
   if (scrollY !== wasY || !stage.opened) { wasY = scrollY; quiet = ms; return; } if (ms - quiet < 700) return;
   const f = [...fresh].find((x) => x.prog.ready()), h = f && head(headOf(f.look, f.who)); if (!f && ahead.length && ms - quiet > 1500) { figure(...ahead.shift()!); return; } if (!f || !h || !headReady(st)) return;
@@ -43,29 +43,47 @@ export const fetchLook = (look: Look, who: Who) => { if (look !== "original") { 
 /** Whether both of them could appear in it right now. Asks for it if not. */
 export const dressed = (look: Look) => look === "original" || !engine || [figure(look, "groom"), figure(look, "bride")].every(Boolean);
 
+type Job = { p: Puppet; W: number; H: number; X: number; Y: number; shot: Omit<Shot, "W" | "H" | "X" | "Y">; done: () => void };
+let spare = 0;
+/** Everybody goes onto one sheet, side by side, and is cut out afterwards: taking a picture out of the graphics chip is what costs, not painting it. */
+function sheet({ el, st }: Engine, jobs: Job[]) {
+  if (!jobs.length) return 0;
+  let x = 0, y = 0, row = 0, w = 0; for (const j of jobs) { if (x && x + j.W > 4000) { y += row; x = row = 0; } j.X = x; j.Y = y; x += j.W; row = Math.max(row, j.H); w = Math.max(w, x); } const h = y + row;
+  // the sheet grows at once, and shrinks when it has been far too large for a while
+  spare = el.width * el.height > w * h * 1.8 ? spare + 1 : 0; if (el.width < w || el.height < h || spare > 40) { el.width = spare > 40 ? w : Math.max(el.width, w); el.height = spare > 40 ? h : Math.max(el.height, h); spare = 0; }
+  const ready = jobs.filter((j) => draw(st, { ...j.shot, W: j.W, H: j.H, X: j.X, Y: j.Y }));
+  for (const { p, W, H, X, Y, done } of ready) {
+    const c = p.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = p.ink ?? (p.ink = c.getContext("2d")!); g.globalCompositeOperation = "copy"; g.drawImage(el, X, el.height - Y - H, W, H, 0, 0, W, H); done();
+  }
+  return ready.length;
+}
 function frame(ms: number) {
   if (!engine) return;
-  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.05, gap / 1000), t = ms / 1000; let busy = 0;
+  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.05, gap / 1000), t = ms / 1000; let busy = 0; const jobs: Job[] = [];
   const { el, st } = engine;
+  // Where a whole family stands together they take turns: each of them is drawn on every second or third picture, which nobody can see.
+  let crowd = 0, turn = 0; for (const p of everyone) if (p.visible && p.look !== "original") crowd++; const share = crowd > 8 ? 3 : crowd > 4 ? 2 : 1; round++;
   for (const p of everyone) {
     if (!p.visible || (!p.intro && !stage.opened) || p.h < 8 || p.look === "original") continue;
+    if (share > 1 && (turn++ + round) % share && p.drawn && !p.trip) continue;
     let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(headOf(p.look, p.who)); if (!f || !h || !headReady(st)) continue;
     const little = childOf(p.look), kid = little && head(little); if (little && !kid) continue;
     if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; me.heat = old.heat; me.breath = old.breath; me.last = old.last; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
-    const trip = p.trip, v = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, dt);
+    const trip = p.trip, now = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, Math.min(0.05, dt * share)), v = { ...now, hem: now.hem.slice(), face: { ...now.face }, sway: [...now.sway] as [number, number, number] }; // kept until the sheet is painted
     // the canvas is a window around the feet, with room for raised arms and a turning skirt
-    const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
+    const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small && share === 1 ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
     const own = trip?.from, tilt = own?.tilt ?? TILT, z = v.spot.z, from: [number, number, number] | undefined = own && [own.x, -Math.sin(tilt) * z, own.far - Math.cos(tilt) * z];
-    if (el.width < W || el.height < H) { el.width = Math.max(el.width, W); el.height = Math.max(el.height, H); }
-    if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => { drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face); if (kid) drawChild(st, kid, pass, VP, SM, v, t); } })) continue; fresh.delete(f);
-    const c = p.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = p.ink ?? (p.ink = c.getContext("2d")!); g.globalCompositeOperation = "copy"; g.drawImage(el, 0, el.height - H, W, H, 0, 0, W, H); busy++;
+    jobs.push({ p, W, H, X: 0, Y: 0, shot: { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, head: (pass, VP, _e, SM) => { drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face); if (kid) drawChild(st, kid, pass, VP, SM, v, t); } }, done: () => {
+    fresh.delete(f);
     if (p.tie) { // where the cloth that ties them leaves the shoulder, as the guest sees it
       const a = leaves(p.who, v.built.bones[2], f.rest.seat, p.tie.ahead), { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), k = (i: number) => VP[i] * a[0] + VP[4 + i] * a[1] + VP[8 + i] * a[2] + VP[12 + i], q = k(3);
       Object.assign(p.tie, { u: (k(0) / q) * 0.5 + 0.5, v: 0.5 - (k(1) / q) * 0.5, x: a[0] + v.spot.x, y: a[1], z: a[2] + v.spot.z, near: a[2] > 0, heading: v.spot.h, spot: v.spot, eye: { far: own?.far ?? 30, tilt }, fresh: true });
     }
-    const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; c.parentElement?.style.setProperty("--air", String(air)); }
+    const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; p.canvas.parentElement?.style.setProperty("--air", String(air)); }
     if (!p.drawn) { p.drawn = true; p.onFirstFrame(); }
+    } });
   }
+  busy = sheet(engine, jobs);
   if (busy && gap < 120) tune(gap);
   prepare(st, ms);
 }

@@ -10,6 +10,7 @@ import { GuideRoom } from "@/components/sections/GuideRoom";
 import { PalaceGallery } from "@/components/sections/PalaceGallery";
 import { Storybook } from "@/components/sections/Storybook";
 import { FindUs } from "@/components/sections/VenueRooms";
+import { Together } from "@/components/sections/Together";
 import { WelcomeRoom } from "@/components/sections/WelcomeRoom";
 import { WishLetter } from "@/components/sections/WishLetter";
 import { WishWall } from "@/components/sections/WishWall";
@@ -24,6 +25,7 @@ export default function Home() {
         <WelcomeRoom />
         <Storybook />
         <Families />
+        <Together />
         <CelebrationStage />
         <ResortScrollHero next="court" />
         <FindUs />

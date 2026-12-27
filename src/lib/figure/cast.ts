@@ -5,7 +5,7 @@ import type { ActName } from "./moves";
  * (`role`): the gate, the letter, the farewell and so on each have movements of their own. Names are in gestures.ts,
  * manners.ts and dances.ts.
  */
-export type Role = "gate" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell";
+export type Role = "gate" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell";
 /** What one of them does, and what the other does with it. */
 export type Duet = readonly [him: ActName, her: ActName];
 export type Part = { /** Ways of simply standing there. */ rest: ActName[]; /** Little things they do by themselves. */ own: ActName[]; /** When their thoughts are with the other one. */ near: ActName[]; greet: ActName[]; wave: ActName[]; welcome: ActName[]; /** Alone: what the scene is about, and a celebration. */ act: ActName[]; party: ActName[]; talk: ActName[] };
@@ -110,6 +110,8 @@ for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "kom
 const ROLES: Partial<Record<Role, Scene>> = {
   // they wait for somebody, and it is you
   gate: { groom: { rest: ["restClasp", "restL", "restR"], own: ["lookUp", "stole", "groove", "all"], near: ["admire", "wave", "whisper"] }, bride: { rest: ["restL", "restR", "herRestArm"], own: ["jhumka", "herLookUp", "tuck", "herWave"], near: ["bashful", "giggle"] } },
+  // both families on the steps: everybody does the same thing in their own time
+  together: { groom: { greet: ["namaste"], welcome: ["open", "welcome"], wave: ["wave"] }, bride: { greet: ["herNamaste"], welcome: ["herWelcome"], wave: ["herWave"] } },
   invitation: { groom: { own: ["heart", "stole", "present", "shy"], greet: ["all"], near: ["admire", "whisper"] }, bride: { own: ["tuck", "herPresent", "jhumka", "sway"], greet: ["herAll"], near: ["hold", "giggle"] } },
   arrival: { groom: { own: ["lookUp", "present", "all", "laugh"], near: ["admire", "whisper", "beckon"], welcome: ["present", "open"], greet: ["all"] }, bride: { own: ["herLookUp", "sway", "herPresent", "herModel"], near: ["bashful", "hold", "herWhisper"], welcome: ["herPresent"], greet: ["herAll"] } },
   welcome: { groom: { own: ["open", "kiss", "stole", "laugh"], greet: ["namaste"], near: ["beckon", "admire"] }, bride: { own: ["twirl", "herKiss", "jhumka", "sway"], greet: ["herNamaste"], near: ["hold", "bashful"] } },

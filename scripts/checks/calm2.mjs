@@ -1,7 +1,7 @@
 // ceremonies, viewer and the wishes with reduced motion. node calm2.mjs <port> <WxH>
 import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844"]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h,reduce:true}); try{
- await b.goto("/#haldi",{settle:1500}); const st=()=>b.ev(`return {cur:document.querySelector('.cs-bar [aria-current]').innerText,look:document.querySelector('.cs-couple img').src.split('characters/')[1],tag:document.querySelector('.cs-round')?.textContent??document.querySelector('.cs-tag')?.textContent??''}`);
+ await b.goto("/#haldi",{settle:1500}); const st=()=>b.ev(`return {cur:document.querySelector('.cs-bar [aria-current]').innerText.split('\\n')[0],look:document.querySelector('.cs-couple img').src.split('characters/')[1],tag:document.querySelector('p.cs-round')?.textContent??document.querySelector('p.cs-tag')?.textContent??''}`);
  let s=await st(); ok("anchor #haldi",s.cur==="Haldi"&&s.look.startsWith("haldi"),JSON.stringify(s));
  let f=await b.find(".cs-bar button",{text:"Phere",scroll:false}); if(f.x>w-20){await b.drag(w*.8,f.y,w*.1,f.y,10);await wait(500);f=await b.find(".cs-bar button",{text:"Phere",scroll:false})} await b.tap(f.x,f.y); await wait(700); s=await st(); ok("selector goes straight to Phere, seated",s.cur==="Phere"&&s.look.startsWith("phera"),JSON.stringify(s));
  await b.goto("/#phera",{settle:1500}); await b.press("#phera .cs-act .rbtn",{scroll:false}); await wait(300); await b.press("#phera .cs-act .rbtn",{scroll:false}); await wait(300); s=await st(); ok("circles are counted without movement",s.tag.startsWith("Phera 2 of 7"),JSON.stringify(s));

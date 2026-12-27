@@ -38,7 +38,7 @@ Before you share the link:
 
 ## Links to a part of the page
 
-`/#story` · `/#family` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#baraat` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
+`/#story` · `/#family` · `/#together` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#baraat` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
 
 ## How it is built
 
