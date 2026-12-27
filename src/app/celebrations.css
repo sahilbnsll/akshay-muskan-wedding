@@ -29,7 +29,7 @@
 .cs-couple::before { content: ""; position: absolute; width: 0; height: var(--couple-h); } /* CelebrationStage.tsx reads its height */
 .cs-couple .couple { transform-origin: 50% 100%; } .cs-couple .couple::before { content: ""; position: absolute; inset: -12% -18% 4%; background: radial-gradient(closest-side, var(--glow-c), transparent); opacity: .34; z-index: -1; }
 @media (min-aspect-ratio: 4/5) { .cs-couple { bottom: var(--fw); --couple-h: min(var(--sh) * .56, 62cqw, 45cqh); } }
-.cs-couple .look-couture .couple-bride { margin-left: calc(var(--couple-h) * .1); }
+
 
 /* ───────── each world: what hangs and lies in front, close to the guest ───────── */
 .cw { position: absolute; inset: 0; z-index: 2; pointer-events: none; visibility: hidden; }
@@ -150,7 +150,7 @@
   .cp-body { padding: .65rem 1rem 6px; } .cp-facts { gap: .1rem 1rem; font-size: 1rem; line-height: 1.16; } .cp-facts dd { font-size: 1rem; } .cp-acts { margin-top: .4rem; } .cstage .cp-acts .rbtn { min-height: 44px; padding-block: .3rem; } .cp-note { min-height: 32px; } .cp-note .textlink { min-height: 44px; margin-block: -6px; } .cp-likely { min-height: 0; margin-top: .25rem; } }
 
 /* ───────── the sacred fire ───────── */
-.agni { position: absolute; left: 50%; bottom: calc(var(--couple-h) * -.03); width: calc(var(--couple-h) * .19); aspect-ratio: 1 / 1.55; translate: -50% 0; z-index: 2; pointer-events: none; scale: var(--boost, 1); transform-origin: 50% 100%; transition: scale .8s; }
+.agni { position: absolute; left: 50%; bottom: calc(var(--couple-h) * .012); width: calc(var(--couple-h) * .185); aspect-ratio: 1 / 1.55; translate: -50% 0; z-index: 2; pointer-events: none; scale: var(--boost, 1); transform-origin: 50% 100%; transition: scale .8s; }
 .agni svg { position: absolute; left: 50%; translate: -50% 0; overflow: visible; } .agni-kund { bottom: 0; width: 112%; height: auto; }
 .agni-flame { bottom: 27%; width: 78%; height: auto; transform-origin: 50% 98%; animation: flick 1.3s ease-in-out infinite alternate; } .agni-flame + .agni-flame { width: 68%; animation-duration: .94s; animation-delay: -.4s; } .agni-flame + .agni-flame + .agni-flame { width: 58%; animation-duration: .7s; animation-delay: -.2s; }
 .agni b { position: absolute; inset: -80% -140% -34%; background: radial-gradient(closest-side, #ffc05a88, #ff8a1f33 48%, #ff8a1f00); animation: cw-fire 1.7s ease-in-out infinite alternate; } .agni b + b { inset: 10% -60% -20%; animation-duration: 1.1s; }

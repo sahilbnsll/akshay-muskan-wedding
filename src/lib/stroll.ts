@@ -25,8 +25,14 @@ export function put(box: HTMLElement, who: Who, look: Look, at: { x: number; z: 
   const r = rigOf(look, who), k = far / (far - Math.cos(tilt) * at.z); box.style.transformOrigin = `${((-r.x * 1e4) / r.w).toFixed(2)}% ${(100 + (r.y * 1e4) / r.h).toFixed(2)}%`;
   box.style.transform = at.x || at.z ? `translate3d(${(at.x * k * u).toFixed(2)}px,${(Math.sin(tilt) * at.z * k * u).toFixed(2)}px,0) scale(${k.toFixed(4)})` : "";
 }
+const ways = new Map<string, Path>();
+/** Along the length of a room: away to the far door with their backs to the guest, or from there towards them. Says how much of the way is done, for the scene to place them. */
+export function through(box: HTMLElement | null, who: Who, away: boolean, p: number): number {
+  const key = `${who}${away}`, d = 9; if (!ways.has(key)) ways.set(key, away ? line(0, 0, 0, -d, 0, who === "groom" ? Math.PI : -Math.PI) : line(0, -d, 0, 0, 0, 0)); const path = ways.get(key)!, l = leadOf(who, path.S), q = -l + (path.S + 2 * l) * Math.max(0, Math.min(1, p));
+  lead(box, p > 0 && p < 1 ? { path, q } : null, "room"); return Math.abs(bodyAt(who, path, q).z) / d;
+}
 /** Around the fire: far is how close the camera stands, which grows gently out of the usual view and back into it. */
 export function around(box: HTMLElement, who: Who, look: Look, path: Path, p: number, x0: number, eyes: number) {
   const u = unitOf(box, look, who), l = leadOf(who, path.S), q = -l + (path.S + 2 * l) * p, at = bodyAt(who, path, q), b = ease(0, 0.14, p) * (1 - ease(0.86, 1, p)), far = 19, tilt = 0.19;
-  put(box, who, look, at, u, far, tilt); lead(box, p > 0 && p < 1 ? { path, q, from: { far: FAR + (far - FAR) * b, tilt: TILT + (tilt - TILT) * b, x: (x0 + at.x) * b }, look: () => eyes * b } : null); return at.z;
+  put(box, who, look, at, u, far, tilt); lead(box, p > 0 && p < 1 ? { path, q, from: { far: FAR + (far - FAR) * b, tilt: TILT + (tilt - TILT) * b, x: (x0 + at.x) * b }, look: () => eyes * b } : null, "fire"); return at.z;
 }

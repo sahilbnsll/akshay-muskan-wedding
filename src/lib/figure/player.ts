@@ -27,6 +27,9 @@ function head(who: Who): Head | null {
 }
 export const fetchLook = (look: Look, who: Who) => { if (look !== "original") { figure(look, who); head(who); } };
 
+/** Whether both of them could appear in it right now. Asks for it if not. */
+export const dressed = (look: Look) => look === "original" || !engine || [figure(look, "groom"), figure(look, "bride")].every(Boolean);
+
 function frame(ms: number) {
   if (!engine) return;
   const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.05, gap / 1000), t = ms / 1000; let busy = 0;

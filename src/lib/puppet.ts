@@ -27,5 +27,7 @@ export const isLive = (look: Look) => look !== "original";
 export function enrol(p: Puppet) { known.set(p.canvas, p); return () => { all.delete(p); }; }
 export function show(p: Puppet) { all.add(p); void wake().then((m) => m?.fetchLook(p.look, p.who)); }
 export function preload(look: Look, who: Who) { if (player) player.fetchLook(look, who); }
+/** Whether an outfit is ready to be put on. Always, where only the still pictures are shown. */
+export const ready = (look: Look) => !player || player.dressed(look);
 /** Leads one of them along a path (see figure/gait.ts), or lets go again. */
 export function lead(inside: Element | null | undefined, trip: Trip | null, by = "") { const c = inside?.querySelector(".character canvas"), p = c && known.get(c); if (!p) return; if (trip) { p.trip = trip; p.by = by; } else if (p.by === by) p.trip = null; }

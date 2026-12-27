@@ -6,7 +6,9 @@ import { playDhol } from "@/lib/dhol";
 import { archPath } from "@/lib/journey";
 import { imageOf, rigOf, UNIT, type Look } from "@/lib/looks";
 import { gsap, ScrollTrigger, stage, useIsoLayoutEffect } from "@/lib/motion";
-import type { Mood } from "@/lib/puppet";
+import { lead, ready, type Mood } from "@/lib/puppet";
+import { circle } from "@/lib/figure/gait";
+import { around, through, unitOf } from "@/lib/stroll";
 import { Backdrop } from "../celebrations/Backdrop";
 import { CeremonyBar } from "../celebrations/CeremonyBar";
 import { CeremonyCard } from "../celebrations/CeremonyCard";
@@ -34,8 +36,8 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** How far below the top of its ceremony the details card rests. Not offsetTop: that includes the distance the
  *  sticky card has already travelled, so it changes with the scroll position. */
 const restOf = (article: Element) => parseFloat(getComputedStyle(article, "::before").height) || 0;
-/** At the Phere they first stand in the mandap in their wedding couture, then sit garlanded beside the fire. */
-const dressed = (id: WeddingEvent["id"], seated: boolean): Look => (id === "phera" && !seated ? "couture" : id);
+/** They sit for the turmeric, the henna and the sacred fire once the details are read, and stand and move the rest of the time. */
+const SITS = new Set(["haldi", "mehendi", "phera"]), dressed = (id: WeddingEvent["id"], seated: boolean): Look => (seated ? (`${id}-sit` as Look) : id);
 const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -63,21 +65,22 @@ export function CelebrationStage() {
   const play = useCallback((...scenes: [Mood, number][]) => { clearTimeout(acting.current); const next = (k: number) => { if (k >= scenes.length) { setMood("idle"); return; } setMood(scenes[k][0]); acting.current = window.setTimeout(() => next(k + 1), scenes[k][1]); }; next(0); }, [setMood]);
   const burst = useCallback((type: Burst, n: number, high = 0.45) => { const r = couple.current?.getBoundingClientRect(); if (r && scene.current) shower(scene.current, r.left + r.width / 2, r.top + r.height * high, n, type); }, []);
   /** Leaving in the middle of a circle: stop walking, or the next room would inherit their steps. */
-  const halt = useCallback(() => { clearTimeout(acting.current); setBusy(false); if (walk.current) { walk.current.kill(); walk.current = null; gsap.set(couple.current!.querySelectorAll(".couple-groom, .couple-bride"), { clearProps: "transform,zIndex" }); } }, []);
+  const halt = useCallback(() => { clearTimeout(acting.current); setBusy(false); if (walk.current) { walk.current.kill(); walk.current = null; for (const el of couple.current?.querySelectorAll<HTMLElement>(".couple, .couple-groom, .couple-bride") ?? []) { el.style.cssText = ""; lead(el, null, "fire"); } } }, []);
 
   // Everything on the stage follows the scroll position, so it is always right after a jump, a resize or the back button.
   useEffect(() => {
     const el = root.current!, arts = Array.from(el.querySelectorAll<HTMLElement>(".cs-event")), pans = arts.map((a) => a.querySelector<HTMLElement>(".cs-panel")!), acts = arts.map((a) => a.querySelector<HTMLElement>(".cs-act")!), sc = scene.current!, cp = couple.current!, still = calm();
     const bar = el.querySelector<HTMLElement>(".cs-bar")!;
-    let H = 0, SW = 0, SH = 0, wide = false, side = false, seen = -1, was = "";
+    let H = 0, SW = 0, SH = 0, wide = false, side = false, seen = -1, was = "", late = 0, fitting = 0;
 
     const measure = () => {
+      if (walk.current) return; // not in the middle of a round
       H = innerHeight; SW = sc.offsetWidth; SH = sc.offsetHeight; side = matchMedia("(min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4)").matches; wide = innerWidth >= 900 && innerWidth > innerHeight;
       const head = bar.offsetHeight + parseFloat(getComputedStyle(bar).top) + 6, unit = parseFloat(getComputedStyle(cp, "::before").height) || cp.offsetHeight, set = (cp.parentElement as HTMLElement).offsetHeight, floor = matchMedia("(min-aspect-ratio: 4/5)").matches ? "wide" : "tall";
       // Every ceremony is measured with its own outfits, floor and card, so the faces stay clear of the bar and the details in all six.
       geo.current = arts.map((a, n) => {
-        const ev = EV[n], pose: Look = ev.id, gr = rigOf(pose, "groom"), br = rigOf(pose, "bride"), panel = pans[n].offsetHeight, gap = parseFloat(getComputedStyle(pans[n].parentElement!).paddingBottom) || 0;
-        const tall = (Math.max(gr.h, br.h) / UNIT) * unit + 6, broad = ((gr.w + br.w) / UNIT + (pose === "phera" ? 0.12 : -0.035)) * unit, feet = SH - (set * ev.floor[floor]) / 100, sill = H - panel - gap - 2, room = sill - head;
+        const ev = EV[n], pose = dressed(ev.id, false), gr = rigOf(pose, "groom"), br = rigOf(pose, "bride"), panel = pans[n].offsetHeight, gap = parseFloat(getComputedStyle(pans[n].parentElement!).paddingBottom) || 0;
+        const tall = (Math.max(gr.h, br.h) / UNIT) * unit + 6, broad = ((gr.w + br.w) / UNIT + (pose === "phera" ? 0.2 : -0.035)) * unit, feet = SH - (set * ev.floor[floor]) / 100, sill = H - panel - gap - 2, room = sill - head;
         let k = clamp(room / tall, 0.56, 1), y = Math.min(0, Math.max(head + tall * k, sill - Math.max(0, room - tall) * 0.3) - feet);
         if (wide) { k = clamp(Math.min((SH * 0.82 + (feet - SH * 0.82) * ZOOM - head) / (tall * ZOOM), (innerWidth - pans[n].offsetWidth - parseFloat(getComputedStyle(pans[n].parentElement!).paddingRight) - 18 - innerWidth * (0.5 - SHIFT)) / ((broad / 2) * ZOOM)), 0.56, 1); y = 0; }
         const h = a.offsetHeight; return { top: a.getBoundingClientRect().top + scrollY, h, pin: restOf(a), end: h - (n === N - 1 ? 0.95 : OPEN) * H, panel, y, k, feet };
@@ -105,6 +108,8 @@ export function CelebrationStage() {
 
     const wear = (n: number, seated: boolean, moved: boolean) => {
       const L = live.current, want = dressed(EV[n].id, seated); L.seated = seated; if (want === L.look) return;
+      // An outfit that is still on its way is not half put on: they keep what they wear, and the silk brings it once it is there.
+      if (!ready(want) && performance.now() - (late ||= performance.now()) < 7000) { clearTimeout(fitting); fitting = window.setTimeout(() => wear(L.at, L.seated, false), 90); return; } late = 0;
       if (moved || still || L.covered) { sweep.current?.kill(); sweep.current = null; L.look = want; setLook(want); return; }
       if (sweep.current) return; // it will bring whatever is right when it gets there
       const u = { v: 0 }; let done = false; setMood("idle");
@@ -118,7 +123,7 @@ export function CelebrationStage() {
 
       if (moved) { halt(); L.at = n; setAt(n); setRounds(0); setSmeared(false); setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
       L.covered = t > 0.4 && t < 0.6;
-      wear(n, EV[n].id === "phera" && (L.ride ? n === L.ride.from && L.seated : t < 0.5 && (m > 0.55 || v.past)), moved);
+      wear(n, SITS.has(EV[n].id) && !walk.current && (L.ride ? n === L.ride.from && L.seated && t === 0 : t === 0 && m > 0.55), moved);
 
       // ── the camera: aside and closer on a wide screen, down to the details on a phone ──
       const zoom = !side && wide ? 1 + (ZOOM - 1) * m : 1;
@@ -143,9 +148,10 @@ export function CelebrationStage() {
       }
 
       // ── the two of them: back to the doorway, past the silk, and forward again ──
-      const back = still ? 0 : first ? 1 - ease(intro) : ease(Math.min(t, 1 - t) / 0.46) * (t > 0 ? 1 : 0), up = (SH * SILL - G[n].feet) * back, sat = !!rigOf(L.look, "groom").seated, size = mix(1, sat ? 0.76 : FAR, back) * (side ? 1 : 1 + (g.k - 1) * m), gait = back > 0 && back < 1 && !still && !sat ? back : 0;
+      const away = !first && t > 0 && t < 0.5, step = still ? 1 : first ? intro : t === 0 ? 1 : away ? t / 0.47 : (t - 0.53) / 0.47, him = cp.querySelector<HTMLElement>(".couple-groom"), her = cp.querySelector<HTMLElement>(".couple-bride"), walking = !still && (first || t > 0), back = walking ? through(him, "groom", away, step) : 0; if (walking) through(her, "bride", away, step); else if (!still) { through(him, "groom", false, 1); through(her, "bride", false, 1); }
+      // as the eye sees it: the same steps look shorter and shorter towards the far door
+      const deep = 1 / (1 + back * (1 / FAR - 1)), up = ((SH * SILL - G[n].feet) * (1 - deep)) / (1 - FAR), size = deep * (side ? 1 : 1 + (g.k - 1) * m);
       cp.style.transform = `translate3d(0,${up.toFixed(1)}px,0) scale(${size.toFixed(4)})`; cp.style.opacity = first ? ease((y - (G[0].top - 1.1 * H)) / (0.22 * H)).toFixed(3) : still && t > 0 ? ease(Math.abs(t - 0.5) / 0.3).toFixed(3) : "";
-      const pair = cp.querySelector<HTMLElement>(".couple"); if (pair) pair.style.transform = gait ? `translateY(${(-Math.abs(Math.sin(gait * 9.4)) * 7).toFixed(1)}px) rotate(${(Math.sin(gait * 9.4) * 0.5).toFixed(2)}deg)` : "";
 
       // ── what hangs and lies in front of them, close to the guest, so it moves the most ──
       for (const c of el.querySelectorAll<HTMLElement>(".cw")) {
@@ -168,8 +174,8 @@ export function CelebrationStage() {
 
       // ── how they feel about it ──
       const stepping = !still && ((t > 0 && t < 1) || (first && intro > 0));
-      if (stepping) { if (L.mood !== "walk") { clearTimeout(acting.current); setMood("walk"); } clearTimeout(resting.current); resting.current = window.setTimeout(() => { if (live.current.mood === "walk" && !walk.current) play(["glance", 2000]); }, 260); }
-      else if (L.t !== 0 && L.mood === "walk" && !walk.current) play(["greet", 2700], ["glance", 1900]); // they have arrived
+      if (stepping) { clearTimeout(acting.current); setMood("idle"); }
+      else if (L.t !== 0 && !walk.current) play(["greet", 2700], ["glance", 1900]); // they have arrived
       else if (n === N - 1 && y > G[n].top + G[n].h - H * 1.02 && L.mood === "idle") play(["wave", 2600]);
       L.t = stepping ? 1 : 0;
     };
@@ -179,13 +185,13 @@ export function CelebrationStage() {
     const begin = requestAnimationFrame(() => { measure(); update(true); setNear(st.isActive); });
     const grown = new ResizeObserver(() => { measure(); update(true); }); pans.forEach((p) => grown.observe(p));
     const timers = [landing, acting, resting];
-    return () => { cancelAnimationFrame(begin); grown.disconnect(); timers.forEach((x) => clearTimeout(x.current)); walk.current?.kill(); sweep.current?.kill(); st.kill(); };
+    return () => { cancelAnimationFrame(begin); clearTimeout(fitting); grown.disconnect(); timers.forEach((x) => clearTimeout(x.current)); walk.current?.kill(); sweep.current?.kill(); st.kill(); };
   }, [halt, play, setMood]);
   // Whatever React has just drawn takes its place on the stage before anybody sees it.
   useIsoLayoutEffect(() => { sync.current(); }, [at, look, near, bound, met]);
 
   // The clothes for this room and for the ones beside it, fetched before they are needed.
-  useEffect(() => { if (!near) return; const id = setTimeout(() => { for (const k of [bound ?? at, at, at + 1, at - 1]) if (EV[k]) for (const l of EV[k].id === "phera" ? (["couture", "phera"] as const) : [EV[k].id]) { preloadLook(l); for (const w of ["groom", "bride"] as const) new Image().src = imageOf(l, w); } }, 60); return () => clearTimeout(id); }, [at, near, bound]);
+  useEffect(() => { if (!near) return; const id = setTimeout(() => { for (const k of [bound ?? at, at, at + 1, at - 1]) if (EV[k]) for (const l of SITS.has(EV[k].id) ? [dressed(EV[k].id, false), dressed(EV[k].id, true)] : [dressed(EV[k].id, false)]) { preloadLook(l); for (const w of ["groom", "bride"] as const) new Image().src = imageOf(l, w); } }, 60); return () => clearTimeout(id); }, [at, near, bound]);
 
   // A shy look at each other every few seconds.
   useEffect(() => { const id = setInterval(() => { if (live.current.mood === "idle") play(["glance", 2300]); }, 6200); return () => clearInterval(id); }, [play]);
@@ -227,10 +233,13 @@ export function CelebrationStage() {
     const finish = () => { setRounds(n); burst("marigold", n === 7 ? 120 : 16); if (n === 7) play(["celebrate", 3600], ["glance", 2600]); else play(["glance", 1900]); setBusy(false); };
     if (calm()) { finish(); return; }
     clearTimeout(acting.current); setBusy(true);
-    const hx = (b.offsetLeft + b.offsetWidth / 2 - g.offsetLeft - g.offsetWidth / 2) / 2, A0 = (40 * Math.PI) / 180, R = hx / Math.cos(A0), size = (d: number) => 1 - 0.3 * d, H = cp.offsetHeight, t = { a: 0 };
-    const put = (el: HTMLElement, a0: number) => { const a = a0 + t.a, d = (1 - Math.sin(a)) / 2, d0 = (1 - Math.sin(a0)) / 2; gsap.set(el, { x: R * (Math.cos(a) - Math.cos(a0)), y: -H * 0.13 * (d - d0), scale: size(d) / size(d0), transformOrigin: "50% 100%", zIndex: d > 0.5 ? 1 : 3 }); };
-    setMood("walk");
-    walk.current = gsap.to(t, { a: Math.PI * 2, duration: 3.4, ease: "power1.inOut", onUpdate: () => { put(g, Math.PI - A0); put(b, A0); }, onComplete: () => { walk.current = null; gsap.set([g, b], { clearProps: "transform,zIndex" }); finish(); } });
+    // Two people, one circle on the floor: he leads, she follows, both turning with the path, the fire always on their right.
+    const u = unitOf(g, "phera", "groom"), hx = (b.offsetLeft + b.offsetWidth / 2 - g.offsetLeft - g.offsetWidth / 2) / 2 / u, A0 = (38 * Math.PI) / 180, R = hx / Math.cos(A0), his = circle(R, Math.PI - A0), hers = circle(R, A0), t = { p: 0 }, pair = cp.querySelector<HTMLElement>(".couple")!;
+    // the eye steps back while they walk, so the whole circle fits between the pillars
+    const wide = scene.current!.offsetWidth * (scene.current!.offsetWidth < 700 ? 0.93 : 0.8), fit = Math.min(1, wide / ((2 * R + 4.9) * u * 1.06)); pair.style.transformOrigin = "50% 100%";
+    const put = () => { pair.style.transform = fit < 1 ? `scale(${mix(1, fit, ease(t.p / 0.16) * ease((1 - t.p) / 0.16)).toFixed(4)})` : ""; for (const [el, who, path, x0, eyes] of [[g, "groom", his, -hx, -0.3], [b, "bride", hers, hx, -0.42]] as const) { const z = around(el, who, "phera", path, t.p, x0, eyes); el.style.zIndex = z < -R * Math.sin(A0) ? "1" : "3"; } };
+    setMood("idle");
+    walk.current = gsap.to(t, { p: 1, duration: 7.6, ease: "none", onUpdate: put, onComplete: () => { walk.current = null; for (const el of [g, b, pair]) el.style.cssText = ""; finish(); } });
   }
 
   const shown = (i: number) => near && met.has(i) && (Math.abs(i - at) <= 1 || i === bound), tones = (ev: WeddingEvent) => ({ "--accent": ev.colors.accent, "--deep": ev.colors.deep, "--glow-c": ev.colors.glow }) as CSSProperties;

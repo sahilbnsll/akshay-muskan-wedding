@@ -223,11 +223,13 @@ struct Mat{ vec3 c; float ro,me,sh,sss; };
 vec3 BN; // normal, bent by the thread
 vec4 sheet(float i,vec2 uv,float s){ return textureLod(T,vec3(uv.x,1.-uv.y,i),max(0.,log2(1024.*s*V.z)-.35)); }
 // lays a sheet of embroidery on cloth: s = sheets per unit
-void work(inout Mat m,float i,vec2 uv,float s,vec3 a,vec3 b,float up){ vec4 t=sheet(i,uv,s); float g=max(t.r,max(t.g,t.b)); if(g<.02)return; vec2 e=vec2(1.6*V.z*s,0); vec4 tx=sheet(i,uv+e.xy,s),ty=sheet(i,uv+e.yx,s); float hx=max(tx.r,max(tx.g,tx.b))-g,hy=max(ty.r,max(ty.g,ty.b))-g; vec3 X=normalize(cross(vec3(0,1,0),BN)+1e-4),Y=cross(BN,X); BN=normalize(BN-up*(X*hx+Y*hy));
+// embroidery is only noted down while the cloth is chosen, and stitched once at the end: that keeps the program small
+vec4 Wk; vec3 Wa,Wb; float Wup=0.; void work(inout Mat m,float i,vec2 uv,float s,vec3 a,vec3 b,float up){ Wk=vec4(i,uv,s); Wa=a; Wb=b; Wup=up; }
+void stitch(inout Mat m){ float i=Wk.x,s=Wk.w,up=Wup; vec2 uv=Wk.yz; vec3 a=Wa,b=Wb; vec4 t=sheet(i,uv,s); float g=max(t.r,max(t.g,t.b)); if(g<.02)return; vec2 e=vec2(1.6*V.z*s,0); vec4 tx=sheet(i,uv+e.xy,s),ty=sheet(i,uv+e.yx,s); float hx=max(tx.r,max(tx.g,tx.b))-g,hy=max(ty.r,max(ty.g,ty.b))-g; vec3 X=normalize(cross(vec3(0,1,0),BN)+1e-4),Y=cross(BN,X); BN=normalize(BN-up*(X*hx+Y*hy));
   float k=t.r+t.g+t.b+1e-4; vec3 c=(GOLDC*t.r+a*t.g+b*t.b)/k; float twill=.86+.28*fract((uv.x+uv.y)/s*30.); g=clamp(g*1.15,0.,1.); m.c=mix(m.c,c*mix(1.,twill,t.r/k),g); m.me=mix(m.me,.92*t.r/k,g); m.ro=mix(m.ro,mix(.42,.30,t.r/k),g); m.sh*=1.-.6*g; }
 Mat silk(vec3 c,vec2 q){ float w=.95+.05*sin(q.x*260.)*sin(q.y*260.); return Mat(c*w*(.94+.12*vn(q*3.)),.46,0.,.55,0.); }
-Mat zari(vec2 q){ Mat m=Mat(C[1]*.75,.4,.1,.3,0.); work(m,3.,vec2(q.x*.9,.13+.12*clamp(q.y,0.,1.)),.9,C[2],C[4],.5); vec2 c=vec2(fract(q.x*7.)-.5,q.y-.5); float l=abs(c.x)+abs(c.y)*.9; if(l<.34){ m.c=GOLDC; m.me=.9; m.ro=.28; } if(l<.17){ m.c=C[1]; m.me=.1; } if(abs(c.y)>.36){ m.c=GOLDC*(.8+.3*step(.5,fract(q.x*28.))); m.me=.92; m.ro=.28; } return m; }
-Mat paint(float id,vec3 p,vec3 n){
+Mat zari(vec2 q){ Mat m=Mat(C[1]*.75,.4,.1,.3,0.); vec2 c=vec2(fract(q.x*7.)-.5,q.y-.5); float l=abs(c.x)+abs(c.y)*.9; if(l<.34){ m.c=GOLDC; m.me=.9; m.ro=.28; } if(l<.17){ m.c=C[1]; m.me=.1; } if(abs(c.y)>.36){ m.c=GOLDC*(.8+.3*step(.5,fract(q.x*28.))); m.me=.92; m.ro=.28; } else if(l>=.34)work(m,3.,vec2(q.x*.9,.13+.12*clamp(q.y,0.,1.)),.9,C[2],C[4],.5); return m; }
+Mat cloth(float id,vec3 p,vec3 n){
   vec3 q=torso(p),g=p; g.y+=SEAT; vec3 skin=WHO==0?vec3(.585,.265,.150):vec3(.690,.365,.235); float a=atan(q.x,q.z);
   if(id<1.5)return Mat(skin,.48,0.,.0,1.);
   if(id<2.5){
@@ -240,7 +242,7 @@ Mat paint(float id,vec3 p,vec3 n){
     if(h<.62){ work(m,3.,vec2(a*.92*.72,h*.72),.72,C[1],C[2],.75); return m; }
 #ifndef JACKET
 #ifdef YOKE
-    if(q.z>0.&&q.y>3.95&&abs(q.x)<.92){ work(m,5.,vec2(.5+q.x*.52,clamp((q.y-4.05)/2.35,0.,1.)),.5,C[1],C[2],.8); if(q.y>4.95||abs(q.x)<.16)return m; }
+    if(q.z>0.&&q.y>3.95&&abs(q.x)<.92){ vec2 y=vec2(.5+q.x*.52,clamp((q.y-4.05)/2.35,0.,1.)); vec4 t=sheet(5.,y,.5); if(q.y>4.95||abs(q.x)<.16||max(t.r,max(t.g,t.b))>.02){ work(m,5.,y,.5,C[1],C[2],.8); return m; } }
     if(q.z>0.&&abs(q.x-.03)<.14&&q.y<=3.95){ work(m,5.,vec2(.5+q.x*.52,fract(q.y*.42)*.45),.5,C[1],C[2],.8); return m; }
 #endif
 #endif
@@ -262,7 +264,7 @@ Mat paint(float id,vec3 p,vec3 n){
 #ifdef OMBRE
     k=mix(C[4],C[0],smoothstep(.1,.62,v/len));
 #endif
-    Mat m=silk(k,vec2(uv.x,v)); float bh=BORDER; if(v<bh){ Mat z=silk(C[4],vec2(uv.x,v)); z.c*=.9; z.sh=.25; work(z,3.,vec2(uv.x*.5,v/bh),1./bh*.8,C[1],C[2],.8); if(v>bh*.80){ vec4 t=sheet(3.,vec2(uv.x*.5,v/bh),1./bh*.8); float arc=.80+.16*abs(sin(uv.x*4.*PI*.5+PI*.25)); if(v/bh>arc&&t.r<.3)return m; } return z; }
+    Mat m=silk(k,vec2(uv.x,v)); float bh=BORDER; if(v<bh){ Mat z=silk(C[4],vec2(uv.x,v)); z.c*=.9; z.sh=.25; if(v>bh*.80){ vec4 t=sheet(3.,vec2(uv.x*.5,v/bh),1./bh*.8); float arc=.80+.16*abs(sin(uv.x*4.*PI*.5+PI*.25)); if(v/bh>arc&&t.r<.3)return m; } work(z,3.,vec2(uv.x*.5,v/bh),1./bh*.8,C[1],C[2],.8); return z; }
     m.sh=.28; work(m,SKIRT_S,SKIRT_S>1.5&&SKIRT_S<2.5?vec2(uv.x*.5,clamp((v-bh)/(len*.80-bh),0.,.995)):vec2(uv.x*.5,v*.62)*SKIRT_K,.42*SKIRT_K,C[1],C[2],.7); if(SKIRT_S>1.5&&SKIRT_S<2.5&&v>len*.80)m.c=m.c; return m; }
 #endif
   if(id<4.5)return silk(C[4],vec2(a*2.,p.y));
@@ -293,10 +295,7 @@ Mat paint(float id,vec3 p,vec3 n){
 #endif
     if(b<.42){ work(m,3.,vec2(q.x*.9,b/.42),1.,C[1],C[2],.7); return m; } if(u<.055){ m.c=GOLDC*(.8+.3*step(.5,fract(q.y*22.))); m.me=.9; m.ro=.28; return m; } work(m,SHAWL_S,q.xy*vec2(1.1,1.1),1.1,C[1],C[2],.5); return m; }
   if(id<12.5)return zari(vec2(a*1.2+q.y*.6,.5+.42*sin(q.y*17.)));
-  if(id<13.5){ float k=n3(p*31.); return Mat(mix(vec3(.80,.16,.005),vec3(.98,.42,.02),smoothstep(.3,.7,k)),.8,0.,.35,.35); }
-  if(id<14.5){ float k=n3(p*31.); return Mat(mix(vec3(.90,.44,.01),vec3(1.,.74,.07),smoothstep(.3,.7,k)),.8,0.,.35,.35); }
-  if(id<15.5){ float k=n3(p*27.); return Mat(mix(vec3(.36,.008,.03),vec3(.72,.05,.10),smoothstep(.3,.7,k)),.7,0.,.45,.3); }
-  if(id<16.5){ float k=n3(p*27.); return Mat(mix(vec3(.72,.66,.50),vec3(.97,.94,.86),smoothstep(.3,.7,k)),.75,0.,.3,.5); }
+  if(id<16.5){ bool f=id<14.5; float k=smoothstep(.3,.7,n3(p*(f?31.:27.))); vec3 lo=id<13.5?vec3(.80,.16,.005):f?vec3(.90,.44,.01):id<15.5?vec3(.36,.008,.03):vec3(.72,.66,.50),hi=id<13.5?vec3(.98,.42,.02):f?vec3(1.,.74,.07):id<15.5?vec3(.72,.05,.10):vec3(.97,.94,.86); return Mat(mix(lo,hi,k),f?.8:id<15.5?.7:.75,0.,f?.35:id<15.5?.45:.3,f?.35:id<15.5?.3:.5); }
   if(id<17.5)return Mat(vec3(.88,.47,.02)*(.85+.3*vn(p.xz*16.)),.6,0.,.1,.3);
   if(id<18.5)return Mat(vec3(6.,3.2,.9),1.,0.,0.,0.);
   if(id<20.5){ Mat m=silk(C[6]*.8,p.xz*2.); m.sh=.9; if(p.y>CUSH_TOP-.10)work(m,0.,p.xz*.42,.42,C[1],C[2],.6); else work(m,3.,vec2(p.x*.42,.32+.45*p.y/CUSH_TOP),.42,C[1],C[2],.6); return m; }
@@ -326,6 +325,7 @@ Mat paint(float id,vec3 p,vec3 n){
   if(id>30.5)return Mat(vec3(.012,.007,.005),.45,0.,.05,0.);
   return Mat(GOLDC,.30,.85,.1,0.);
 }
+Mat paint(float id,vec3 p,vec3 n){ Wup=0.; Mat m=cloth(id,p,n); if(Wup>0.)stitch(m); return m; }
 vec3 env(vec3 d,float r){ vec3 c=mix(vec3(.24,.14,.085),vec3(1.0,.93,.84),smoothstep(-.55,.75,d.y))*.62; float w=.42*r; c+=vec3(3.6,3.1,2.5)*smoothstep(.62-w,.93+.3*w,dot(d,normalize(vec3(-.58,.52,.62))))*(1.-.55*r); c+=vec3(2.5,1.8,1.15)*smoothstep(.70-w,.95+.3*w,dot(d,normalize(vec3(.88,.28,-.15))))*(1.-.5*r); c+=vec3(1.2,1.1,1.)*smoothstep(.82-w,.97,dot(d,normalize(vec3(.35,.25,.9))))*(1.-.6*r); return c; }
 #ifdef MESH
 uniform sampler2D PTS; uniform float EPS;

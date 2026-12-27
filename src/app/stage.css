@@ -39,7 +39,7 @@
 .pframe-wide { aspect-ratio: 1040 / 780; } .pframe-wide::after { background-image: url(/assets/palace/frame-wide.webp); }
 .pframe-square { aspect-ratio: 1; } .pframe-square::after { background-image: url(/assets/palace/frame-square.webp); }
 @keyframes ping { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
-@keyframes breathe { from { opacity: .26; scale: .96; } to { opacity: .46; scale: 1.04; } } .look-phera .couple-bride { margin-left: calc(var(--couple-h) * .12); }
+@keyframes breathe { from { opacity: .26; scale: .96; } to { opacity: .46; scale: 1.04; } } .look-phera .couple-bride { margin-left: calc(var(--couple-h) * .2); } .look-phera-sit .couple-bride { margin-left: calc(var(--couple-h) * .12); }
 @keyframes henna { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } } .guide { max-width: 40rem; margin: 1.5rem auto 0; } @keyframes lb { from { opacity: 0; transform: translateX(var(--from)); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
