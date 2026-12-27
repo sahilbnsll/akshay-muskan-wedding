@@ -47,3 +47,6 @@ html.lenis, html.lenis body { height: auto; }
 .wrap { width: min(1120px, 100% - var(--safe-l) - var(--safe-r)); margin-inline: auto; position: relative; }
 .center { text-align: center; } .center > * { margin-inline: auto; }
 .wrap > .guide:last-child .guide-figure, .wrap > .gallery-guides:last-child { margin-bottom: -5px; position: relative; z-index: 4; } .wrap > .guide:last-child .guide-says { margin-bottom: 1.2rem; }
+
+/* behind an open dialog the page stays where it is */
+html:has(dialog[open]) { overflow: hidden; }

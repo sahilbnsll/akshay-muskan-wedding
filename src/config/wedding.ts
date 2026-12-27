@@ -23,6 +23,9 @@ export type Place = { name: string; short: string; full: string; mapsQuery: stri
 export type FamilyGroup = { scene: string; people: { name: string; relation: string; look?: string; body?: "groom" | "bride" }[] };
 export type FamilySide = { title: string; hindi: string; groups: FamilyGroup[] };
 
+/** The address link previews use: the one you set, else the one Vercel gives the site, else this computer. The placeholder of .env.example does not count. */
+const siteUrl = () => { const own = process.env.NEXT_PUBLIC_SITE_URL, host = process.env.VERCEL_PROJECT_PRODUCTION_URL; return own && !own.includes("your-domain") ? own : host ? `https://${host}` : "http://localhost:3000"; };
+
 export const wedding = {
   couple: {
     groom: { name: "Akshay", hindi: "अक्षय", image: "/assets/characters/couture/groom.webp" },
@@ -104,7 +107,7 @@ export const wedding = {
     /** Not shown to guests who asked their device for less movement. */
     hint: "Tap an arch and they will dance for you.",
     /** All of them on the palace steps. */
-    together: { title: "Welcome, from All of Us", hindi: "आपका हार्दिक स्वागत है", text: "Side by side, with folded hands and open arms." },
+    together: { title: "Welcome from all of us", hindi: "आपका हार्दिक स्वागत है", text: "Side by side, with folded hands and open arms." },
     sides: [
       { title: "Akshay’s Family", hindi: "वर पक्ष", groups: [
         { scene: "hall", people: [{ name: "Pawan Bansal", relation: "Akshay’s father", look: "pawan", body: "groom" }, { name: "Nirmal Bansal", relation: "Akshay’s mother", look: "nirmal", body: "bride" }] },
@@ -135,8 +138,8 @@ export const wedding = {
   /** Guest guide and venue page. */
   travel: [
     { id: "road", title: "By road", text: "Turn-by-turn directions to the resort gate, from wherever you are setting out.", link: "Drive there", mode: "driving" },
-    { id: "train", title: "By train or bus", text: "See which trains and buses fit your day, with live timings.", link: "See connections", mode: "transit" },
-    { id: "stay", title: "Staying over", text: "Look at rooms close to the resort before everyone else does.", link: "Find a room nearby", mode: "stay" },
+    { id: "train", title: "By train or bus", text: "See which trains and buses can bring you to Bari.", link: "See connections", mode: "transit" },
+    { id: "stay", title: "Staying over", text: "Look for rooms close to the resort.", link: "Find a room nearby", mode: "stay" },
   ] as { id: string; title: string; text: string; link: string; mode: "driving" | "transit" | "stay" }[],
   /** Parking, pickup or room-block details for guests, or null. Each one that is set gets its own card. */
   parking: null as string | null,
@@ -144,8 +147,9 @@ export const wedding = {
   faq: [
     { q: "Is everything in the same place?", a: "No. Lagan, Phere and Reception are at Krishna Resort in Bari. Haldi and Mehendi are at Skyzza, and Bhaat will most likely be there too. The place for the Baraat will be announced here." },
     { q: "What time should I come?", a: "Timings are still being settled. They will appear beside each ceremony on this page as soon as they are fixed." },
-    { q: "What should I wear?", a: "Come as festive as you like. If you enjoy matching, the two of them will be in yellow for the Haldi, green for the Mehendi, and maroon and ivory for the Phere." },
-    { q: "Where can I leave a wish for you?", a: "In the letter at the end of this page. It takes less than a minute, and your wish then hangs on the wishing wall for everyone to read." },
+    { q: "What should I wear?", a: "Come as festive as you like. If you enjoy matching, we will be in yellow for the Haldi, green for the Mehendi, and maroon and ivory for the Phere." },
+    { q: "Where can I leave a wish for you?", a: "In the letter near the end of this page. It takes less than a minute, and your wish then hangs on the wishing wall for everyone to read." },
+    { q: "What if a date or place is still missing?", a: "It will appear on this page once it is settled. Please open this link again before you travel." },
   ],
 
   contact: {
@@ -157,7 +161,7 @@ export const wedding = {
 
   /** The letter guests write their wishes in, and the wall where all of them hang. */
   wishes: {
-    heading: "Send Us Your Wishes",
+    heading: "Send us your wishes",
     text: "A blessing, a memory, a piece of advice or a terrible joke. We will read every single one.",
     note: "Your name and your wish will hang on the wishing wall, where every guest can read them.",
     thanks: "Your wish is safely with us, and it already hangs on the wishing wall.",
@@ -192,7 +196,7 @@ export const wedding = {
 
   share: {
     /** Set NEXT_PUBLIC_SITE_URL when you deploy so link previews work. */
-    url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    url: siteUrl(),
     title: "Akshay & Muskan | 16 February 2027",
     description: "You are invited to the wedding celebration of Akshay & Muskan. Phere and Reception on 16 February 2027 at Krishna Resort, Bari, Dholpur, Rajasthan.",
     image: "/assets/backgrounds/share-palace.jpg",

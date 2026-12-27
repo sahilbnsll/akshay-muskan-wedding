@@ -71,7 +71,7 @@ export function CelebrationStage() {
   const [at, setAt] = useState(0), [look, setLook] = useState<Look>(EV[0].id), [mood, setMoodNow] = useState<Mood>("idle"), [bound, setBound] = useState<number | null>(null), [met, setMet] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
   const [near, setNear] = useState(false), [rounds, setRounds] = useState(0), /** The phera they are walking now, or 0. */ [turn, setTurn] = useState(0), /** Who stands on the guest's left in the mandap. */ [left, setLeft] = useState<Who>(leaderOf(0)), /** All seven are done and she sits at his left. */ [vam, setVam] = useState(false), [smeared, setSmeared] = useState(false), [drawn, setDrawn] = useState(0), [busy, setBusy] = useState(false);
   const [cone, setCone] = useState<Who | null>(null), [hers, setHers] = useState(false), [his, setHis] = useState(false), /** Somebody has drawn their mehendi. It stays on. */ [hennaed, setHennaed] = useState(false);
-  const live = useRef({ at: 0, seated: false, look: EV[0].id as Look, mood: "idle" as Mood, ride: null as Ride | null, t: 1, covered: false, left: leaderOf(0) as Who, vam: false, /** how far the eye has gone in to their hands */ close: 0 }), closer = useRef<gsap.core.Tween | null>(null), brush = useRef<number[]>([]), walk = useRef<gsap.core.Tween | null>(null), sweep = useRef<gsap.core.Tween | null>(null), sync = useRef(() => {}), landing = useRef(0), acting = useRef(0), resting = useRef(0), geo = useRef<Geo[]>([]), jumpRef = useRef<(i: number) => void>(() => {});
+  const live = useRef({ at: 0, seated: false, look: EV[0].id as Look, mood: "idle" as Mood, ride: null as Ride | null, t: 1, covered: false, left: leaderOf(0) as Who, vam: false, /** how far the eye has gone in to their hands */ close: 0 }), closer = useRef<gsap.core.Tween | null>(null), brush = useRef<number[]>([]), later = useRef<number[]>([]), walk = useRef<gsap.core.Tween | null>(null), sweep = useRef<gsap.core.Tween | null>(null), sync = useRef(() => {}), landing = useRef(0), acting = useRef(0), resting = useRef(0), geo = useRef<Geo[]>([]), jumpRef = useRef<(i: number) => void>(() => {});
   const hennaedRef = useRef(false);
   const e = EV[at];
 
@@ -81,16 +81,16 @@ export function CelebrationStage() {
   const burst = useCallback((type: Burst, n: number, high = 0.45) => { const r = couple.current?.getBoundingClientRect(); if (!r || !scene.current) return; if (type === "haldi") { shower(scene.current, r.left + r.width / 2, r.top + r.height * high, n, type); return; }
     for (const x of [r.left - r.width * 0.06, r.right + r.width * 0.06]) shower(scene.current, x, r.top + r.height * high, Math.ceil(n / 2), type); /* from both sides, so their faces stay free */ }, []);
   /** Leaving in the middle of a circle: stop walking, or the next room would inherit their steps. */
-  const halt = useCallback(() => { clearTimeout(acting.current); clearTimeout(resting.current); setBusy(false); setTurn(0); if (walk.current) { walk.current.kill(); walk.current = null; for (const el of couple.current?.querySelectorAll<HTMLElement>(".couple, .couple-groom, .couple-bride") ?? []) { el.style.cssText = ""; lead(el, null, "fire"); } const fire = couple.current?.querySelector<HTMLElement>(".agni"); if (fire) fire.style.zIndex = ""; } }, []);
+  const halt = useCallback(() => { later.current.forEach(clearTimeout); later.current = []; clearTimeout(acting.current); clearTimeout(resting.current); setBusy(false); setTurn(0); if (walk.current) { walk.current.kill(); walk.current = null; for (const el of couple.current?.querySelectorAll<HTMLElement>(".couple, .couple-groom, .couple-bride") ?? []) { el.style.cssText = ""; lead(el, null, "fire"); } const fire = couple.current?.querySelector<HTMLElement>(".agni"); if (fire) fire.style.zIndex = ""; } }, []);
 
   // Everything on the stage follows the scroll position, so it is always right after a jump, a resize or the back button.
   useEffect(() => {
     const el = root.current!, arts = Array.from(el.querySelectorAll<HTMLElement>(".cs-event")), pans = arts.map((a) => a.querySelector<HTMLElement>(".cs-panel")!), acts = arts.map((a) => a.querySelector<HTMLElement>(".cs-act")!), sc = scene.current!, cp = couple.current!, still = calm();
     const bar = el.querySelector<HTMLElement>(".cs-bar")!;
-    let H = 0, SW = 0, SH = 0, wide = false, side = false, seen = -1, was = "", late = 0, fitting = 0;
+    let owed = false, H = 0, SW = 0, SH = 0, wide = false, side = false, seen = -1, was = "", late = 0, fitting = 0;
 
     const measure = () => {
-      if (walk.current) return; // not in the middle of a round
+      if (walk.current) { owed = true; return; } owed = false; // not in the middle of a round, but right after it
       H = innerHeight; SW = sc.offsetWidth; SH = sc.offsetHeight; side = matchMedia("(min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4)").matches; wide = innerWidth >= 900 && innerWidth > innerHeight;
       const head = bar.offsetHeight + parseFloat(getComputedStyle(bar).top) + 6, unit = parseFloat(getComputedStyle(cp, "::before").height) || cp.offsetHeight, set = (cp.parentElement as HTMLElement).offsetHeight, floor = matchMedia("(min-aspect-ratio: 4/5)").matches ? "wide" : "tall";
       const words = title.current!, lamps = words.querySelector(".lamps"), under = words.offsetTop + words.offsetHeight - (lamps ? 26 : 0), vowed = words.offsetTop + (words.querySelector<HTMLElement>(".cs-ghost")?.offsetHeight ?? 0);
@@ -152,11 +152,11 @@ export function CelebrationStage() {
       // ── the camera: aside and closer on a wide screen, down to the details on a phone ──
       const zoom = !side && wide ? 1 + (ZOOM - 1) * m : 1;
       const c = L.close; if (c > 0) { // close to their hands: from the knees to the hair, in the middle of what can be seen
-        const u = unitOf(all(cp, ".couple-groom")[0]!, L.look, "groom") * g.k0, top = bar.offsetHeight + 6, free = SH - top - 24, s = Math.min(2.1, SW / (5 * u), free / (5.9 * u)), eye = g.feet - 5.35 * u, oy = SH * 0.82, ty = top + free / 2 - (oy + (eye - oy) * s), x0 = wide ? -innerWidth * SHIFT * m : 0, y0 = wide || side ? 0 : g.y * m;
+        const u = unitOf(all(cp, ".couple-groom")[0]!, L.look, "groom") * g.k0, top = bar.offsetHeight + 6, free = SH - top - 24, s = Math.min(2.4, SW / (4.7 * u), free / (5 * u)), eye = g.feet - 5.75 * u, oy = SH * 0.82, ty = top + free / 2 - (oy + (eye - oy) * s), x0 = wide ? -innerWidth * SHIFT * m : 0, y0 = wide || side ? 0 : g.y * m;
         write(sc, "transform", `translate3d(${(x0 * (1 - c)).toFixed(1)}px,${mix(y0, ty, c).toFixed(1)}px,0) scale(${mix(zoom, s, c).toFixed(4)})`);
       } else write(sc, "transform", side ? "" : wide ? `translate3d(${(-innerWidth * SHIFT * m).toFixed(1)}px,0,0) scale(${zoom.toFixed(4)})` : `translate3d(0,${(g.y * m).toFixed(1)}px,0)`);
       // the air belongs to the screen, not to the room: it stays where it is while the room makes way
-      const air = all(sc, ":scope > .petal-field")[0]; if (air) write(air, "transform", side || !m ? "" : wide ? `translate3d(${((innerWidth * SHIFT * m) / zoom).toFixed(1)}px,0,0)` : `translate3d(0,${(-g.y * m).toFixed(1)}px,0)`);
+      const air = all(sc, ":scope > .petal-field")[0]; if (air) write(air, "opacity", L.close ? (1 - L.close).toFixed(3) : ""), write(air, "transform", side || !m ? "" : wide ? `translate3d(${((innerWidth * SHIFT * m) / zoom).toFixed(1)}px,0,0)` : `translate3d(0,${(-g.y * m).toFixed(1)}px,0)`);
 
       // ── the doorway into the next room ──
       const e2 = Math.pow(t, 1.55), floor = SH * (SILL - 0.005 + 0.46 * e2), full = Math.max(SW * 1.08, (floor / 0.975) * 1.04), door = SW * (SW > SH * 0.8 ? 0.135 : 0.36), w = mix(door, full, e2), drift = clamp(d / 1.28), key = `${a}|${b}`;
@@ -204,13 +204,16 @@ export function CelebrationStage() {
 
       // ── how they feel about it ──
       const stepping = !still && ((t > 0 && t < 1) || (first && intro > 0));
+      if (stepping && brush.current.length && EV[n].id === "mehendi") { // the guest scrolls on while they draw: the eye goes back out, and they can begin again later
+        brush.current.forEach(clearTimeout); brush.current = []; setBusy(false); setCone(null); setHers(hennaedRef.current); setHis(hennaedRef.current); closer.current?.kill(); closer.current = gsap.to(L, { close: 0, duration: 0.6, ease: "power2.out", onUpdate: () => sync.current() });
+      }
       if (stepping) { clearTimeout(acting.current); setMood("idle"); }
       else if (L.t !== 0 && !walk.current) { if (EV[n].id === "baraat") play(["greet", 1900], ["celebrate", BAR * 3]); else play(["greet", 3000], ["glance", 1900]); } // they have arrived
       else if (n === N - 1 && y > G[n].top + G[n].h - H * 1.02 && L.mood === "idle") play(["wave", 2600]);
       L.t = stepping ? 1 : 0;
     };
 
-    sync.current = () => update(true); measure();
+    sync.current = () => { if (owed) measure(); update(true); }; measure();
     const st = ScrollTrigger.create({ trigger: el, start: "top bottom+=70%", end: "bottom top", onUpdate: () => update(), onRefresh: () => { measure(); update(true); }, onToggle: (s) => setNear(s.isActive) });
     const begin = requestAnimationFrame(() => { measure(); update(true); setNear(st.isActive); });
     const grown = new ResizeObserver(() => { measure(); update(true); }); pans.forEach((p) => grown.observe(p));
@@ -224,49 +227,54 @@ export function CelebrationStage() {
   useEffect(() => { if (!near) return; const id = setTimeout(() => { for (const k of [bound ?? at, at, at + 1, at - 1]) if (EV[k]) for (const l of SITS.has(EV[k].id) ? [dressed(EV[k].id, false), dressed(EV[k].id, true)] : [dressed(EV[k].id, false)]) { preloadLook(l); for (const w of ["groom", "bride"] as const) new Image().src = imageOf(l, w); } }, 60); return () => clearTimeout(id); }, [at, near, bound]);
 
   // A shy look at each other every few seconds.
-  useEffect(() => { const id = setInterval(() => { if (live.current.mood === "idle") play(["glance", 2300]); }, 6200); return () => clearInterval(id); }, [play]);
+  useEffect(() => { if (!near) return; const id = setInterval(() => { if (live.current.mood === "idle") play(["glance", 2300]); }, 6200); return () => clearInterval(id); }, [play, near]);
 
   const jump = useCallback((i: number) => jumpRef.current(i), []);
   useEffect(() => { jumpRef.current = (i) => {
     const G = geo.current, L = live.current, a = document.getElementById(EV[i].id)!, top = a.getBoundingClientRect().top + scrollY, y = top + restOf(a) + 2, y0 = scrollY, H = innerHeight;
     history.replaceState(history.state, "", `#${EV[i].id}`);
-    if (!stage.lenis) { scrollTo(0, y); return; }
-    const land = () => { clearTimeout(landing.current); if (live.current.ride) { live.current.ride = null; setBound(null); } sync.current(); };
+    const tell = () => { const h = document.getElementById(`t-${EV[i].id}`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }; // a screen reader hears where the guest has gone
+    if (!stage.lenis) { scrollTo(0, y); tell(); return; }
+    const land = () => { tell(); clearTimeout(landing.current); if (live.current.ride) { live.current.ride = null; setBound(null); } sync.current(); };
     clearTimeout(landing.current); let long = 1.1;
     const G0 = [...G].reverse().find((g) => y0 >= g.top - OPEN * H), b0 = G0 ? G.indexOf(G0) : 0, t0 = b0 ? clamp((y0 - (G[b0].top - OPEN * H)) / ((OPEN - DONE) * H)) : 1, half = t0 > 0 && t0 < 1, next = i !== L.at && !(half && (i === b0 || i === b0 - 1));
     if (next) {
       const on = y > y0, y1 = on ? top - DONE * H : top + G[i].end, d = y0 - G[L.at].top, g = G[L.at], end = g.end;
       const m = ease(Math.min(clamp((d - (g.pin - g.panel)) / g.panel), 1 - clamp((d - (end - CARD * H)) / (SETTLE * H))));
-      L.ride = { from: L.at, to: i, y0, y1, m: clamp(m), end: on ? 0 : ease(1 - clamp(CARD / SETTLE)), pre: half ? { a: b0 - 1, b: b0, t: t0 } : null }; setBound(i); setMet((old) => new Set([...old, i])); long = 1.9;
+      L.ride = { from: L.at, to: i, y0, y1, m: clamp(m), end: on ? 0 : ease(1 - clamp(CARD / SETTLE)), pre: half ? { a: b0 - 1, b: b0, t: t0 } : null }; setBound(i); setMet((old) => new Set([...old, i])); long = 1.5;
     }
-    const go = () => stage.lenis?.scrollTo(y, { duration: long, lock: true, onComplete: land });
-    landing.current = window.setTimeout(land, long * 1000 + 1400);
+    const go = () => stage.lenis?.scrollTo(y, { duration: long, easing: ease, lock: true, force: true, onComplete: land });
+    const id = (landing.current = window.setTimeout(land, long * 1000 + 1400));
     // The next room should be painted before its door opens, but nobody waits long for it.
-    const since = performance.now(), wait = () => { const img = scene.current?.querySelector<HTMLImageElement>(`[data-room="${i}"] img`); if ((img?.complete && img.naturalWidth) || performance.now() - since > 700) go(); else setTimeout(wait, 40); };
+    const since = performance.now(), wait = () => { if (landing.current !== id) return; const img = scene.current?.querySelector<HTMLImageElement>(`[data-room="${i}"] img`); if ((img?.complete && img.naturalWidth) || performance.now() - since > 700) go(); else setTimeout(wait, 40); };
     if (next) requestAnimationFrame(wait); else go();
   }; });
 
+  /** Something that follows in this room. Whoever goes on to the next one leaves it behind. */
+  const after = (ms: number, f: () => void) => { later.current.push(window.setTimeout(f, ms)); };
+  /** Runs once both of them are really there. Without living figures (an old device), or if they take too long, `without` runs instead. */
+  const together = (then: () => void, without: () => void) => {
+    const p0 = performance.now(), look = () => { brush.current = []; if (ORDER.every((w) => inside(couple.current?.querySelector(`.couple-${w}`) ?? null)?.drawn)) then(); else if (performance.now() - p0 > 6000) without(); else brush.current = [window.setTimeout(look, 80)]; }; setBusy(true); look();
+  };
+
   function act() {
     const { kind } = e.activity; if (busy) return;
-    const cheer = (ms: number, as: Mood = "act") => { play([as, ms], ["glance", 2400]); setBusy(true); setTimeout(() => setBusy(false), ms); };
-    if (kind === "phera") { // nobody walks before both of them are really there: still pictures would only slide
-      if (calm()) { walkRound(); return; } const p0 = performance.now(), here = () => ORDER.every((w) => inside(couple.current?.querySelector(`.couple-${w}`) ?? null)?.drawn);
-      const start = () => { if (here() || performance.now() - p0 > 8000) { brush.current = []; walkRound(); } else brush.current = [window.setTimeout(start, 80)]; }; setBusy(true); start(); return;
-    }
-    if (kind === "flowers") { burst("petals", 60, 0.1); setTimeout(() => burst("marigold", 34, 0.05), 380); cheer(5200); }
-    if (kind === "dhol") { playDhol(); burst("confetti", 80); setTimeout(() => burst("confetti", 60), 1300); cheer(BAR * 2, "celebrate"); }
-    if (kind === "baraat") { playDhol(4); setDrawn((n) => n + 1); burst("marigold", 60, 0.3); [2, 4, 6].forEach((k) => setTimeout(() => burst(k % 4 ? "confetti" : "marigold", 40), (BAR / 2) * k)); cheer(BAR * 4, "celebrate"); }
-    if (kind === "haldi") { setSmeared(true); burst("haldi", 48); setTimeout(() => burst("marigold", 30, 0.2), 300); setTimeout(() => burst("haldi", 26), 1500); cheer(6000); }
-    if (kind === "mehendi") drawForEachOther();
-    if (kind === "confetti") { burst("gold", 70, 0.2); setTimeout(() => burst("confetti", 80, 0.3), 260); setTimeout(() => burst("gold", 60, 0.1), 1200); cheer(6800, "celebrate"); }
+    const cheer = (ms: number, as: Mood = "act") => { play([as, ms], ["glance", 2400]); setBusy(true); after(ms, () => setBusy(false)); };
+    if (kind === "phera") { if (calm()) walkRound(); else together(walkRound, walkRound); return; } // nobody walks before both of them are there: still pictures would only slide
+    if (kind === "flowers") { burst("petals", 60, 0.1); after(380, () => burst("marigold", 34, 0.05)); cheer(5200); }
+    if (kind === "dhol") { playDhol(); burst("confetti", 80); after(1300, () => burst("confetti", 60)); cheer(BAR * 2, "celebrate"); }
+    if (kind === "baraat") { playDhol(4); setDrawn((n) => n + 1); burst("marigold", 60, 0.3); [2, 4, 6].forEach((k) => after((BAR / 2) * k, () => burst(k % 4 ? "confetti" : "marigold", 40))); cheer(BAR * 4, "celebrate"); }
+    if (kind === "haldi") { setSmeared(true); burst("haldi", 48); after(300, () => burst("marigold", 30, 0.2)); after(1500, () => burst("haldi", 26)); cheer(6000); }
+    if (kind === "mehendi") { if (calm()) painted(); else together(drawForEachOther, painted); }
+    if (kind === "confetti") { burst("gold", 70, 0.2); after(260, () => burst("confetti", 80, 0.3)); after(1200, () => burst("gold", 60, 0.1)); cheer(6800, "celebrate"); }
   }
 
   /** The mehendi is on: now they hold it up for everybody to see, and the garden joins in. */
-  const painted = () => { setHennaed(true); hennaedRef.current = true; setHers(true); setHis(true); setCone(null); brush.current = []; if (live.current.at !== EV.indexOf(e)) return; setDrawn((n) => n + 1); burst("leaf", 26, 0.3); play(["act", 7600], ["glance", 2400]); setTimeout(() => setBusy(false), 1800); };
+  const painted = () => { setHennaed(true); hennaedRef.current = true; setHers(true); setHis(true); setCone(null); brush.current = []; if (live.current.at !== EV.indexOf(e)) return; setDrawn((n) => n + 1); burst("leaf", 26, 0.3); play(["act", 7600], ["glance", 2400]); after(1800, () => setBusy(false)); };
 
   /** He takes her hand and draws, then she draws on his. The eye goes in to their hands meanwhile, and comes back when they show them. */
   function drawForEachOther() {
-    if (calm()) { painted(); return; }
+    const y = geo.current[at]?.top; if (live.current.t && stage.lenis && y !== undefined) { stage.lenis.scrollTo(y + 2, { duration: 0.6, easing: ease, onComplete: () => { if (live.current.t) setBusy(false); else drawForEachOther(); } }); return; } // the room is still arriving
     const L = live.current, look = (v: number, seconds: number) => { closer.current?.kill(); closer.current = gsap.to(L, { close: v, duration: seconds, ease: "power2.inOut", onUpdate: () => sync.current() }); }, S = PAINT_SECONDS;
     /** Waits for the movement itself, not for a clock: a slow phone draws at its own pace. */
     const when = (who: Who, name: string, t: number, then: () => void) => { const p0 = performance.now(), check = () => { const p = inside(couple.current?.querySelector(`.couple-${who}`) ?? null); if ((p?.doing === name && (p.since ?? 0) >= t) || performance.now() - p0 > 13000) then(); else brush.current = [window.setTimeout(check, 70)]; }; check(); };
@@ -280,7 +288,7 @@ export function CelebrationStage() {
     // the eye steps back while they walk, so all of it fits between the pillars
     const wide = scene.current!.offsetWidth * (scene.current!.offsetWidth < 700 ? 0.93 : 0.8), fit = Math.min(1, wide / room); pair.style.transformOrigin = "50% 100%";
     const paint = () => { pair.style.transform = fit < 1 ? `scale(${mix(1, fit, ease(t.p / 0.16) * ease((1 - t.p) / 0.16)).toFixed(4)})` : ""; const deep = put(t.p, g, b); if (fire) fire.style.zIndex = String(100 + Math.round(deep * 10)); };
-    setMood("idle"); walk.current = gsap.to(t, { p: 1, duration: seconds, ease: "none", onUpdate: paint, onComplete: () => { walk.current = null; flushSync(then); for (const el of [g, b, pair, fire]) if (el) el.style.cssText = el === fire ? `--boost:${el.style.getPropertyValue("--boost")}` : ""; } });
+    setMood("idle"); walk.current = gsap.to(t, { p: 1, duration: seconds, ease: "none", onUpdate: paint, onComplete: () => { walk.current = null; flushSync(then); for (const el of [g, b, pair, fire]) if (el) el.style.cssText = el === fire ? `--boost:${el.style.getPropertyValue("--boost")}` : ""; sync.current(); } });
   }
   /** Half the distance between them, in units, and how deep one of them stands, as an order of layers. */
   const apart = () => { const [g, b] = ORDER.map((w) => couple.current!.querySelector<HTMLElement>(`.couple-${w}`)!); return Math.abs(b.offsetLeft + b.offsetWidth / 2 - g.offsetLeft - g.offsetWidth / 2) / 2 / unitOf(g, "phera", "groom"); }, layer = (el: HTMLElement, z: number) => { el.style.zIndex = String(100 + Math.round(z * 10)); };
@@ -296,7 +304,7 @@ export function CelebrationStage() {
   /** One phera: clockwise around the fire, which stays on their right, one behind the other, their clothes tied together. */
   function walkRound() {
     const L = live.current;
-    if (rounds >= 7) { L.vam = false; L.left = leaderOf(0); setVam(false); setRounds(0); if (calm() || !L.seated) setLeft(L.left); sync.current(); return; } // from the beginning: the silk brings them back to their feet
+    if (rounds >= 7) { L.vam = false; L.left = leaderOf(0); setVam(false); setRounds(0); if (calm() || !L.seated) setLeft(L.left); setBusy(false); sync.current(); return; } // from the beginning: the silk brings them back to their feet
     const n = rounds + 1, first = leaderOf(n), last = n === 7;
     const sit = () => { L.vam = true; setVam(true); setBusy(false); sync.current(); }, finish = () => {
       setRounds(n); setTurn(0); burst("marigold", last ? 120 : 16); if (!last) { play(["glance", 1900]); setBusy(false); return; }
@@ -359,7 +367,7 @@ export function CelebrationStage() {
         <article key={ev.id} id={ev.id} data-backdrop={ev.id} className="cs-event" aria-labelledby={`t-${ev.id}`} style={tones(ev)}>
           <div className="cs-rail"><div className="cs-act">
             <PalaceButton onClick={act} disabled={i !== at || busy}>{ev.id === "phera" && (rounds || turn) ? (rounds === 7 ? "Begin again" : "Walk the next phera") : ev.id === "mehendi" && hennaed && !cone ? "Draw it once more" : ev.activity.label}</PalaceButton>
-            <button type="button" className="cs-more" onClick={() => jump(i)}>Calendar and directions <ChevronDown size={18} aria-hidden /></button>
+            <button type="button" className="cs-more" onClick={() => jump(i)}>Day, place and colours <ChevronDown size={18} aria-hidden /></button>
           </div></div>
           <div className="cs-pin"><CeremonyCard event={ev} /></div>
         </article>

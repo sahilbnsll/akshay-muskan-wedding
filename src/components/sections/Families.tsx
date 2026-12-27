@@ -58,7 +58,7 @@ export function Families() {
   return (
     <Room id="family" nav="family" scene="court" label="family-title">
       <div ref={root} className="wrap families">
-        <div className="center"><Heading id="family-title" title="Our Families" hindi="हमारा परिवार"><p>{wedding.family.text} <span className="kin-hint">{wedding.family.hint}</span></p></Heading></div>
+        <div className="center"><Heading id="family-title" title="Our Families" hindi="हमारे परिवार"><p>{wedding.family.text} <span className="kin-hint">{wedding.family.hint}</span></p></Heading></div>
         {wedding.family.sides.map((s, i) => (
           <section key={s.title} className="kin-side" aria-labelledby={`side-${i}`} style={{ "--side": i } as CSSProperties}>
             <div className="kin-title"><h3 id={`side-${i}`}>{s.title}</h3><span lang="hi">{s.hindi}</span></div>

@@ -43,3 +43,5 @@
 [data-tone=evening] .ticket-body :is(b, em) { color: #ffdf9f; }
 html[lang=hi] :is(.ticket-body b, .place-rites b) { line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .ticket, .ticket:nth-child(n) { rotate: 0deg; } }
+
+.places-more { margin: 1.4rem auto 0; max-width: 34rem; font-size: 1.1rem; line-height: 1.6; }

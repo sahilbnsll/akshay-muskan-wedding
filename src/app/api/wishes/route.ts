@@ -19,14 +19,16 @@ export async function GET(req: Request) {
 const sent = new Map<string, number[]>(), WINDOW = 600_000, MOST = 40;
 function tooMany(req: Request) {
   const who = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "here", now = Date.now(), recent = (sent.get(who) ?? []).filter((t) => now - t < WINDOW);
-  if (sent.size > 5000) sent.clear();
-  sent.set(who, [...recent, now]); return recent.length >= MOST;
+  if (recent.length >= MOST) return true; if (sent.size > 5000) sent.clear();
+  sent.set(who, [...recent, now]); return false; // only wishes that were let through count, so trying again does not prolong the wait
 }
 
 /** Keeps a wish. It only answers { ok: true } once the store has confirmed. */
 export async function POST(req: Request) {
+  // only this page's own letter speaks JSON to us, and a wish is never this long
+  if (!req.headers.get("content-type")?.startsWith("application/json") || Number(req.headers.get("content-length") ?? 0) > 8192) return no("bad_request", 400);
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return no("bad_request", 400); }
+  try { const raw = await req.text(); if (raw.length > 8192) return no("bad_request", 400); body = JSON.parse(raw); } catch { return no("bad_request", 400); }
   if (!body || typeof body !== "object") return no("bad_request", 400);
   if (body.website) return no("rejected", 400); // honeypot
   const { data, errors } = validateWish(body);

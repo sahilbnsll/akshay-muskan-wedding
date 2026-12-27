@@ -60,7 +60,7 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
       const write = writer(), tall = matchMedia(TALL), rest = () => { const el = frame.current!; step({ p: 0, through: 0, picture: 0, shot: shotAt("arrival", 0, tall.matches), w: el.clientWidth, h: el.clientHeight, ratio: tall.matches ? 0.4746 : 1.7778, tall: tall.matches }, write); };
       const ro = new ResizeObserver(rest); ro.observe(frame.current!); ro.observe(words); return () => { ro.disconnect(); watch.disconnect(); };
     }
-    const stop = runFilm({ name: "arrival", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y)), step });
+    const stop = runFilm({ name: "arrival", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8, easing: gentle }) : scrollTo(0, y)), step });
     return () => { stop(); watch.disconnect(); };
   }, []);
 

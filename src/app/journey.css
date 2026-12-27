@@ -13,7 +13,7 @@
 .film-rim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; overflow: hidden; }
 .js-gate { position: absolute; left: 0; top: 0; z-index: 3; width: 1200px; height: 1410px; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
 .journey-stage > .petal-field { z-index: 4; } .journey:has(.is-pinned) .journey-stage > .petal-field { display: none; } /* films and ceremonies have their own */
-.travelling > section { opacity: 0; transition: opacity .28s; } /* a jump from the menu: only the arch is seen */
+.journey > section { transition: opacity .28s; } .travelling > section { opacity: 0; } /* a jump from the menu: only the arch is seen */
 
 /* rooms */
 .room { position: relative; z-index: 1; }
@@ -102,3 +102,6 @@
 
 /* lines of text in a film never stand in the way of a finger */
 .film-low, .film-end, .film-note, .film-statement { pointer-events: none; }
+
+/* words over the walk stand on a soft shade of their own */
+.film-note { isolation: isolate; } .film-note::before { content: ""; position: absolute; inset: -2.5rem -3rem; z-index: -1; background: radial-gradient(closest-side, #35070fb3, #35070f00); }

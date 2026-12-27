@@ -46,7 +46,7 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
   useEffect(() => {
     if (calm()) return;
     return runFilm({
-      name: "resort", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y)),
+      name: "resort", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8, easing: gentle }) : scrollTo(0, y)),
       step: (f, write) => {
         const door = throughDoor(f, DOOR, frame.current!, write), p = f.p, show = gentle(span(p, [0.72, 0.8])) * (1 - gentle(f.through / 0.32)), near = clamp(span(p, [0.8, 0.93]));
         write(dusk.current, "opacity", (curve(DUSK, p) * (1 - gentle(f.through / 0.3))).toFixed(3));

@@ -164,3 +164,5 @@
   .ban-cloth { grid-template-columns: 1fr; justify-items: center; align-content: start; text-align: center; row-gap: 1.1rem; min-height: 23rem; padding: 2.4rem 1.5rem calc(var(--v) + 1.6rem); } .ban:nth-child(2) .ban-cloth { min-height: 26rem; }
   .ban-day b { font-size: 7rem; } .ban-day span { font-size: 1.3rem; } .ban-lotus { width: 108px; margin: 1.4rem 0 1.1rem; } .ban-what { gap: .45rem; } .ban-what b { font-size: 1.8rem; } }
 .gate-people { z-index: 2; }
+
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) and (min-height: 900px) { .gate-cta .rbtn { min-height: 68px; padding-inline: 2.6rem; font-size: 1.4rem; } }

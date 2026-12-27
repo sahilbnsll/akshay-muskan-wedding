@@ -186,3 +186,7 @@
 
 /* garlands of real flowers (LivingGarland.tsx): they appear once their pictures are there */
 .living-garland { position: absolute; opacity: 0; transition: opacity .5s; } .living-garland.is-hung { opacity: 1; }
+
+/* if the page breaks (app/error.tsx) */
+.broken { position: relative; z-index: 90; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 1.1rem; padding: 2rem 1.5rem; text-align: center; color: var(--ivory); background: var(--brocade) 50% 0 / 84px 112px #4d0f1c; font-size: 1.12rem; line-height: 1.6; } .broken h1 { font-size: clamp(2.4rem, 11vw, 4rem); color: #ffe6ae; }
+.broken-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; } .broken-ways > * { display: inline-grid; place-items: center; min-height: 52px; padding: .4rem 1.5rem; border: 1.5px solid #e6bd68; border-radius: 4px; font-weight: 600; color: var(--ivory); } .broken-ways > button { color: #4a0a17; background: #f0cf86; }

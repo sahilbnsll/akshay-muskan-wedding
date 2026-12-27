@@ -16,8 +16,8 @@ export function SmoothScroll() {
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    const off = onOpened(() => { lenis.start(); setTimeout(() => ScrollTrigger.refresh(), 1200); });
+    gsap.ticker.lagSmoothing(250, 33); // after a long pause movements go on where they were instead of skipping ahead
+    const off = onOpened(() => lenis.start()); // the doors refresh the page themselves (Gate.tsx)
     return () => { off(); gsap.ticker.remove(tick); lenis.destroy(); stage.lenis = null; };
   }, []);
   return null;

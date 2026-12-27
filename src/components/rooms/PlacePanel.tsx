@@ -31,11 +31,11 @@ export function PlacePanel({ id }: { id: PlaceId }) {
       {go ? (
         <div className="place-way">
           <address>{home ? wedding.venue.address : place.full}{home && wedding.venue.note && <><br />{wedding.venue.note}</>}</address>
-          <div className="place-map"><iframe title={`Google map: ${place.short}`} src={embed!} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
+          <div className="place-map"><iframe title={`Google map: ${place.short}`} src={embed!} loading="lazy" referrerPolicy="strict-origin" /></div>
           <div className="btn-row"><PalaceAnchor href={go}><Navigation size={18} aria-hidden /> Get directions</PalaceAnchor>{home && <PalaceAnchor look="line" href={mapsSearch}>Open the map</PalaceAnchor>}</div>
         </div>
       ) : (
-        <div className="place-way place-soon"><BlankMap /><p>Address and directions will follow.</p></div>
+        <div className="place-way place-soon"><p>Address and directions will follow.</p><BlankMap /></div>
       )}
     </article>
   );

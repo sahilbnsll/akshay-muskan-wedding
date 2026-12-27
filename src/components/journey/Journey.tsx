@@ -26,6 +26,9 @@ function Picture({ name }: { name: Backdrop }) {
  * Where one section ends and the next begins, the next scene opens through a palace arch that grows with the
  * scroll until the guest has walked through it, while the scene they are leaving comes closer and slips past.
  */
+/** A damaged link is no reason to lose the whole page. */
+const plain = (s: string) => { try { return decodeURIComponent(s); } catch { return ""; } };
+
 export function Journey({ children, first }: { children: ReactNode; first: Backdrop }) {
   const root = useRef<HTMLDivElement>(null), set = useRef<HTMLDivElement>(null), gate = useRef<HTMLImageElement>(null);
   const [layers, setLayers] = useState<Layer[]>([{ name: first, dark: false }]), [mix, setMix] = useState<Burst>("petals");
@@ -88,13 +91,13 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       const { el, land } = (e as CustomEvent).detail as { el: HTMLElement; land: () => void }; if (travelling) return;
       const to = stops.find((s) => s.el === el || s.el.contains(el)); if (!to) return;
       const room = el.dataset.backdrop as Backdrop | undefined, scene = room ?? to.scene, y = restingPlace(el);
-      if (Math.abs(y - scrollY) < innerHeight * 1.2 && stage.lenis) { stage.lenis.scrollTo(y, { duration: 1.1 }); land(); return; } // next door: simply walk
+      if (Math.abs(y - scrollY) < innerHeight * 1.2 && stage.lenis) { stage.lenis.scrollTo(y, { duration: 1.1, easing: gentle }); land(); return; } // next door: simply walk
       travelling = true; need([{ name: scene, dark: dark(to) }]); stage.lenis?.stop(); root.current!.classList.add("travelling");
       const now = stops.findLast((s) => s.el.getBoundingClientRect().top < innerHeight * 0.5) ?? stops[0], from = now.pin && now.el.getBoundingClientRect().top < -innerHeight * 0.5 ? (now.through ? now.scene : now.out) : now.scene, open = { t: 0 };
       const close = came; // they leave from exactly as near as they had come
       const go = () => {
         const base: Backdrop = from === scene ? (scene === "hall" ? "court" : "hall") : from; if (base !== from) need([{ name: base, dark: false }]);
-        gsap.to(open, { t: 1, duration: 1.15, delay: 0.18, ease: "power1.inOut", onUpdate: () => show(from, scene === from ? null : scene, open.t, close), onComplete: () => {
+        gsap.to(open, { t: 1, duration: 0.95, delay: 0, ease: "power1.inOut", onUpdate: () => show(from, scene === from ? null : scene, open.t, close), onComplete: () => {
           jumpTo(restingPlace(el)); ScrollTrigger.update(); travelling = false; seen = ""; update();
           requestAnimationFrame(() => { root.current?.classList.remove("travelling"); stage.lenis?.start(); land(); });
         } });
@@ -106,11 +109,11 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[href*='#']"); if (!a || a.target === "_blank") return;
       const url = new URL(a.href, location.href); if (url.origin !== location.origin || url.pathname !== location.pathname || a.classList.contains("skip")) return;
-      if (travelTo(decodeURIComponent(url.hash.slice(1)))) e.preventDefault();
+      if (travelTo(plain(url.hash.slice(1)))) e.preventDefault();
     };
     addEventListener(TRAVEL, travel); addEventListener("click", click);
     // Opened from a link to one section: start past its arch, not in the middle of it.
-    const id = decodeURIComponent(location.hash.slice(1)), target = id ? document.getElementById(id) : null;
+    const id = plain(location.hash.slice(1)), target = id ? document.getElementById(id) : null;
     const arrive = target ? setTimeout(() => { jumpTo(restingPlace(target)); update(); }, 120) : 0;
     const off = onOpened(soon);
     return () => { off(); clearTimeout(arrive); clearTimeout(late); cancelAnimationFrame(raf); grown.disconnect(); fresh.disconnect(); removeEventListener("scroll", soon); removeEventListener("resize", soon); removeEventListener(TRAVEL, travel); removeEventListener("click", click); };

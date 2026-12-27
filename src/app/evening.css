@@ -41,3 +41,5 @@ html[lang=hi] .rnav-wish { font-size: .95rem; } html[lang=hi] .inv-host { letter
 /* somebody who reads Hindi never sees the English flash by */
 html[data-lang=hi]:not(.said) :is(.gate-title, .gate-cta) { opacity: 0; } html[data-lang=hi] #gate:not(.opening) .gate-title { transition: opacity .35s; } /* only here: a transition would trail behind the timeline of the doors */
 @media (prefers-reduced-motion: reduce) { .sw-tone * { transition: none !important; } }
+
+.rnav .sw-lang[lang=hi] { padding-top: .4em; }

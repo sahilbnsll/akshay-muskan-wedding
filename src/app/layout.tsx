@@ -25,7 +25,7 @@ const script = Pinyon_Script({ weight: "400", subsets: ["latin"], variable: "--f
 
 const { share } = wedding;
 export const metadata: Metadata = {
-  metadataBase: new URL(share.url),
+  metadataBase: new URL(share.url), alternates: { canonical: "/" },
   title: { default: share.title, template: `%s | ${wedding.couple.groom.name} & ${wedding.couple.bride.name}` },
   description: share.description,
   openGraph: { type: "website", url: "/", title: share.title, description: share.description, locale: "en_IN", images: [{ url: share.image, width: 1200, height: 630, alt: share.title }] },
