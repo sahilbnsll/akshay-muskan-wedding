@@ -42,7 +42,7 @@ const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-type Geo = { top: number; h: number; pin: number; /** Where the walk to the next room begins. */ end: number; panel: number; y: number; k: number; feet: number };
+type Geo = { top: number; h: number; pin: number; /** Where the walk to the next room begins. */ end: number; panel: number; y: number; k: number; /** Their size while the name of the ceremony stands above them. */ k0: number; feet: number };
 /** A chosen ceremony further away: one doorway leads straight there, however many rooms lie between. */
 type Ride = { from: number; to: number; y0: number; y1: number; m: number; end: number; /** The doorway that was half open when they chose: it settles first. */ pre: { a: number; b: number; t: number } | null };
 /** What the stage shows at one scroll position. a is the room we are in, b the one that opens, t how far it has opened, m how near the details are. */
@@ -77,13 +77,17 @@ export function CelebrationStage() {
       if (walk.current) return; // not in the middle of a round
       H = innerHeight; SW = sc.offsetWidth; SH = sc.offsetHeight; side = matchMedia("(min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4)").matches; wide = innerWidth >= 900 && innerWidth > innerHeight;
       const head = bar.offsetHeight + parseFloat(getComputedStyle(bar).top) + 6, unit = parseFloat(getComputedStyle(cp, "::before").height) || cp.offsetHeight, set = (cp.parentElement as HTMLElement).offsetHeight, floor = matchMedia("(min-aspect-ratio: 4/5)").matches ? "wide" : "tall";
+      const words = title.current!, lamps = words.querySelector(".lamps"), under = words.offsetTop + words.offsetHeight - (lamps ? 26 : 0);
       // Every ceremony is measured with its own outfits, floor and card, so the faces stay clear of the bar and the details in all six.
       geo.current = arts.map((a, n) => {
         const ev = EV[n], pose = dressed(ev.id, false), gr = rigOf(pose, "groom"), br = rigOf(pose, "bride"), panel = pans[n].offsetHeight, gap = parseFloat(getComputedStyle(pans[n].parentElement!).paddingBottom) || 0;
         const tall = (Math.max(gr.h, br.h) / UNIT) * unit + 6, broad = ((gr.w + br.w) / UNIT + (pose === "phera" ? 0.2 : -0.035)) * unit, feet = SH - (set * ev.floor[floor]) / 100, sill = H - panel - gap - 2, room = sill - head;
-        let k = clamp(room / tall, 0.56, 1), y = Math.min(0, Math.max(head + tall * k, sill - Math.max(0, room - tall) * 0.3) - feet);
+        const k0 = wide || side ? 1 : clamp((feet - under - (pose === "phera" ? 26 : 0) - 2) / tall, 0.7, 1);
+        // Beside the details some of them sit. Where a small screen leaves little room above the card, they step back until their faces look over it.
+        const low = (Math.max(...(["groom", "bride"] as const).map((who) => rigOf(dressed(ev.id, SITS.has(ev.id)), who).h)) / UNIT) * unit + 6;
+        let k = Math.min(k0, room < tall * 0.5 ? clamp((room + 16) / (tall * 0.46), 0.4, 0.56) : clamp(room / low, 0.56, 1)), y = Math.min(0, Math.max(head + low * k, sill - Math.max(0, room - low) * 0.3) - feet);
         if (wide) { k = clamp(Math.min((SH * 0.82 + (feet - SH * 0.82) * ZOOM - head) / (tall * ZOOM), (innerWidth - pans[n].offsetWidth - parseFloat(getComputedStyle(pans[n].parentElement!).paddingRight) - 18 - innerWidth * (0.5 - SHIFT)) / ((broad / 2) * ZOOM)), 0.56, 1); y = 0; }
-        const h = a.offsetHeight; return { top: a.getBoundingClientRect().top + scrollY, h, pin: restOf(a), end: h - (n === N - 1 ? 0.95 : OPEN) * H, panel, y, k, feet };
+        const h = a.offsetHeight; return { top: a.getBoundingClientRect().top + scrollY, h, pin: restOf(a), end: h - (n === N - 1 ? 0.95 : OPEN) * H, panel, y, k, k0, feet };
       });
       seen = -1;
     };
@@ -128,6 +132,8 @@ export function CelebrationStage() {
       // ── the camera: aside and closer on a wide screen, down to the details on a phone ──
       const zoom = !side && wide ? 1 + (ZOOM - 1) * m : 1;
       sc.style.transform = side ? "" : wide ? `translate3d(${(-innerWidth * SHIFT * m).toFixed(1)}px,0,0) scale(${zoom.toFixed(4)})` : `translate3d(0,${(g.y * m).toFixed(1)}px,0)`;
+      // the air belongs to the screen, not to the room: it stays where it is while the room makes way
+      const air = sc.querySelector<HTMLElement>(":scope > .petal-field"); if (air) air.style.transform = side || !m ? "" : wide ? `translate3d(${((innerWidth * SHIFT * m) / zoom).toFixed(1)}px,0,0)` : `translate3d(0,${(-g.y * m).toFixed(1)}px,0)`;
 
       // ── the doorway into the next room ──
       const e2 = Math.pow(t, 1.55), floor = SH * (SILL - 0.005 + 0.46 * e2), full = Math.max(SW * 1.08, (floor / 0.975) * 1.04), door = SW * (SW > SH * 0.8 ? 0.135 : 0.36), w = mix(door, full, e2), drift = clamp(d / 1.28), key = `${a}|${b}`;
@@ -150,7 +156,7 @@ export function CelebrationStage() {
       // ── the two of them: back to the doorway, past the silk, and forward again ──
       const away = !first && t > 0 && t < 0.5, step = still ? 1 : first ? intro : t === 0 ? 1 : away ? t / 0.47 : (t - 0.53) / 0.47, him = cp.querySelector<HTMLElement>(".couple-groom"), her = cp.querySelector<HTMLElement>(".couple-bride"), walking = !still && (first || t > 0), back = walking ? through(him, "groom", away, step) : 0; if (walking) through(her, "bride", away, step); else if (!still) { through(him, "groom", false, 1); through(her, "bride", false, 1); }
       // as the eye sees it: the same steps look shorter and shorter towards the far door
-      const deep = 1 / (1 + back * (1 / FAR - 1)), up = ((SH * SILL - G[n].feet) * (1 - deep)) / (1 - FAR), size = deep * (side ? 1 : 1 + (g.k - 1) * m);
+      const deep = 1 / (1 + back * (1 / FAR - 1)), up = ((SH * SILL - G[n].feet) * (1 - deep)) / (1 - FAR), size = deep * (side ? 1 : mix(mix(G[a].k0, G[b].k0, t), g.k, m));
       cp.style.transform = `translate3d(0,${up.toFixed(1)}px,0) scale(${size.toFixed(4)})`; cp.style.opacity = first ? ease((y - (G[0].top - 1.1 * H)) / (0.22 * H)).toFixed(3) : still && t > 0 ? ease(Math.abs(t - 0.5) / 0.3).toFixed(3) : "";
 
       // ── what hangs and lies in front of them, close to the guest, so it moves the most ──
