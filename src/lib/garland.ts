@@ -13,10 +13,10 @@ export type Rope = { a: [number, number]; b?: [number, number]; len: number; d: 
 export type Pin = { k: Bloom; x: number; y: number; d: number; r?: number; view?: number };
 
 // ── the pictures, shared by every garland ──
-let sheet: Promise<HTMLImageElement> | null = null; const sized = new Map<number, HTMLCanvasElement>();
-export const loadFlowers = () => (sheet ??= new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.fetchPriority = "high"; i.onload = () => ok(i); i.onerror = () => { sheet = null; no(); }; i.src = "/assets/decor/flowers.webp"; }));
+let sheet: Promise<ImageBitmap> | null = null; const sized = new Map<number, HTMLCanvasElement>();
+export const loadFlowers = () => (sheet ??= fetch("/assets/decor/flowers.webp", { priority: "high" }).then((r) => { if (!r.ok) throw r.status; return r.blob(); }).then((b) => createImageBitmap(b)).then((im) => { STEPS.forEach((s, i) => setTimeout(() => cells(im, s), 400 + i * 160)); setTimeout(() => practise(im), 2200); return im; }).catch((e) => { sheet = null; throw e; }));
 /** The sheet with cells of about `px` pixels, so the flowers are never shrunk while they move. */
-function cells(im: HTMLImageElement, px: number) {
+function cells(im: ImageBitmap, px: number) {
   const full = im.width / SIDES, s = Math.min(full, STEPS.find((n) => n >= px * 0.94) ?? full); let c = sized.get(s); if (c) return { c, s };
   c = document.createElement("canvas"); c.width = s * SIDES; c.height = s * ROWS; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); sized.set(s, c); return { c, s };
 }
@@ -30,8 +30,14 @@ type Bead = { i: number; f: number; k: Bloom; d: number; v: number; r: number };
 type Leaf = { i: number; th: number; om: number; at: number; s: number; v: number; d: number };
 type String_ = { rope: Rope; p: P[]; seg: number; beads: Bead[]; leaves: Leaf[]; seed: number };
 
+/** One flower, one leaf and one shadow drawn where nobody sees them, so the first real garland is not the one that has to wait for the graphics card. */
+function practise(im: ImageBitmap) {
+  const c = document.createElement("canvas"); c.width = c.height = 320; const g = c.getContext("2d")!; const [bloom] = Object.keys(ROW) as (Bloom | Tip)[];
+  stamp(g, im, bloom, 0, 90, 90, 80, 0.4, 1); stamp(g, im, bloom, 2, 200, 120, 80, -0.8, 1.5, 0.2); g.globalAlpha = 0.6; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(shadow(), 40, 200, 90, 90); g.globalAlpha = 1; g.strokeStyle = "#6b4a1e"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(10, 10); g.quadraticCurveTo(160, 220, 310, 30); g.stroke();
+  createImageBitmap(c).then((b) => b.close(), () => {});
+}
 /** One picture of a flower, drawn round its middle (a leaf round its stalk). */
-function stamp(g: CanvasRenderingContext2D, im: HTMLImageElement, k: Bloom | Tip, view: number, x: number, y: number, d: number, r: number, dpr: number, dark = 0) {
+function stamp(g: CanvasRenderingContext2D, im: ImageBitmap, k: Bloom | Tip, view: number, x: number, y: number, d: number, r: number, dpr: number, dark = 0) {
   const w = d * PER, { c, s } = cells(im, w * dpr); let col = view % SIDES, row: number, up = 0.5;
   if (k === "pearl") { row = TRINKET; col = 3; } else if (k === "bell") { row = TRINKET; col = 0; up = 0.16; } else if (k === "tassel") { row = TRINKET; col = 1 + (view % 2); up = 0.12; } else if (k === "drop") { row = TRINKET; col = 5; up = 0.14; } else if (k === "leaf") { row = ROW.leaf; up = 0.08; } else row = ROW[k as keyof typeof ROW] ?? 0;
   const cos = Math.cos(r) * dpr, sin = Math.sin(r) * dpr; g.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr); if (dark) g.filter = `brightness(${1 - dark})`; g.drawImage(c, col * s, row * s, s, s, -w / 2, -w * up, w, w); if (dark) g.filter = "none";
@@ -54,7 +60,7 @@ export type HangOptions = { /** Lays the strings out for a box of this size. */ 
 
 /** Hangs garlands on a canvas laid over `box`. Returns how to run, pause and take them down. */
 export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions) {
-  const g = canvas.getContext("2d")!, room = o.room ?? 40; let w = 0, h = 0, dpr = 1, im: HTMLImageElement | null = null, strings: String_[] = [], pins: Pin[] = [], debt = 0, gone = false, on = false, idle = 0, odd = false, tick = 0, seen = true, back: HTMLCanvasElement | null = null;
+  const g = canvas.getContext("2d")!, room = o.room ?? 40; let w = 0, h = 0, dpr = 1, im: ImageBitmap | null = null, strings: String_[] = [], pins: Pin[] = [], debt = 0, gone = false, on = false, idle = 0, odd = false, tick = 0, seen = true, back: HTMLCanvasElement | null = null;
   const lay = () => {
     w = box.clientWidth; h = box.clientHeight; if (!w) return false; dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round((w + room * 2) * dpr); canvas.height = Math.round((h + room * 2) * dpr); Object.assign(canvas.style, { position: "absolute", left: `${-room}px`, top: `${-room}px`, width: `${w + room * 2}px`, height: `${h + room * 2}px`, maxWidth: "none", pointerEvents: "none" });
     pins = o.pins?.(w, h) ?? []; back = null;
