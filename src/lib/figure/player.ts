@@ -46,6 +46,9 @@ export const fetchLook = (look: Look, who: Who) => { if (look !== "original") { 
 /** Whether both of them could appear in it right now. Asks for it if not. */
 export const dressed = (look: Look) => look === "original" || !engine || [figure(look, "groom"), figure(look, "bride")].every(Boolean);
 
+/** The same for one of them, or for a relative. */
+export const fitted = (look: Look, who: Who) => look === "original" || !engine || !!figure(look, who);
+
 type Job = { p: Puppet; W: number; H: number; X: number; Y: number; shot: Omit<Shot, "W" | "H" | "X" | "Y">; done: () => void };
 let spare = 0;
 /** Everybody goes onto one sheet, side by side, and is cut out afterwards: taking a picture out of the graphics chip is what costs, not painting it. */

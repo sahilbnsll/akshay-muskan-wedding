@@ -1,4 +1,4 @@
-export async function unzip(url: string) { const r = await fetch(url); if (!r.ok) throw Error(`${r.status} ${url}`); return new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }
+export async function unzip(url: string) { const r = await fetch(url, { priority: "low" }); /* the still pictures stand in, so the rooms go first */ if (!r.ok) throw Error(`${r.status} ${url}`); return new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }
 /** Unpacks what scripts/characters/figure/slim.mjs packed. The triangles of the figure come first, then the few that cast its shadow. */
 export function unpack(buf: ArrayBuffer) {
   const [magic, n, ni, nt, nd, dt] = new Uint32Array(buf, 0, 6); if (magic !== 0x46494732) throw Error("not a figure"); const info = new Float32Array(buf, 24, 86), by = new Uint8Array(buf, 24 + 344); let at = 0;

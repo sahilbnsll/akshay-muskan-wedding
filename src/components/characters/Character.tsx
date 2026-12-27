@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { kinOf, wedding } from "@/config/wedding";
 import { eventById } from "@/config/weddingEvents";
 import { imageOf, PAD, rigOf, UNIT, type Look, type Who } from "@/lib/looks";
-import { enrol, isLive, preload, show, type Mood, type Puppet, type Role } from "@/lib/puppet";
+import { enrol, fitted, isLive, preload, show, type Mood, type Puppet, type Role } from "@/lib/puppet";
 
 export type CharacterProps = {
   who: Who;
@@ -57,6 +57,9 @@ export function Character({ who, look = "couture", mood = "idle", role, dir = wh
   }, [who, followPointer]);
 
   useEffect(() => { const p = puppet.current; if (p) Object.assign(p, { mood, role, dir, look, haldi: haldi ? 1 : 0, henna: henna === undefined ? undefined : +henna, dries, zoom, cone: cone ? tube.current : null }); }, [mood, role, dir, look, haldi, henna, dries, zoom, cone]);
+
+  // New clothes whose figure is still on its way: their still picture stands in, instead of the old clothes staying on.
+  useEffect(() => { const p = puppet.current; if (p?.drawn && isLive(look) && !fitted(look, who)) { p.drawn = false; setAlive(false); } }, [look, who]);
 
   const outfit = eventById(look.replace("-sit", ""))?.outfits[who], pct = (n: number) => `${(n * 100).toFixed(3)}%`, live = alive && isLive(look);
   return (

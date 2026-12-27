@@ -45,6 +45,8 @@ export function show(p: Puppet) { all.add(p); void wake().then((m) => m?.fetchLo
 export function preload(look: Look, who: Who) { if (player) player.fetchLook(look, who); }
 /** Whether an outfit is ready to be put on. Always, where only the still pictures are shown. */
 export const ready = (look: Look) => !player || player.dressed(look);
+/** The same for one person. */
+export const fitted = (look: Look, who: Who) => !player || player.fitted(look, who);
 /** The one drawn inside this box. */
 export const inside = (box: Element | null | undefined) => { const c = box?.querySelector(".character canvas"); return (c && known.get(c)) || null; };
 /** Leads one of them along a path (see figure/gait.ts), or lets go again. */

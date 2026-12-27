@@ -28,7 +28,8 @@ import { Gathbandhan } from "../palace/Gathbandhan";
 import { writer } from "@/lib/scrollFilm";
 import { PAINT_SECONDS } from "@/lib/figure/mehendi";
 import { SacredFire } from "../palace/SacredFire";
-import { Scenery } from "../palace/Room";
+import { Scenery, fetchRooms } from "../palace/Room";
+import { onScreen } from "@/lib/onScreen";
 
 /** Who stands behind the two of them and claps along: always one from each family. */
 const GUESTS: Record<WeddingEvent["id"], [[Look, Who], [Look, Who]]> = { lagan: [["pawan", "groom"], ["anil", "groom"]], bhaat: [["nirmal", "bride"], ["ashu", "bride"]], haldi: [["sahil", "groom"], ["vishal", "groom"]], mehendi: [["komal", "bride"], ["prachi", "bride"]], phera: [["anil", "groom"], ["pawan", "groom"]], baraat: [["sahil", "groom"], ["saurabh", "groom"]], reception: [["avdesh", "groom"], ["apoorva", "bride"]] };
@@ -50,6 +51,9 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  *  sticky card has already travelled, so it changes with the scroll position. */
 const restOf = (article: Element) => parseFloat(getComputedStyle(article, "::before").height) || 0;
 /** They sit for the turmeric, the henna and the sacred fire once the details are read, and stand and move the rest of the time. */
+/** The still pictures of the outfits: how many of the two have arrived. */
+const stills = new Map<Look, number>(), pictured = (l: Look) => (stills.get(l) ?? 0) >= 2;
+const stock = (l: Look, first: boolean) => { if (stills.has(l)) return; stills.set(l, 0); for (const w of ["groom", "bride"] as const) { const im = new Image(); im.fetchPriority = first ? "high" : "low"; im.onload = () => stills.set(l, (stills.get(l) ?? 0) + 1); im.onerror = () => stills.delete(l); im.src = imageOf(l, w); } };
 const SITS = new Set(["haldi", "mehendi", "phera"]), dressed = (id: WeddingEvent["id"], seated: boolean): Look => (seated ? (`${id}-sit` as Look) : id);
 const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
@@ -129,7 +133,7 @@ export function CelebrationStage() {
     const wear = (n: number, seated: boolean, moved: boolean) => {
       const L = live.current, want = dressed(EV[n].id, seated); L.seated = seated; if (want === L.look) return;
       // An outfit that is still on its way is not half put on: they keep what they wear, and the silk brings it once it is there.
-      if (!ready(want) && performance.now() - (late ||= performance.now()) < 7000) { clearTimeout(fitting); fitting = window.setTimeout(() => wear(L.at, L.seated, false), 90); return; } late = 0;
+      if (!ready(want) && performance.now() - (late ||= performance.now()) < (pictured(want) ? 900 : 7000)) { clearTimeout(fitting); fitting = window.setTimeout(() => wear(L.at, L.seated, false), 90); return; } late = 0;
       if (moved || still || L.covered) { sweep.current?.kill(); sweep.current = null; L.look = want; setLook(want); setLeft(L.left); return; }
       if (sweep.current) return; // it will bring whatever is right when it gets there
       const u = { v: 0 }; let done = false; setMood("idle");
@@ -223,8 +227,18 @@ export function CelebrationStage() {
   // Whatever React has just drawn takes its place on the stage before anybody sees it.
   useIsoLayoutEffect(() => { sync.current(); }, [at, look, near, bound, met, left]);
 
+  // All seven rooms start to arrive a few screens before the guest does: on mobile data they would otherwise walk into rooms that are still on the way.
+  useEffect(() => { let stop = () => {}; const io = onScreen((e) => { if (!e.isIntersecting) return; io.disconnect(); stop = fetchRooms(EV.map((e) => e.id), (i) => stock(dressed(EV[i].id, false), false)); }, { rootMargin: "1400% 0px" }); io.observe(root.current!); return () => { io.disconnect(); stop(); }; }, []);
+
   // The clothes for this room and for the ones beside it, fetched before they are needed.
-  useEffect(() => { if (!near) return; const id = setTimeout(() => { for (const k of [bound ?? at, at, at + 1, at - 1]) if (EV[k]) for (const l of SITS.has(EV[k].id) ? [dressed(EV[k].id, false), dressed(EV[k].id, true)] : [dressed(EV[k].id, false)]) { preloadLook(l); for (const w of ["groom", "bride"] as const) new Image().src = imageOf(l, w); } }, 60); return () => clearTimeout(id); }, [at, near, bound]);
+  useEffect(() => {
+    if (!near) return; const now = bound ?? at, ids: number[] = [];
+    const bring = (k: number, first: boolean) => { if (!EV[k]) return; for (const l of first && SITS.has(EV[k].id) ? [dressed(EV[k].id, false), dressed(EV[k].id, true)] : [dressed(EV[k].id, false)]) { stock(l, first); preloadLook(l); } };
+    ids.push(window.setTimeout(() => bring(now, true), 60));
+    // The next rooms wait until this one is dressed, so on a slow line one couple arrives whole instead of three in parts.
+    const from = performance.now(), then = () => { if (!ready(dressed(EV[now].id, false)) && performance.now() - from < 6000) { ids.push(window.setTimeout(then, 250)); return; } bring(now + 1, false); bring(now - 1, false); }; ids.push(window.setTimeout(then, 400));
+    return () => ids.forEach(clearTimeout);
+  }, [at, near, bound]);
 
   // A shy look at each other every few seconds.
   useEffect(() => { if (!near) return; const id = setInterval(() => { if (live.current.mood === "idle") play(["glance", 2300]); }, 6200); return () => clearInterval(id); }, [play, near]);
@@ -327,7 +341,7 @@ export function CelebrationStage() {
       <div className="cs-stage" data-dissolve>
         <CeremonyBar at={bound ?? at} onPick={jump} />
         <div ref={scene} className="cs-scene" data-round={turn ? "" : undefined}>
-          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer" style={tones(ev)}><Scenery name={ev.id} eager /><Backdrop id={ev.id} drawn={ev.id === e.id ? drawn : 0} /><i className="cs-dim" /></div>)}
+          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer" style={tones(ev)}><Scenery name={ev.id} eager soon={i !== (bound ?? at)} /><Backdrop id={ev.id} drawn={ev.id === e.id ? drawn : 0} /><i className="cs-dim" /></div>)}
           <div ref={spill} className="cs-spill" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={gate} className="cs-gate" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} />

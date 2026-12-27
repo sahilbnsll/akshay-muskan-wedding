@@ -9,6 +9,7 @@
 .scenery-in, .on-set { --ratio: .5496; position: absolute; left: 50%; bottom: 0; width: max(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); translate: -50% 0; transform-origin: 50% 80%; }
 :is(.scenery-lake, .scenery-resort) .scenery-in { --ratio: .6281; }
 @media (min-aspect-ratio: 4/5) { .scenery-in, .on-set { --ratio: 1.7778; } :is(.scenery-lake, .scenery-resort) .scenery-in { --ratio: 2; } }
+.scenery-sketch { position: absolute; inset: 0; background: var(--st) center / 100% 100%; } @media (min-aspect-ratio: 4/5) { .scenery-sketch { background-image: var(--sw); } }
 .scenery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* ───────── characters ───────── */

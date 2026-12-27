@@ -55,3 +55,11 @@ blender -b --factory-startup -P scripts/blender/walk.py -- <stencils> <out> tall
 ```
 
 A room takes four to eight minutes on this laptop, the whole walk several hours. Figures: `scripts/characters/figure/bake.mjs`, then `paint.mjs` and `stills.mjs`.
+
+## What loads first
+
+1. The room the guest is in, and the still pictures of the couple's clothes in it.
+2. The other ceremony rooms, one after the other, from about fourteen screens before the ceremonies (`fetchRooms` in `Room.tsx`).
+3. The scroll films and the moving figures (`priority: "low"`). A film the guest has walked past stops loading.
+
+Every room also has a tiny soft copy in `src/config/roomSketches.json`, so it is never empty. When a room is repainted, make its copy again. Pictures are kept by the browser for a day (`next.config.ts`), so a repainted picture under the same name can take a day to reach a guest who has already been here.

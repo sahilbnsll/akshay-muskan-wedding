@@ -57,6 +57,9 @@ type Net = { saveData?: boolean; effectiveType?: string };
 /** Loads the pictures in passes and draws the nearest one that has arrived. */
 export class Film {
   private blobs: (Blob | null)[]; private ready = new Map<number, ImageBitmap>(); private busy = new Set<number>(); private stop = new AbortController(); private shown = -1; private mixed = 0; private started = false; private want = 0;
+  private line: Promise<void> = Promise.resolve(); private free: (() => void) | null = null;
+  /** A film the guest has walked past gives up its place in the queue, and goes on loading when they come back. */
+  hold(yes: boolean) { if (yes && !this.free) this.line = new Promise((go) => { this.free = go; }); else if (!yes) { this.free?.(); this.free = null; } }
   readonly count: number; readonly ratio: number; private ctx: CanvasRenderingContext2D | null;
   constructor(private canvas: HTMLCanvasElement, private name: FlightName, private tall: boolean, private onPicture: () => void) {
     this.count = flights[name].at.length; this.ratio = tall ? flights[name].tall : flights[name].wide; this.blobs = new Array(this.count).fill(null); this.ctx = canvas.getContext("2d", { alpha: false });
@@ -70,8 +73,8 @@ export class Film {
     // While the doors are still shut only the coarse passes come: enough to walk with, and the first screen has the line to itself.
     const coarse = order.filter((i) => i % 4 === 0 || i === last).length, open = new Promise<void>((go) => { onOpened(() => setTimeout(go, 600)); }); let taken2 = 0;
     const next = async (): Promise<void> => {
-      if (++taken2 > coarse) await open; const i = order.shift(); if (i === undefined || this.stop.signal.aborted) return;
-      try { const r = await fetch(`/assets/films/${this.name}/${this.tall ? "tall" : "wide"}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal }); if (r.ok) { this.blobs[i] = await r.blob(); this.draw(this.want); } } catch { /* offline, or the page has moved on: the nearest picture stands in */ }
+      if (++taken2 > coarse) await open; await this.line; const i = order.shift(); if (i === undefined || this.stop.signal.aborted) return;
+      try { const r = await fetch(`/assets/films/${this.name}/${this.tall ? "tall" : "wide"}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal, priority: "low" }); if (r.ok) { this.blobs[i] = await r.blob(); this.draw(this.want); } } catch { /* offline, or the page has moved on: the nearest picture stands in */ }
       return next();
     };
     await Promise.all(Array.from({ length: 5 }, next));
@@ -96,7 +99,7 @@ export class Film {
     if (mix > 0) { this.ctx.globalAlpha = mix; this.ctx.drawImage(this.ready.get(low + gap)!, 0, 0); this.ctx.globalAlpha = 1; }
     if (this.shown < 0) this.onPicture(); this.shown = i; this.mixed = mix;
   }
-  close() { this.stop.abort(); for (const b of this.ready.values()) b.close(); this.ready.clear(); }
+  close() { this.stop.abort(); this.hold(false); for (const b of this.ready.values()) b.close(); this.ready.clear(); }
 }
 
 /** Writes a style only when it has changed: most pieces of type are at rest on most frames. */
@@ -140,7 +143,7 @@ export function runFilm(o: { name: FlightName; track: HTMLElement; frame: HTMLEl
   const wake = onScreen((e) => { if (e.isIntersecting === on) return; on = e.isIntersecting; before = 0; first = true; /* after a jump it is already where the page is, instead of winding there */ if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); }, { rootMargin: "50% 0px" });
   const go = () => { near = true; void film.load(); };
   // Never in the way of the page itself: the first screen finishes loading before the film starts to arrive.
-  const fetchSoon = onScreen((e) => { if (!e.isIntersecting) return; fetchSoon.disconnect(); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }, { rootMargin: "200% 0px" });
+  const fetchSoon = onScreen((e) => { if (!e.isIntersecting) return film.hold(true); film.hold(false); if (near) return; if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }, { rootMargin: "200% 0px" });
   const focus = (e: FocusEvent) => { const part = parts.find((x) => x.link && x.el.contains(e.target as Node)); if (!part || !(e.target as Element).matches(":focus-visible")) return; const range = o.track.offsetHeight - o.frame.clientHeight, top = o.track.getBoundingClientRect().top + scrollY, p = clamp((scrollY - top) / range / o.end); if (p < part.beat.in[1] || (part.beat.out && p > part.beat.out[0])) o.seek(top + range * o.end * (part.beat.in[1] + 0.01)); };
   o.frame.addEventListener("focusin", focus);
   wake.observe(o.track); fetchSoon.observe(o.track); tallQuery.addEventListener("change", reel);
