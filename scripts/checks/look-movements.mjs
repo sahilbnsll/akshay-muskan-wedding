@@ -1,0 +1,6 @@
+// cast.mjs <out.jpg> <port> <id,id…> <frames> <every ms> : one row for each section, taken after its button (or simply watched)
+import { open, wait } from "./lib.mjs"; import sharp from "sharp";
+const [, , out, port, ids, n = "8", ms = "1100"] = process.argv, b = await open({ port: +port, w: 412, h: 732 }), rows = [];
+try { for (const id of ids.split(",")) { await b.goto("/#" + id, { settle: 3200 }); const btn = await b.ev(`const x=document.querySelector("#${id} .cs-act .rbtn"); return x?x.innerText:null`); if (btn) { const f = await b.find(`#${id} .cs-act .rbtn`, { scroll: false }); await b.tap(f.x, f.y); await wait(500); } const row = []; for (let i = 0; i < +n; i++) { const t = Date.now(), p = await b.c("Page.captureScreenshot", { format: "jpeg", quality: 85 }); row.push(await sharp(Buffer.from(p.data, "base64")).resize(280, 497).toBuffer()); await wait(Math.max(0, +ms - (Date.now() - t))); } rows.push(row); console.log(id, btn, [...new Set(b.errors)].slice(0, 2)); }
+  await sharp({ create: { width: 280 * +n, height: 497 * rows.length, channels: 3, background: "#fff" } }).composite(rows.flatMap((r, y) => r.map((input, x) => ({ input, left: x * 280, top: y * 497 })))).jpeg({ quality: 84 }).toFile(out);
+} finally { await b.close(); } process.exit();

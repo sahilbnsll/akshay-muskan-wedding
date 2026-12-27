@@ -11,7 +11,7 @@ npm run dev      # http://localhost:3000
 npm run build    # then: npm start
 ```
 
-Carrying on from another computer: `docs/HANDOVER.md`.
+Carrying on from another computer: `docs/HANDOVER.md`. What is done and what comes next: `docs/NEXT_STEPS.md`.
 
 ## Edit your details
 

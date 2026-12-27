@@ -1,6 +1,6 @@
 # This project
 
-Read `docs/HANDOVER.md` first: the couple's standing rules, what is done and what comes next. Keep its table up to date.
+Read `docs/HANDOVER.md` first (the couple's standing rules and where everything lives), then `docs/NEXT_STEPS.md` (what is done and what comes next). Keep both up to date.
 
 - One long page; no separate routes. Never use the word "royal".
 - No RSVP: guests send wishes, and all of them hang on the wishing wall. Never put made-up wishes on it.

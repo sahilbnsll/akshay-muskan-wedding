@@ -1,0 +1,6 @@
+// tog.mjs <out.jpg> <port> <js|-> <ms,ms> WxH… : everyone on the steps
+import { open, wait } from "./lib.mjs"; import sharp from "sharp";
+const [, , out, port, js, ms, ...sizes] = process.argv, T = []; let b;
+for (const z of sizes) { const [w, h] = z.split("x").map(Number); if (!b) b = await open({ port: +port, w, h }); await b.c("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 900 }); await b.goto("/#together", { settle: 2500 }); await b.ev(`const k=document.querySelector(".tg-hold"),r=document.querySelector(".together").getBoundingClientRect();scrollTo(0,scrollY+r.top-64+innerHeight*.16)`);
+  if (js !== "-") { await wait(1200); console.log(z, JSON.stringify(await b.ev(js))); } let was = 0; for (const t of ms.split(",").map(Number)) { await wait(t - was); was = t; const p = await b.c("Page.captureScreenshot", { format: "jpeg", quality: 88 }); T.push([Buffer.from(p.data, "base64"), w, h]); } }
+let x = 0; const c = T.map(([input, w]) => { const l = x; x += w + 8; return { input, left: l, top: 0 }; }); await sharp({ create: { width: x, height: Math.max(...T.map((t) => t[2])), channels: 3, background: "#fff" } }).composite(c).jpeg({ quality: 88 }).toFile(out); console.log([...new Set(b.errors)].slice(0, 4)); await b.close(); process.exit();

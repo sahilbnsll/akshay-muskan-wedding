@@ -16,7 +16,7 @@ npm run dev
 
 Open http://localhost:3000. If the repo is already there, `git pull` and `npm install` are enough.
 
-Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and carry on with the next step."* The rules below are also in `AGENTS.md`, which it reads by itself. The earlier chat does not travel with the repo.
+Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and docs/NEXT_STEPS.md and carry on with the next step."* The rules below are also in `AGENTS.md`, which it reads by itself. The earlier chat does not travel with the repo.
 
 ## What the couple asked for (always applies)
 
@@ -32,7 +32,7 @@ Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and c
 
 ## Where things stand
 
-Everything on the list is built and on `master`.
+All parts below are built and on `master`. **What is left to do, in order, is in [NEXT_STEPS.md](NEXT_STEPS.md).**
 
 | | Part | Where it lives |
 | --- | --- | --- |
