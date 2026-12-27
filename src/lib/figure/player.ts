@@ -1,0 +1,51 @@
+import { FAR as DEEP, draw, loadFigure, studio, type Figure, type Studio } from "./body";
+import { actor, live, type Actor } from "./actor";
+import { drawHead, headReady, loadHead, type Head } from "./head";
+import { PAD, rigOf, type Look, type Who } from "../looks";
+import { stage } from "../motion";
+import type { Puppet } from "../puppet";
+/** Draws everyone on the page with one hidden WebGL canvas. Loaded only once the first of them is about to be seen. */
+type Engine = { gl: WebGL2RenderingContext; el: HTMLCanvasElement; st: Studio };
+let engine: Engine | null = null, last = 0, pace = 16.7, fine = 1, calmFor = 0; const small = innerWidth < 820 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
+const figures = new Map<string, Figure | null>(), heads = new Map<Who, Head | null>(); let everyone: Set<Puppet>;
+const life = new WeakMap<Puppet, Actor>();
+const TILT = 0.1;
+
+export function begin(all: Set<Puppet>): boolean {
+  everyone = all; const el = document.createElement("canvas"), gl = el.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return false;
+  engine = { gl, el, st: studio(gl, small) };
+  el.addEventListener("webglcontextlost", () => { engine = null; everyone.forEach((p) => p.canvas.dispatchEvent(new Event("puppetlost"))); });
+  requestAnimationFrame(frame); return true;
+}
+function figure(look: Look, who: Who): Figure | null {
+  const key = `${look}-${who}`, had = figures.get(key); if (had !== undefined) return had?.prog.ready() ? had : null; if (!engine) return null;
+  figures.set(key, null); loadFigure(engine.st, look, who, small).then((f) => figures.set(key, f), () => setTimeout(() => figures.delete(key), 6000)); return null;
+}
+function head(who: Who): Head | null {
+  const had = heads.get(who); if (had !== undefined) return had; if (!engine) return null;
+  heads.set(who, null); loadHead(engine.st, who).then((h) => heads.set(who, h), () => setTimeout(() => heads.delete(who), 6000)); return null;
+}
+export const fetchLook = (look: Look, who: Who) => { if (look !== "original") { figure(look, who); head(who); } };
+
+function frame(ms: number) {
+  requestAnimationFrame(frame); if (!engine) return;
+  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.05, gap / 1000), t = ms / 1000; let busy = 0;
+  const { el, st } = engine;
+  for (const p of everyone) {
+    if (!p.visible || (!p.intro && !stage.opened) || p.h < 8 || p.look === "original") continue;
+    let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(p.who); if (!f || !h || !headReady(st)) continue;
+    if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
+    const trip = p.trip, v = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT }, t, dt);
+    // the canvas is a window around the feet, with room for raised arms and a turning skirt
+    const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
+    let tilt = TILT, from: [number, number, number] | undefined; const own = trip?.from; if (own) { tilt = own.tilt; const s = Math.sin(tilt), c = Math.cos(tilt), { x, z } = v.spot; from = [x, -s * z, own.far - c * z]; const k = own.far / from[2]; trip.place?.(x * k, from[1] * k, k, z); }
+    if (el.width < W || el.height < H) { el.width = Math.max(el.width, W); el.height = Math.max(el.height, H); }
+    if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) continue;
+    const c = p.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = p.ink ?? (p.ink = c.getContext("2d")!); g.globalCompositeOperation = "copy"; g.drawImage(el, 0, el.height - H, W, H, 0, 0, W, H); busy++;
+    const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; c.parentElement?.style.setProperty("--air", String(air)); }
+    if (!p.drawn) { p.drawn = true; p.onFirstFrame(); }
+  }
+  // Where a device cannot keep up, the picture gets a little coarser before it ever gets slower.
+  if (busy && gap < 120) { pace += (gap - pace) * 0.04; if (++calmFor > 50) { if (pace > 21 && fine > 0.6) { fine = Math.max(0.6, fine * 0.88); calmFor = 0; } } }
+}
+export { DEEP };

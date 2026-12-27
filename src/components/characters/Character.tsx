@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import { eventById } from "@/config/weddingEvents";
 import { imageOf, PAD, rigOf, UNIT, type Look, type Who } from "@/lib/looks";
-import { addPuppet, isLive, newLife, preload, type Mood, type Puppet } from "@/lib/puppet";
+import { enrol, isLive, preload, show, type Mood, type Puppet } from "@/lib/puppet";
 
 export type CharacterProps = {
   who: Who;
@@ -30,11 +30,10 @@ export function Character({ who, look = "couture", mood = "idle", dir = who === 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !canvas.current) return;
     const el = canvas.current;
-    const p: Puppet = (puppet.current = { who, look, mood, dir, haldi: haldi ? 1 : 0, canvas: el, visible: false, intro: !!el.closest("#gate"), drawn: false, pointer: 0, onFirstFrame: () => setAlive(true), me: newLife(who) });
-    let remove = () => {};
+    const p: Puppet = (puppet.current = { who, look, mood, dir, haldi: haldi ? 1 : 0, canvas: el, visible: false, intro: !!el.closest("#gate"), drawn: false, pointer: 0, h: 0, trip: null, onFirstFrame: () => setAlive(true) }), remove = enrol(p);
     // Outfits are only fetched when their scene is near, so the first screen stays light.
-    const io = onScreen((e) => { p.visible = e.isIntersecting; if (e.isIntersecting) { remove(); remove = addPuppet(p); } }, { rootMargin: "160px" });
-    io.observe(el);
+    const io = onScreen((e) => { p.visible = e.isIntersecting; if (e.isIntersecting) show(p); }, { rootMargin: "160px" });
+    io.observe(el); const size = new ResizeObserver(() => { p.h = el.clientHeight; }); size.observe(el);
     const lost = () => { p.drawn = false; setAlive(false); };
     el.addEventListener("puppetlost", lost);
     const move = (e: PointerEvent) => {
@@ -43,13 +42,13 @@ export function Character({ who, look = "couture", mood = "idle", dir = who === 
       p.pointer = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (innerWidth * 0.35)));
     };
     if (followPointer) window.addEventListener("pointermove", move, { passive: true });
-    return () => { remove(); io.disconnect(); el.removeEventListener("puppetlost", lost); window.removeEventListener("pointermove", move); };
+    return () => { remove(); io.disconnect(); size.disconnect(); el.removeEventListener("puppetlost", lost); window.removeEventListener("pointermove", move); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [who, followPointer]);
 
   useEffect(() => { const p = puppet.current; if (p) Object.assign(p, { mood, dir, look, haldi: haldi ? 1 : 0 }); }, [mood, dir, look, haldi]);
 
-  const outfit = eventById(look)?.outfits[who], pct = (n: number) => `${(n * 100).toFixed(3)}%`, live = alive && isLive(look, who);
+  const outfit = eventById(look.replace("-sit", ""))?.outfits[who], pct = (n: number) => `${(n * 100).toFixed(3)}%`, live = alive && isLive(look);
   return (
     <div className={`character ${rig.seated ? "seated" : ""} ${className}`} style={{ height: `calc(var(--couple-h) * ${(rig.h / UNIT).toFixed(4)})`, aspectRatio: `${rig.w} / ${rig.h}` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

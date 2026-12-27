@@ -17,4 +17,4 @@ export const UNIT = 995;
 export const rigOf = (look: Look, who: Who): Rig => (look === "original" ? undefined : data.looks[look]?.[who]) ?? ORIGINAL[who];
 export const imageOf = (look: Look, who: Who) => (look === "original" || !data.looks[look] ? wedding.couple[who].image : `/assets/characters/${look}/${who}.webp`);
 /** Room around the still for raised arms and swinging skirts, in the same pixels. */
-export const PAD = { side: 130, top: 70, foot: 34 };
+export const PAD = { side: 150, top: 110, foot: 44 };

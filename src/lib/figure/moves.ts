@@ -46,7 +46,7 @@ export function base(look: Look, who: Who): Body {
   const g = who === "groom", sit = seated(look), L = ceremony(look), h = !g && L === "lagun" ? F.thali : !g && L === "haldi" ? F.bowl : L === "phera" && sit ? (g ? M : F).namaste : sit ? (g ? M.knee : F.lap) : g ? M.hang : F.clasp;
   return { hip: [0, -0.02, 0], che: [0, -0.02, 0], lean: 0, roll: 0, hyaw: 0, yaw: 0, ...both(h), fL: { ...FEET[who].fL }, fR: { ...FEET[who].fR }, head: { yaw: 0, pitch: 0, roll: 0 }, prop: !g && L === "lagun" ? [0, 4.86, 1.3] : [0, 4.22, 1.42], y: 0, turn: 0 };
 }
-export function wear(B: Body, p: Patch): Body { const o = { ...B, ...p } as Body; for (const k of ["L", "R", "fL", "fR", "head"] as const) (o as Record<string, unknown>)[k] = p[k] ? { ...B[k], ...p[k] } : B[k]; return o; }
+export function wear(B: Body, p: Patch): Body { const o = { ...B } as Body; for (const k in p) if ((p as Record<string, unknown>)[k] !== undefined) (o as Record<string, unknown>)[k] = (p as Record<string, unknown>)[k]; for (const k of ["L", "R", "fL", "fR", "head"] as const) (o as Record<string, unknown>)[k] = p[k] ? { ...B[k], ...p[k] } : B[k]; return o; }
 
 /** Standing on one leg more than the other, the way people do. s: which leg, -1 or 1. */
 const lean = (B: Body, s: number, g: boolean): Patch => ({ hip: [0.1 * s, -0.045, 0], che: [0.03 * s, -0.04, 0.01], roll: -0.032 * s, hyaw: 0.05 * s, yaw: -0.03 * s, [s < 0 ? "fR" : "fL"]: { a: [(s < 0 ? 1 : -1) * (g ? 0.58 : 0.33), 0.4, 0.24], yaw: (s < 0 ? 1 : -1) * 0.46 }, head: { roll: 0.025 * s } });

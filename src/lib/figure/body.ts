@@ -1,5 +1,6 @@
 import type { Look, Who } from "../looks";
 import { PAINT, WARDROBE } from "./paint";
+import { unpack, unzip } from "./unpack";
 import { BONES, restOf, type Built, type Rest, type V3 } from "./rig";
 /** Draws the dressed bodies: the cloth, thread, jewels and light of the studio (scripts/characters), live and from any side. */
 export const RING = 16;
@@ -46,14 +47,11 @@ export function program(gl: WebGL2RenderingContext, vs: string, fs: string): Pro
 }
 export type Figure = { look: Look; who: Who; rest: Rest; HP: Float32Array; vao: WebGLVertexArrayObject; count: number; prog: Prog; drop: () => void };
 const DIR = "/assets/characters/figure/";
-export async function unzip(url: string) { const r = await fetch(url); if (!r.ok) throw Error(`${r.status} ${url}`); return new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }
-/** Unpacks what scripts/characters/figure/mesh.js packed. */
-function unpack(buf: ArrayBuffer) {
-  const [magic, n, ni, nt] = new Uint32Array(buf, 0, 4); if (magic !== 0x46494731) throw Error("not a figure"); const info = new Float32Array(buf, 16, 86), by = new Uint8Array(buf, 16 + 344); let at = 0;
-  const lace = (k: number) => { const o = new Uint8Array(n * k); for (let c = 0; c < k; c++) for (let i = 0; i < n; i++) o[i * k + c] = by[at++]; return o; };
-  const pos = new Int16Array(lace(6).buffer); for (let i = 3; i < pos.length; i++) pos[i] += pos[i - 3]; const nor = new Int8Array(lace(4).buffer), mat = lace(2), bo = lace(4), we = lace(4), idx = new Uint32Array(ni); let last = 0; const end = at + nt;
-  for (let i = 0; at < end; i++) { let v = 0, s = 0, b; do { b = by[at++]; v |= (b & 127) << s; s += 7; } while (b & 128); last += v & 1 ? -((v + 1) >> 1) : v >> 1; idx[i] = last; }
-  return { info, pos, nor, mat, bo, we, idx };
+let helper: Worker | null | undefined; const asked = new Map<number, [(m: ReturnType<typeof unpack>) => void, (e: Error) => void]>(); let ask = 0;
+function fetchFigure(path: string): Promise<ReturnType<typeof unpack>> {
+  const url = new URL(path, location.href).href, here = () => unzip(url).then(unpack);
+  if (helper === undefined) try { helper = new Worker(new URL("./unpack.worker.ts", import.meta.url), { type: "module" }); helper.onmessage = ({ data }) => { const a = asked.get(data.id); asked.delete(data.id); if (data.m) a?.[0](data.m); else a?.[1](Error(data.error)); }; helper.onerror = () => { helper = null; asked.forEach((a) => a[1](Error("no worker"))); asked.clear(); }; } catch { helper = null; }
+  return helper ? new Promise<ReturnType<typeof unpack>>((yes, no) => { asked.set(++ask, [yes, no]); helper!.postMessage({ id: ask, url }); }).catch(here) : here();
 }
 export type Studio = { gl: WebGL2RenderingContext; bones: WebGLTexture; thread: WebGLTexture | null; shadow: WebGLTexture; shadowFb: WebGLFramebuffer; dark: Prog; data: Float32Array };
 export function studio(gl: WebGL2RenderingContext, small: boolean): Studio {
@@ -64,9 +62,9 @@ export function studio(gl: WebGL2RenderingContext, small: boolean): Studio {
   const S = small ? 512 : 1024; void fetch(`${DIR}thread${small ? "-s" : ""}.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b)).then((im) => { const t = gl.createTexture()!, n = im.height / im.width, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d", { willReadFrequently: true })!; gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(S) + 1, gl.RGBA8, S, S, n); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); for (let i = 0; i < n; i++) { x.drawImage(im, 0, i * S, S, S, 0, 0, S, S); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, c); } gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); im.close(); st.thread = t; });
   return st;
 }
-export async function loadFigure(st: Studio, look: Look, who: Who): Promise<Figure> {
+export async function loadFigure(st: Studio, look: Look, who: Who, small = false): Promise<Figure> {
   const { gl } = st, w = WARDROBE[look][who], prog = program(gl, VERT, HEADER + w.d + "\nuniform vec4 V; uniform sampler2DArray T; uniform vec3 J[23]; uniform vec4 HP[4]; uniform vec3 C[8];\n" + PAINT + SHADE);
-  const m = unpack(await unzip(`${DIR}${look}-${who}.bin`)), vao = gl.createVertexArray()!, bufs: WebGLBuffer[] = []; gl.bindVertexArray(vao);
+  const m = await fetchFigure(`${DIR}${look}-${who}${small ? "-s" : ""}.bin`), vao = gl.createVertexArray()!, bufs: WebGLBuffer[] = []; gl.bindVertexArray(vao);
   ([[m.pos, 3, gl.SHORT, false], [m.nor, 4, gl.BYTE, false], [m.mat, 2, gl.UNSIGNED_BYTE, false], [m.bo, 4, gl.UNSIGNED_BYTE, false], [m.we, 4, gl.UNSIGNED_BYTE, true]] as const).forEach(([a, n, t, norm], i) => { const b = gl.createBuffer()!; bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, norm, 0, 0); });
   const ib = gl.createBuffer()!; bufs.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
   const J = m.info.slice(0, 69), HP = m.info.slice(69, 85); return { look, who, rest: restOf(who, J, HP, m.info[85]), HP, vao, count: m.idx.length, prog, drop: () => { bufs.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(vao); gl.deleteProgram(prog.p); } };
@@ -74,23 +72,24 @@ export async function loadFigure(st: Studio, look: Look, who: Who): Promise<Figu
 /** Camera: x and y in units on the plane through the figure, seen from a little above and far enough away to look natural. */
 export type View = { x: number; y: number; w: number; h: number; /** How far down the camera looks. */ tilt: number };
 const mat4 = (a: Float32Array, b: Float32Array) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
-const FAR = 30;
-export function camera(v: View): { VP: Float32Array; eye: V3 } {
-  const s = Math.sin(v.tilt), c = Math.cos(v.tilt), py = 0, near = FAR - 9, far = FAR + 9; // looks at the floor point between the feet, so the feet stay where the page puts them
-  const V = Float32Array.of(1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, -py * c, -py * s - FAR, 1), l = v.x, r = v.x + v.w, b = v.y, t = v.y + v.h, k = near / FAR, P = new Float32Array(16);
-  P[0] = (2 * near) / ((r - l) * k); P[5] = (2 * near) / ((t - b) * k); P[8] = (r + l) / (r - l); P[9] = (t + b) / (t - b); P[10] = -(far + near) / (far - near); P[11] = -1; P[14] = (-2 * far * near) / (far - near); return { VP: mat4(P, V), eye: [0, s * FAR, c * FAR] };
+export const FAR = 30;
+/** o: where the camera sees the spot between the feet, when it is not looking straight at it: to the right, up, and how far away. */
+export function camera(v: View, o: V3 = [0, 0, FAR]): { VP: Float32Array; eye: V3 } {
+  const s = Math.sin(v.tilt), c = Math.cos(v.tilt), near = o[2] - 9, far = o[2] + 9; // the picture is a window around the feet, so they stay where the page puts them
+  const V = Float32Array.of(1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, o[0], o[1], -o[2], 1), l = o[0] + v.x, r = l + v.w, b = o[1] + v.y, t = b + v.h, k = near / o[2], P = new Float32Array(16);
+  P[0] = (2 * near) / ((r - l) * k); P[5] = (2 * near) / ((t - b) * k); P[8] = (r + l) / (r - l); P[9] = (t + b) / (t - b); P[10] = -(far + near) / (far - near); P[11] = -1; P[14] = (-2 * far * near) / (far - near); return { VP: mat4(P, V), eye: [-o[0], -c * o[1] + s * o[2], s * o[1] + c * o[2]] };
 }
 const K: V3 = (() => { const l = Math.hypot(0.52, 0.72, 0.8); return [-0.52 / l, 0.72 / l, 0.8 / l]; })();
 /** The light looks at the figure along K. */
 function sun(x: number, y: number, z: number, R = 5.2): Float32Array { const f = K, r: V3 = (() => { const l = Math.hypot(f[2], f[0]); return [f[2] / l, 0, -f[0] / l]; })(), u: V3 = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]], d = (a: V3) => -(a[0] * x + a[1] * y + a[2] * z) / R; return Float32Array.of(r[0] / R, u[0] / R, -f[0] / 8, 0, r[1] / R, u[1] / R, -f[1] / 8, 0, r[2] / R, u[2] / R, -f[2] / 8, 0, d(r), d(u), (f[0] * x + f[1] * y + f[2] * z) / 8, 1); }
-export type Shot = { fig: Figure; built: Built; hem: Float32Array; at: V3; view: View; W: number; H: number; /** Draws the head's shadow, then the head itself. */ head?: (pass: "shadow" | "colour", VP: Float32Array, eye: V3, SM: Float32Array) => void };
+export type Shot = { fig: Figure; built: Built; hem: Float32Array; at: V3; view: View; from?: V3; W: number; H: number; /** Draws the head's shadow, then the head itself. */ head?: (pass: "shadow" | "colour", VP: Float32Array, eye: V3, SM: Float32Array) => void };
 /** Draws one figure into the lower left corner of the shared canvas. */
 export function draw(st: Studio, s: Shot): boolean {
   const { gl, data } = st, { fig, built } = s; if (!st.thread || !fig.prog.ready() || !st.dark.ready()) return false;
   data.fill(0); built.bones.forEach((m, i) => { for (let k = 0; k < 12; k++) data[i * 12 + k] = m[k]; }); for (let k = 0; k < RING; k++) data.set(s.hem.subarray(k * 3, k * 3 + 3), (BONES + k) * 12);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.bones); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 3, 64, gl.RGBA, gl.FLOAT, data);
   const lg = new Float32Array(24); if (!fig.rest.seat) for (const i of [0, 1]) { const r = fig.who === "groom" ? [0.4, 0.5, 0.4] : [0.3, 0.38, 0.3]; [built.hips[i], built.knees[i], built.ankles[i]].forEach((v, k) => lg.set([...v, r[k]], (i * 3 + k) * 4)); }
-  const { VP, eye } = camera(s.view), SM = sun(s.at[0], s.at[1] + 3.7, s.at[2]); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+  const { VP, eye } = camera(s.view, s.from), SM = sun(s.at[0], s.at[1] + 3.7, s.at[2]); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
   gl.bindFramebuffer(gl.FRAMEBUFFER, st.shadowFb); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 6); gl.useProgram(st.dark.p); gl.uniform1i(st.dark.u.BT, 0); gl.uniform4fv(st.dark.u.leg, lg); gl.uniformMatrix4fv(st.dark.u.SM, false, SM); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.count, gl.UNSIGNED_INT, 0); s.head?.("shadow", VP, eye, SM); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, s.W, s.H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, s.W, s.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const { p, u } = fig.prog; gl.useProgram(p); gl.uniform4fv(u.leg, lg); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, st.thread); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, st.shadow); gl.uniform1i(u.BT, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.SH, 2); gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform3fv(u.eye, eye); gl.uniform4f(u.V, 0, 0, s.view.h / s.H, 0); gl.uniform3fv(u.J, fig.rest.J); if (u.HP) gl.uniform4fv(u.HP, fig.HP); gl.uniform3fv(u.C, WARDROBE[fig.look][fig.who].c);

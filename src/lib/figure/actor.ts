@@ -7,7 +7,7 @@ import { build, move, point, spinX, spinY, spinZ, times, turn, type Built, type 
 /** What each scene asks of them. */
 export type Mood = "idle" | "glance" | "celebrate" | "walk" | "greet" | "wave" | "welcome" | "act" | "talk";
 /** A walk somebody else is in charge of: a scroll position or a circle around the fire. */
-export type Trip = { path: Path; /** How far the feet have come, from -lead to S + lead. */ q: number; /** The canvas travels along instead of the page moving it. */ roam?: boolean; /** Somewhere to look while walking: a turn of the head. */ look?: (s: number) => number };
+export type Trip = { path: Path; /** How far the feet have come, from -lead to S + lead. */ q: number; /** Set when the scene has a camera of its own: how far away and how steep. The canvas then travels by itself. */ from?: { far: number; tilt: number }; /** Told where the canvas has come to: units to the right and up, how large, and how far in front of the middle. */ place?: (x: number, y: number, k: number, z: number) => void; /** Somewhere to look while walking: a turn of the head. */ look?: (s: number) => number };
 /**
  * One of them, alive: decides what to do, goes from one movement into the next with a little anticipation, lets hands,
  * head, hair and cloth follow in their own time, breathes, blinks and looks around.
@@ -26,9 +26,9 @@ type Doing = { name: ActName | "walk"; t: number; /** It has already gone past i
 export type Actor = {
   who: Who; look: Look; now: Doing; was: { pose: Float64Array; turn: number } | null; fade: number; into: number; x: Float64Array; v: Float64Array; out: Float64Array; turn: number;
   mood: Mood; since: number; chain: number; next: number; last: ActName | null; side: number; seed: number; face: Face; near: number; blink: number; wink: number; dart: [number, number]; dartAt: number;
-  hem: Float64Array; hemV: Float64Array; hair: Float64Array; hairV: Float64Array; fresh: boolean; ground: [number, number]; trip: Trip | null; left: { spot: Spot; t: number } | null; steps: number;
+  hem: Float64Array; hemV: Float64Array; hair: Float64Array; hairV: Float64Array; fresh: boolean; ground: [number, number]; path: Path | null; steps: number;
 };
-export const actor = (look: Look, who: Who, t: number): Actor => { const x = flat(base(look, who), new Float64Array(N)); return { who, look, now: { name: "rest", t: 0, e: 0 }, was: null, fade: 1, into: 0.6, x, v: new Float64Array(N), out: x.slice(), turn: 0, mood: "idle", since: t, chain: 0, next: t + (who === "bride" ? 1.6 : 3.4) + random() * 2, last: null, side: random() < 0.5 ? -1 : 1, seed: who === "bride" ? 1.7 : 4.1, face: calmFace(), near: 0, blink: t + 1 + random() * 2, wink: 0, dart: [0, 0], dartAt: t, hem: new Float64Array(RING * 3), hemV: new Float64Array(RING * 3), hair: new Float64Array(3), hairV: new Float64Array(3), fresh: true, ground: [0, 0], trip: null, left: null, steps: 0 }; };
+export const actor = (look: Look, who: Who, t: number): Actor => { const x = flat(base(look, who), new Float64Array(N)); return { who, look, now: { name: "rest", t: 0, e: 0 }, was: null, fade: 1, into: 0.6, x, v: new Float64Array(N), out: x.slice(), turn: 0, mood: "idle", since: t, chain: 0, next: t + (who === "bride" ? 1.6 : 3.4) + random() * 2, last: null, side: random() < 0.5 ? -1 : 1, seed: who === "bride" ? 1.7 : 4.1, face: calmFace(), near: 0, blink: t + 1 + random() * 2, wink: 0, dart: [0, 0], dartAt: t, hem: new Float64Array(RING * 3), hemV: new Float64Array(RING * 3), hair: new Float64Array(3), hairV: new Float64Array(3), fresh: true, ground: [0, 0], path: null, steps: 0 }; };
 
 /** Leaves what they are doing for something else, from exactly where they are. */
 function go(a: Actor, name: ActName | "walk", into: number) { a.was = { pose: a.out.slice(), turn: a.turn }; a.fade = 0; a.into = into; a.now = { name, t: 0, e: 0 }; if (name !== "walk" && !name.startsWith("rest")) a.last = name; }
@@ -54,7 +54,7 @@ const HEM = new Float32Array(RING * 3);
 
 /** Moves them on by dt seconds and says where every bone, thread and eyelash is now. */
 export function live(a: Actor, rest: Rest, o: Look3, t: number, dt: number): Seen {
-  const g = a.who === "groom", busy = carries(a.look, a.who), sit = seated(a.look), e = o.dir, trip = sit ? null : o.trip; a.trip = trip;
+  const g = a.who === "groom", busy = carries(a.look, a.who), sit = seated(a.look), e = o.dir, trip = sit ? null : o.trip;
   direct(a, o.mood, t, !sit && (!!trip || o.mood === "walk"));
   a.now.t += dt; const B = base(a.look, a.who); let P: Patch, feel: Feeling = {}, spot: Spot = { x: 0, z: 0, h: 0 }, turnBy = 0;
   if (a.now.name === "walk") {
@@ -85,19 +85,19 @@ export function live(a: Actor, rest: Rest, o: Look3, t: number, dt: number): See
   if (a.fresh) { a.x.set(Q); a.v.fill(0); } const n = max(1, Math.ceil(dt / 0.009)), h = dt / n; for (let i = 0; i < N; i++) { const so = SOFT[i]; if (!so) { a.x[i] = Q[i]; continue; } const om = so[0] * 2 * PI; let x = a.x[i], v = a.v[i]; for (let k = 0; k < n; k++) { v += (om * om * (Q[i] - x) - 2 * so[1] * om * v) * h; x += v * h; } a.x[i] = x; a.v[i] = v; }
   if (busy) for (let k = 0; k < 3; k++) a.x[AT.prop + k] += (a.x[AT.L + k] - Q[AT.L + k] + a.x[AT.R + k] - Q[AT.R + k]) / 2; // what they carry stays in their hands
 
-  const body = full(a.x), lift = a.x[AT.y], root = times(move(trip?.roam ? spot.x : 0, lift, trip?.roam ? spot.z : 0), spinY(spot.h + a.turn)), built = build(rest, body, root);
+  const body = full(a.x), lift = a.x[AT.y], root = times(move(0, lift, 0), spinY(spot.h + a.turn)), built = build(rest, body, root);
   const hd = body.head, head = times(built.neck, times(spinY(hd.yaw), times(spinX(hd.pitch), spinZ(-hd.roll)))), chest = times(built.neck, times(spinY(hd.yaw * 0.25), times(spinX(hd.pitch * 0.2), spinZ(-hd.roll * 0.25))));
 
   // ── cloth: sixteen points of the hem hang from the waist and feel every step, turn and landing ──
-  const G: [number, number] = trip && !trip.roam ? [spot.x, spot.z] : [0, 0], M = built.bones[0], R0 = g ? 0.86 : 2.0, Y0 = (g ? 1.95 : 0.46) - rest.seat, om = g ? 10.5 : 8.2, ze = g ? 0.42 : 0.3, jumped = abs(G[0] - a.ground[0]) + abs(G[1] - a.ground[1]) > 1.2; const legs = sit ? [] : [0, 1].flatMap((i) => { const own = (v: V3): V3 => { const d = [v[0] - M[3], v[1] - M[7], v[2] - M[11]]; return [M[0] * d[0] + M[4] * d[1] + M[8] * d[2], M[1] * d[0] + M[5] * d[1] + M[9] * d[2], M[2] * d[0] + M[6] * d[1] + M[10] * d[2]]; }, K = own(built.knees[i]), F = own(built.ankles[i]), k = clamp((K[1] - Y0) / max(0.05, K[1] - F[1])); return [[mix(K[0], F[0], k), mix(K[2], F[2], k)]]; });
-  if (!sit) { const fresh = a.fresh || jumped; for (let k = 0; k < RING; k++) { const f = (k / RING) * 2 * PI, dir: V3 = [sin(f), 0, cos(f)], an = point(M, [dir[0] * R0, Y0, dir[2] * R0]), i = k * 3; an[0] += G[0]; an[2] += G[1]; if (fresh) { a.hem.set(an, i); a.hemV.fill(0, i, i + 3); }
+  const same = !!trip && a.path === trip.path, gx = same ? spot.x - a.ground[0] : 0, gz = same ? spot.z - a.ground[1] : 0, jumped = abs(gx) + abs(gz) > 1.6, M = built.bones[0], R0 = g ? 0.86 : 2.0, Y0 = (g ? 1.95 : 0.46) - rest.seat, om = g ? 10.5 : 8.2, ze = g ? 0.42 : 0.3; if (!jumped) { for (let k = 0; k < RING; k++) { a.hem[k * 3] -= gx; a.hem[k * 3 + 2] -= gz; } a.hair[0] -= gx; a.hair[2] -= gz; } const legs = sit ? [] : [0, 1].flatMap((i) => { const own = (v: V3): V3 => { const d = [v[0] - M[3], v[1] - M[7], v[2] - M[11]]; return [M[0] * d[0] + M[4] * d[1] + M[8] * d[2], M[1] * d[0] + M[5] * d[1] + M[9] * d[2], M[2] * d[0] + M[6] * d[1] + M[10] * d[2]]; }, K = own(built.knees[i]), F = own(built.ankles[i]), k = clamp((K[1] - Y0) / max(0.05, K[1] - F[1])); return [[mix(K[0], F[0], k), mix(K[2], F[2], k)]]; });
+  if (!sit) { const fresh = a.fresh; for (let k = 0; k < RING; k++) { const f = (k / RING) * 2 * PI, dir: V3 = [sin(f), 0, cos(f)], an = point(M, [dir[0] * R0, Y0, dir[2] * R0]), i = k * 3; if (fresh) { a.hem.set(an, i); a.hemV.fill(0, i, i + 3); }
       let push = 0; for (const [x, z] of legs) push = max(push, x * dir[0] + z * dir[2] + (g ? 0.36 : 0.3) - R0); if (push > 0) { const p = turn(M, [dir[0] * push, 0, dir[2] * push]); an[0] += p[0]; an[2] += p[2]; }
       for (let q = 0; q < n; q++) for (let c = 0; c < 3; c++) { const K = c === 1 ? om * 1.25 : om; a.hemV[i + c] += (K * K * (an[c] - a.hem[i + c]) - 2 * ze * K * a.hemV[i + c]) * h; a.hem[i + c] += a.hemV[i + c] * h; }
       const d = [a.hem[i] - an[0], a.hem[i + 1] - an[1], a.hem[i + 2] - an[2]], l = [M[0] * d[0] + M[4] * d[1] + M[8] * d[2], M[1] * d[0] + M[5] * d[1] + M[9] * d[2], M[2] * d[0] + M[6] * d[1] + M[10] * d[2]], out = l[0] * dir[0] + l[2] * dir[2], cap = g ? 0.55 : 1.15, m = Math.hypot(l[0], l[2]), q = m > 1e-4 ? (cap * Math.tanh(m / cap)) / m : 1; HEM[i] = l[0] * q + dir[0] * max(0, push); HEM[i + 1] = clamp(l[1], -0.12, 0.8) + (out > 0 ? (g ? 0.2 : 0.3) * out * min(1, out) : 0); HEM[i + 2] = l[2] * q + dir[2] * max(0, push); if (out < -0.35 * R0) { const z = -0.35 * R0 - out; HEM[i] += dir[0] * z; HEM[i + 2] += dir[2] * z; } }
     for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) { let p = HEM[(RING - 1) * 3 + c]; const f0 = HEM[c]; for (let k = 0; k < RING; k++) { const i = k * 3 + c, me = HEM[i], nx = k === RING - 1 ? f0 : HEM[i + 3]; HEM[i] = me * 0.5 + (p + nx) * 0.25; p = me; } } } else HEM.fill(0);
   // ── her hair follows her head a moment later ──
-  { const tip = point(chest, [0, -1.2, -0.45]); tip[0] += G[0]; tip[2] += G[1]; if (a.fresh || jumped) { a.hair.set(tip); a.hairV.fill(0); } for (let q = 0; q < n; q++) for (let c = 0; c < 3; c++) { a.hairV[c] += (81 * (tip[c] - a.hair[c]) - 2 * 0.3 * 9 * a.hairV[c]) * h; a.hair[c] += a.hairV[c] * h; } }
-  const tip = point(chest, [0, -1.2, -0.45]), sway: V3 = [0, 1, 2].map((c) => 0.32 * Math.tanh((a.hair[c] - tip[c] - (c === 0 ? G[0] : c === 2 ? G[1] : 0)) / 0.32)) as V3; a.ground = G; a.fresh = false;
+  { const tip = point(chest, [0, -1.2, -0.45]); if (a.fresh) { a.hair.set(tip); a.hairV.fill(0); } for (let q = 0; q < n; q++) for (let c = 0; c < 3; c++) { a.hairV[c] += (81 * (tip[c] - a.hair[c]) - 2 * 0.3 * 9 * a.hairV[c]) * h; a.hair[c] += a.hairV[c] * h; } }
+  const tip = point(chest, [0, -1.2, -0.45]), sway: V3 = [0, 1, 2].map((c) => 0.32 * Math.tanh((a.hair[c] - tip[c]) / 0.32)) as V3; a.ground = [spot.x, spot.z]; a.path = trip?.path ?? null; a.fresh = false;
 
   // ── the face ──
   const talk = o.mood === "talk" ? max(0, w(17) * 0.5 + w(26.3, 1) * 0.35 + w(9.1, 2) * 0.4 + 0.1) * ss(-0.35, 0.25, w(1.35) + 0.4 * w(2.2, 1)) : 0, soft = 1 - exp(-dt * 7), F = a.face, to = (k: keyof Face, v: number, r = soft) => { F[k] += (v - F[k]) * r; };

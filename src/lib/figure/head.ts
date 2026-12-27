@@ -1,5 +1,6 @@
 import type { Who } from "../looks";
-import { program, unzip, type Prog, type Studio } from "./body";
+import { program, type Prog, type Studio } from "./body";
+import { unzip } from "./unpack";
 import type { M34, V3 } from "./rig";
 /**
  * The two faces. What shows from the front is the supplied artwork itself, laid on its own relief, so they look exactly

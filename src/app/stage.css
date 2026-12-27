@@ -15,7 +15,7 @@
 .character { position: relative; user-select: none; -webkit-user-select: none; flex: none; }
 .character img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .character canvas { position: absolute; max-width: none; pointer-events: none; }
-.character::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2%; height: 6%; background: radial-gradient(closest-side, #2a060a99, #2a060a00); z-index: -1; }
+.character::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2%; height: 6%; background: radial-gradient(closest-side, #2a060a99, #2a060a00); z-index: -1; /* a jump lifts them off their shadow */ opacity: calc(1 - var(--air, 0) * .6); scale: calc(1 - var(--air, 0) * .3) 1; }
 .character.seated::after { bottom: -5%; height: 12%; }
 .couple { display: flex; align-items: flex-end; justify-content: center; isolation: isolate; position: relative; }
 .couple-groom, .couple-bride { position: relative; }
