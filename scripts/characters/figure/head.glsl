@@ -26,9 +26,9 @@ float hairBase(vec3 p){ p.z=p.z>0.?p.z*.6:p.z; vec3 q=p-vec3(-.01,1.98,-.20); fl
 float ears(vec3 p){ return 1e3; }
 float skin(vec3 p){ p.z=p.z>0.?p.z*.6:p.z; float c=ell(p-vec3(.07,1.22,-.12),vec3(.95,1.12,.90)); return smin(c,ell(p-vec3(.11,.70,.02),vec3(.76,.70,.60)),.30); }
 float azim(vec3 p){ return atan(p.x+.02,-(p.z+.12)); }
-float strands(vec3 p){ float a=azim(p),y=p.y; return .016*(vn(vec2(a*7.,y*.55))-.5)+.011*(vn(vec2(a*17.+3.,y*.8))-.5)+.0055*(vn(vec2(a*44.,y*1.1))-.5); }
+float strands(vec3 p){ float y=p.y,a=azim(p); a+=.11*sin(y*2.3+.6)*smoothstep(.7,-1.1,y); return .085*(vn(vec2(a*3.3+1.,y*.30))-.5)*smoothstep(2.3,.9,y)+.034*(vn(vec2(a*7.6+5.,y*.4))-.5)*smoothstep(2.5,1.4,y)+.012*(vn(vec2(a*7.,y*.55))-.5)+.011*(vn(vec2(a*17.+3.,y*.8))-.5)+.0055*(vn(vec2(a*44.,y*1.1))-.5); }
 float hairBase(vec3 p){ // a smooth crown that falls into one long curtain, open in front, hollow where the neck and shoulders are
-  float y=p.y,a=azim(p); float low=smoothstep(1.25,-.4,y); vec2 r=mix(vec2(1.30,1.16),vec2(1.21-.10*smoothstep(-.5,-1.4,y),.62),low); vec2 c=vec2(.0,mix(-.12,-.20,low)); float crown=ell(p-vec3(0,1.25,-.12),vec3(1.30,1.46,1.16)); vec2 q=(p.xz-c)/r; float cyl=(length(q)-1.)*min(r.x,r.y); float d=y>1.25?crown:cyl; d=smax(d,-1.40+.10*smoothstep(.3,1.6,abs(a))+.16*vn(vec2(a*3.2+4.,1.))+.05*vn(vec2(a*13.,3.))-y,.05);
+  float y=p.y,a=azim(p); float low=smoothstep(1.25,-.4,y); float tip=smoothstep(-.35,-1.45,y); vec2 r=mix(vec2(1.30,1.16),vec2(1.21-.13*tip,.62-.27*tip),low); vec2 c=vec2(.0,mix(-.12,-.20,low)-.03*tip); float crown=ell(p-vec3(0,1.25,-.12),vec3(1.30,1.46,1.16)); vec2 q=(p.xz-c)/r; float cyl=(length(q)-1.)*min(r.x,r.y); float d=y>1.25?crown:cyl; d=smax(d,-1.46+.20*smoothstep(.3,1.9,abs(a))+.20*vn(vec2(a*3.3+4.,1.))+.09*vn(vec2(a*13.,3.))+.05*vn(vec2(a*41.,5.))-y,.09);
   float part=p.x+.08; d+=.05*exp(-part*part*260.)*smoothstep(2.1,2.5,y)*smoothstep(-.75,-.3,p.z); d+=strands(p); vec2 h=(p.xz-vec2(0,-.20))/vec2(.99,.40); float hol=max((length(h)-1.)*.40,y-.32); return smax(d,-hol,.10); }
 #endif
 float bud(vec3 p,float r){ float l=length(p); if(l>r*1.6)return l-r*1.15; float n=(vn(p.xy*3.1/r+p.z*5.)+vn(p.zy*3.1/r+7.)+vn(p.xz*3.1/r+3.))/3.; n=1.-abs(2.*n-1.); return l-r*(.80+.26*n); }
@@ -39,7 +39,7 @@ vec3 map(vec3 p){ vec3 r=vec3(1e3,0,0); vec4 m=M(p.xy); vec2 lo=BOX.xy+.01,hi=BO
   float s=skin(p); s=smax(s,front,.05); s=smax(s,d2*.85-.8*smoothstep(.10,-.95,p.z),.10); float e=ears(p); e=smax(e,d2*.9,.02); U(r,min(s,e),1.,0.);
   float b=hairBase(p); vec4 g; float c=curls(p,g); float h=smin(b+.05,c,.03); h=smax(h,front-.01,.03); h=smax(h,d2*.9,.03); U(r,h*.8,2.,c<b+.05?1.:0.); CG=g;
 #else
-  float s=skin(p); s=smax(s,front,.05); U(r,s,1.,0.); float h=hairBase(p); h=smax(h,front,.05); h=smax(h,d2*.9-1.6*smoothstep(-.10,-.45,p.z)*smoothstep(.6,-.1,p.y),.16); if(p.y>-.1&&p.z>0.&&m.z>.5)h=max(h,-(ell(p-vec3(.08,1.10,.62),vec3(.92,1.0,.62)))); U(r,h*.75,2.,0.);
+  float s=skin(p); s=smax(s,front,.05); U(r,s,1.,0.); float h=hairBase(p); h=smax(h,front,.05); h=smax(h,d2*.9-mix(.45,1.7,smoothstep(1.2,.9,abs(p.x)))*smoothstep(-.02,-.50,p.z)*smoothstep(1.5,-.5,p.y),.20); if(p.y>-.1&&p.z>0.&&m.z>.5)h=max(h,-(ell(p-vec3(.08,1.10,.62),vec3(.92,1.0,.62)))); U(r,h*.75,2.,0.);
   { vec3 q=p-vec3(-1.27,1.78,.12); U(r,bud(q,.165)*.8,3.,0.); U(r,bud(q-vec3(.02,-.26,.10),.105)*.8,5.,0.); U(r,bud(q-vec3(.02,.22,-.14),.10)*.8,5.,0.); for(int i=0;i<9;i++){ float f=float(i); vec3 o=vec3(.03+.05*sin(f*2.1),.34-.105*f,.17*sin(f*1.7+.6)-.02); U(r,length(q-o)-.045-.012*sin(f*3.),4.,0.); } }
 #endif
   return r; }
@@ -60,7 +60,11 @@ void main(){
 #if WHO==0
     { float side=abs(p.x+.03),line=mix(1.02,.70,clamp((p.z-.1)/.8,0.,1.)),st=vn(vec2(p.y*46.+p.z*20.,p.z*30.-p.y*8.)); float be=.92*smoothstep(line+.16,line-.42,p.y)*smoothstep(-.12,.14,p.z)+.42*smoothstep(1.58,1.40,p.y)*smoothstep(line-.1,line+.1,p.y)*smoothstep(.02,.12,p.z)*smoothstep(.50,.30,p.z); be*=smoothstep(.45,.75,side)*smoothstep(.0,.07,ears(p)); k=mix(k,vec3(.040,.024,.019),clamp(be*(.72+.5*st),0.,.94)); }
 #endif
-    vec3 wrap=vec3(.42,.22,.14),dif=clamp((nl+wrap)/(1.+wrap),0.,1.); vec3 L=vec3(1.75,1.60,1.42)*dif*pow(vec3(max(sh,.001)),vec3(.55,.85,1.))+amb*pow(vec3(a),vec3(.75,1.05,1.2))*.95+vec3(1.15,.78,.48)*pow(clamp(dot(n,rimd),0.,1.),1.4)*a*1.1; c=k*L*.62+env(vec3(dot(reflect(rd,n),X),dot(reflect(rd,n),Y),dot(reflect(rd,n),Z)),.5)*.04; }
+    vec3 wrap=vec3(.42,.22,.14),dif=clamp((nl+wrap)/(1.+wrap),0.,1.); vec3 L=vec3(1.75,1.60,1.42)*dif*pow(vec3(max(sh,.001)),vec3(.55,.85,1.))+amb*pow(vec3(a),vec3(.75,1.05,1.2))*.95+vec3(1.15,.78,.48)*pow(clamp(dot(n,rimd),0.,1.),1.4)*a*1.1; c=k*L*.62+env(vec3(dot(reflect(rd,n),X),dot(reflect(rd,n),Y),dot(reflect(rd,n),Z)),.5)*.04;
+#if WHO==0
+    c*=mix(vec3(1.),vec3(.76,.63,.58),smoothstep(-.35,-.85,p.x)*smoothstep(-.55,.15,p.z)); // the artwork is darker on this side
+#endif
+  }
   else if(h.y<2.5){ vec3 T;
 #if WHO==0
     T=cg.xyz; float g=.5+.5*sin(cg.w); if(h.z<.5){ T=normalize(cross(n,vec3(0,1,0))+1e-3); g=.4; }

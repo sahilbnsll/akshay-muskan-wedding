@@ -7,6 +7,32 @@ float seg3(vec3 p,vec3 a,vec3 b,float r){ vec3 pa=p-a,ba=b-a; return length(pa-b
 float bump(vec3 p,float k){ return (vn(p.xy*k)+vn(p.zy*k+7.)+vn(p.xz*k+3.))/3.-.5; }
 // hanging string of flowers, top at y=0, length l
 float strand(vec3 p,float l,float r){ if(length(p.xz)>r*2.2){ CR=.7; return max(length(p.xz)-r*1.1,max(p.y-r,-l-r-p.y)); } float n=floor(l/(r*1.45)),y=clamp(-p.y/(r*1.45),0.,n),a=round(y),b=clamp(a+(y>a?1.:-1.),0.,n),i=floor(p.x*.0); float d=marig(p+vec3(0,a*r*1.45,0),r*1.05,a*3.1+l*17.),c=CR,e=marig(p+vec3(0,b*r*1.45,0),r*1.05,b*3.1+l*17.); if(d<e)CR=c; return min(d,e); }
+// Two neighbouring flowers of a string, whichever is nearer
+float two(vec3 a,vec3 b,float r,float i,float j){ float d=marig(a,r*1.05,i*3.1+.7),c=CR,e=marig(b,r*1.05,j*3.1+.7); if(d<e)CR=c; return min(d,e); }
+// The end of a garland, hanging from q=0: two smaller flowers and three mango leaves
+void tassel(vec3 q,float r,float m,inout vec2 o){
+  float b=length(q+vec3(0,2.6*r,0))-3.6*r; if(b>r){ U(o,b,m); return; }
+  U(o,marig(q+vec3(0,1.05*r,0),r*.84,2.3),m); U(o,marig(q+vec3(0,2.15*r,0),r*.66,5.1),m);
+  for(int k=-1;k<2;k++){ vec3 l=q+vec3(0,2.4*r,.1*r*abs(float(k))); l.xy=rot(-.42*float(k))*l.xy; l.y+=1.5*r; U(o,(length(l/vec3(.40*r,1.5*r,.14*r))-1.)*.13*r,7.); }
+}
+// Flowers strung one beside the next along a list of places (one half of an arch, from its foot to its top), every eighth and ninth one pink
+#define GARLAND(NAME,N,P) void NAME(vec3 q,float r,float m,float pink,inout vec2 o){ int a=0,b=0; float da=1e9,db=1e9; for(int i=0;i<N;i+=4){ vec2 d=q.xy-P[i]; float l=dot(d,d); if(l<da){ da=l; a=i; } } int c=a; da=1e9; for(int i=max(c-3,0);i<=min(c+3,N-1);i++){ vec2 d=q.xy-P[i]; float l=dot(d,d); if(l<da){ db=da; b=a; da=l; a=i; } else if(l<db){ db=l; b=i; } } \
+  vec3 A=vec3(q.xy-P[a],q.z),B=vec3(q.xy-P[b],q.z); float t=mod(float(N-1-a),9.); U(o,two(A,B,r,float(a),float(b))*.85,t>pink?21.:m); }
+// garland rows: written by arches.mjs
+const vec2 GATE_P[34]=vec2[34](vec2(1.845,1.250),vec2(1.845,1.410),vec2(1.845,1.568),vec2(1.845,1.726),vec2(1.845,1.886),vec2(1.845,2.044),vec2(1.845,2.202),vec2(1.845,2.362),vec2(1.845,2.520),vec2(1.845,2.678),vec2(1.845,2.838),vec2(1.845,2.996),vec2(1.844,3.154),vec2(1.809,3.309),vec2(1.729,3.445),vec2(1.680,3.574),vec2(1.690,3.731),vec2(1.650,3.883),vec2(1.564,4.017),vec2(1.441,4.117),vec2(1.374,4.234),vec2(1.330,4.387),vec2(1.240,4.516),vec2(1.115,4.611),vec2(0.968,4.665),vec2(0.911,4.812),vec2(0.810,4.933),vec2(0.674,5.016),vec2(0.521,5.050),vec2(0.373,5.052),vec2(0.307,5.196),vec2(0.220,5.330),vec2(0.117,5.450),vec2(0.000,5.554)); GARLAND(GATE,34,GATE_P)
+const vec2 GLIP_P[68]=vec2[68](vec2(1.712,1.220),vec2(1.712,1.300),vec2(1.712,1.378),vec2(1.712,1.456),vec2(1.712,1.534),vec2(1.712,1.614),vec2(1.712,1.692),vec2(1.712,1.770),vec2(1.712,1.848),vec2(1.712,1.926),vec2(1.712,2.006),vec2(1.712,2.084),vec2(1.712,2.162),vec2(1.712,2.240),vec2(1.712,2.320),vec2(1.712,2.398),vec2(1.712,2.476),vec2(1.712,2.554),vec2(1.712,2.632),vec2(1.712,2.712),vec2(1.712,2.790),vec2(1.712,2.868),vec2(1.712,2.946),vec2(1.712,3.026),vec2(1.712,3.103),vec2(1.707,3.181),vec2(1.687,3.256),vec2(1.652,3.326),vec2(1.602,3.388),vec2(1.541,3.437),vec2(1.499,3.480),vec2(1.535,3.551),vec2(1.555,3.627),vec2(1.558,3.704),vec2(1.545,3.781),vec2(1.516,3.855),vec2(1.472,3.920),vec2(1.416,3.974),vec2(1.350,4.015),vec2(1.277,4.041),vec2(1.229,4.072),vec2(1.244,4.150),vec2(1.241,4.228),vec2(1.221,4.303),vec2(1.185,4.373),vec2(1.136,4.433),vec2(1.073,4.482),vec2(1.003,4.515),vec2(0.927,4.533),vec2(0.849,4.534),vec2(0.843,4.607),vec2(0.825,4.682),vec2(0.791,4.753),vec2(0.742,4.815),vec2(0.681,4.864),vec2(0.611,4.898),vec2(0.535,4.915),vec2(0.455,4.916),vec2(0.379,4.899),vec2(0.309,4.866),vec2(0.279,4.915),vec2(0.255,4.989),vec2(0.225,5.061),vec2(0.190,5.133),vec2(0.149,5.199),vec2(0.104,5.263),vec2(0.054,5.323),vec2(0.000,5.379)); GARLAND(GLIP,68,GLIP_P)
+const vec2 DOORW_P[37]=vec2[37](vec2(1.430,1.000),vec2(1.430,1.108),vec2(1.430,1.216),vec2(1.430,1.324),vec2(1.430,1.432),vec2(1.430,1.540),vec2(1.430,1.650),vec2(1.430,1.758),vec2(1.430,1.866),vec2(1.430,1.974),vec2(1.430,2.082),vec2(1.430,2.190),vec2(1.430,2.298),vec2(1.421,2.405),vec2(1.385,2.507),vec2(1.325,2.596),vec2(1.312,2.692),vec2(1.310,2.800),vec2(1.281,2.904),vec2(1.226,2.996),vec2(1.150,3.072),vec2(1.077,3.139),vec2(1.056,3.244),vec2(1.007,3.341),vec2(0.936,3.421),vec2(0.846,3.481),vec2(0.757,3.531),vec2(0.710,3.628),vec2(0.640,3.709),vec2(0.550,3.769),vec2(0.448,3.803),vec2(0.341,3.809),vec2(0.278,3.876),vec2(0.223,3.969),vec2(0.158,4.055),vec2(0.083,4.132),vec2(0.000,4.199)); GARLAND(DOORW,37,DOORW_P)
+const vec2 PORT_P[34]=vec2[34](vec2(1.115,0.950),vec2(1.115,1.042),vec2(1.115,1.134),vec2(1.115,1.224),vec2(1.115,1.316),vec2(1.115,1.406),vec2(1.115,1.498),vec2(1.115,1.588),vec2(1.115,1.680),vec2(1.115,1.772),vec2(1.115,1.862),vec2(1.145,1.944),vec2(1.183,2.025),vec2(1.200,2.115),vec2(1.194,2.207),vec2(1.165,2.292),vec2(1.114,2.368),vec2(1.047,2.428),vec2(1.029,2.511),vec2(1.004,2.599),vec2(0.958,2.676),vec2(0.893,2.741),vec2(0.813,2.786),vec2(0.726,2.809),vec2(0.685,2.887),vec2(0.627,2.958),vec2(0.553,3.010),vec2(0.467,3.042),vec2(0.378,3.050),vec2(0.325,3.116),vec2(0.259,3.180),vec2(0.179,3.220),vec2(0.089,3.235),vec2(0.000,3.223)); GARLAND(PORT,34,PORT_P)
+// end of garland rows
+// Garlands hung in swags along x between ties W apart, from tie -n to tie n. y=0 is the height of the ties, sag how deep a swag hangs, L how long the tails under the ties are.
+void festoon(vec3 p,float W,float n,float sag,float r,float L,inout vec2 o){
+  float lo=max(L+5.*r,sag+6.*r),b=bx(p+vec3(0,lo*.5-r,0),vec3(n*W+2.*r,lo*.5+r,2.5*r),0.); if(b>.25){ U(o,b,19.); return; }
+  float k=clamp(floor(p.x/W),-n,n-1.),x=p.x-(k+.5)*W,a=4.*sag/W,K=W/(4.*a),h=K*(a*sqrt(1.+a*a)+asinh(a)),N=floor(2.*h/(1.5*r)+.5),t=clamp(2.*x/W,-1.,1.)*a,w=(K*(t*sqrt(1.+t*t)+asinh(t))+h)/(2.*h)*N,i=clamp(round(w),0.,N),j=clamp(i+(w>i?1.:-1.),0.,N); vec3 Q[2];
+  for(int e=0;e<2;e++){ float g=(e==0?i:j)/N*2.*h-h,v=g/(2.*K); for(int z=0;z<3;z++)v-=(K*(v*sqrt(1.+v*v)+asinh(v))-g)/(2.*K*sqrt(1.+v*v)); Q[e]=vec3(x-v/a*W*.5,p.y+sag*(1.-v*v/(a*a)),p.z); }
+  float mid=abs(i-N*.5); U(o,two(Q[0],Q[1],r,i+k*5.,j+k*5.)*.85,mid<1.6?21.:19.);
+  { vec3 q=vec3(x,p.y+sag+r*.7,p.z); tassel(q,r*.9,21.,o); }
+  k=clamp(round(p.x/W),-n,n); vec3 q=vec3(p.x-k*W,p.y,p.z); float c=floor(L/(r*1.5)); U(o,strand(q,c*r*1.45,r)*.85,33.); tassel(q+vec3(0,c*r*1.45,0),r,33.,o); U(o,marig(q-vec3(0,0,r*.9),r*1.65,k+4.),21.);
+}
 // brass chandelier with candle lamps, centre at its main ring; r = ring radius
 vec2 chand(vec3 p,float r){
   float bd=length(p-vec3(0,.3*r,0))-2.2*r; if(bd>.6*r&&length(p.xz)>.3*r)return vec2(bd,3);
@@ -36,7 +62,7 @@ void bay(vec3 p,float ax,inout vec2 r){
   float al=b2(p.xy-vec2(0,2.88),vec2(2.62,2.90)); U(r,max(max(al,-op2),abs(p.z-.51)-.03),10.);
   float bo=b2(p.xy-vec2(0,2.88),vec2(3.0,3.28)); float rg=max(max(bo,-al),abs(p.z-.53)-.05); U(r,rg,p.y>5.78?17.:23.);
   U(r,length(vec2(al,p.z-.57))-.035,3.); U(r,length(vec2(bo,p.z-.56))-.03,3.); U(r,max(length(vec2(op2-.05,p.z-.53))-.05,-p.y),3.);
-  { float al=p.y<2.92?p.y:2.92+2.*atan(p.y-2.92,ax); U(r,max(garl(vec2(op2+.06,p.z-.44),al*sign(p.x+1e-5),.105,.082),-p.y+.9)*.8,19.); }
+  if(op<.45&&op>-.25&&p.y>.5){ GATE(vec3(ax,p.y,p.z-.36),.105,19.,6.5,r); GLIP(vec3(ax,p.y,p.z-.50),.052,34.,99.,r); tassel(vec3(ax-GATE_P[0].x,p.y-GATE_P[0].y,p.z-.36),.105,19.,r); }
   U(r,pil(vec3(ax-3.2,p.y,p.z-.66),6.2,.22),2.);
   float e=p.y-6.36; U(r,max(bx(p-vec3(0,6.36,.3),vec3(3.85,.10,1.0),.02),-1.),1.); U(r,bx(vec3(rep(ax+.2,.62),p.y-6.14,p.z-.72),vec3(.075,.16,.30),.03),2.); U(r,bx(p-vec3(0,6.50,1.28),vec3(3.87,.03,.03),.01),3.);
   if(p.y>5.6){ vec2 j=jha(p-vec3(0,7.0,.5),.70,2.); if(j.x<r.x)r=j; }
@@ -167,10 +193,11 @@ vec2 map(vec3 p){
     float ex=arch(p.xy,1.28,2.15),z=p.z+9.4;
     U(r,max(max(abs(z)-.12,-ex),b2(p.xy-vec2(0,2.6),vec2(2.6,2.6))),10.); U(r,length(vec2(ex-.06,z-.13))-.045,3.); U(r,length(vec2(ex-.24,z-.12))-.022,3.);
     U(r,bx(vec3(ax-1.95,p.y-2.4,p.z+9.),vec3(.10,2.6,.55),.02),1.);
-    vec3 l=vec3(ax-1.27,p.y-1.55,z-.10); l.xz=rot(-1.22)*l.xz; vec3 k=l-vec3(-.60,0,0); U(r,bx(k,vec3(.60,1.52,.04),.01),6.); vec2 c=vec2(k.x,repc(k.y,.74,1.)); U(r,length(vec2(abs(b2(c,vec2(.42,.27)))-.0,abs(k.z)-.045))-.022,3.); U(r,length(vec3(rep(c.x,.2),abs(abs(k.y)-.37),abs(k.z)-.05)*vec3(1,1,1.3))-.036,3.);
-    U(r,bx(p-vec3(0,2.6,-13.4),vec3(3.2,2.8,.1),0.),24.); U(r,bx(vec3(ax-3.,p.y-2.6,p.z+11.5),vec3(.1,2.8,2.),0.),10.);
+    vec3 l=vec3(ax-1.27,p.y-1.55,z-.10); l.xz=rot(-1.22)*l.xz; vec3 k=l-vec3(-.60,0,0); U(r,bx(k,vec3(.60,1.52,.04),.01),6.); vec2 c=vec2(k.x,repc(k.y,.74,1.)); U(r,length(vec2(abs(b2(c,vec2(.42,.27)))-.0,abs(k.z)-.045))-.022,3.); U(r,length(vec3(repc(c.x,.2,2.),abs(abs(k.y)-.37),abs(k.z)-.05)*vec3(1,1,1.3))-.036,3.);
+    { float e2=arch(p.xy,1.12,1.95),zz=p.z+12.9; U(r,max(bx(vec3(p.x,p.y-2.6,zz),vec3(3.2,2.8,.14),0.),-e2),10.); U(r,length(vec2(e2-.06,zz-.15))-.045,3.); U(r,length(vec2(e2-.22,zz-.14))-.020,3.); U(r,max(abs(p.z+14.6+.09*sin(p.x*9.)+.03*sin(p.x*23.))-.05,ax-3.)*.55,4.); U(r,bx(p-vec3(0,4.62,-9.98),vec3(1.3,.03,.36),0.),9.); U(r,bx(p-vec3(0,4.62,-13.8),vec3(1.2,.03,.45),0.),9.); U(r,bx(p-vec3(0,.03,-12.),vec3(.92,.025,2.9),.01),14.); U(r,length(vec2(ax-.92,p.y-.05))-.022+step(-9.1,p.z)*.0+max(p.z+9.1,0.),3.); } U(r,bx(vec3(ax-3.,p.y-2.6,p.z+11.5),vec3(.1,2.8,2.),0.),10.);
     vec3 q=p-vec3(0,2.55,-10.8); U(r,length(q*vec3(1,1.25,1))-.20,9.); U(r,length(vec2(length(q.xz)-.34,q.y))-.03,3.); vec2 b=pol(q.xz,8.,0.); U(r,length(vec3(b.x-.34,q.y-.10,b.y))-.055,9.); U(r,cy(q-vec3(0,1.2,0),.018,1.2),3.);
-    float id=round(clamp(p.x/.23,-6.,6.)); U(r,strand(vec3(p.x-id*.23,p.y-3.36+.012*id*id,p.z+8.95),.22+.055*abs(id),.075)*.8,mod(id+30.,2.)<.5?19.:21.);
+    if(ex<.5&&ex>-1.1&&p.y>.6&&abs(z-.2)<.5){ DOORW(vec3(ax,p.y,z-.20),.072,19.,6.5,r); tassel(vec3(ax-DOORW_P[0].x,p.y-DOORW_P[0].y,z-.20),.072,19.,r);
+      float id=round(clamp(p.x/.2,-5.,5.)),ia=abs(id),top=ia<.5?3.99:ia<1.5?3.72:ia<2.5?3.68:ia<3.5?3.56:ia<4.5?3.38:3.06,n=floor((top-(3.42-.045*ia*ia))/.079); vec3 s=vec3(p.x-id*.2,p.y-top,z-.17); float m=mod(ia,2.)<.5?21.:19.; U(r,strand(s,n*.0798,.055)*.8,m); s.y+=n*.0798; U(r,marig(s+vec3(0,.075,0),.042,3.),34.); U(r,length((s+vec3(0,.135,0))*vec3(1,.8,1))-.024,3.); }
   }
   if(p.z<-7.2){ U(r,max(bx(p-vec3(0,1.85,-8.95),vec3(10.,1.95,.05),0.),2.15-ax),24.); }
 #ifndef MANDAP
@@ -199,6 +226,7 @@ vec2 map(vec3 p){
   vec3 q=vec3(ax-2.0,p.y-.40,abs(p.z)-1.8); U(r,pil(q,4.05,.21),2.); { float a=atan(q.z,q.x),l=length(q.xz); float y=q.y-a/(2.*PI)*.62; if(l<.6)U(r,max(garl(vec2(l-.19,rep(y,.62)),a*.19+round(y/.62)*1.2,.055,.068),abs(q.y-2.1)-1.6)*.7,19.); }
   U(r,bx(p-vec3(0,4.57,0),vec3(2.34,.13,2.14),.02),4.); U(r,bx(vec3(p.x,abs(p.y-4.57)-.13,p.z),vec3(2.37,.022,2.17),.01),3.);
   { vec3 e=p-vec3(0,4.67,0); float a=atan(e.z,e.x); float k=(length(e/vec3(2.05,1.25,1.9)*(1.+.02*cos(a*20.)))-1.)*.9; U(r,max(k,-e.y),14.); CT=CW; vec2 d=dome(p-vec3(0,5.83,0),.30); U(r,d.x,3.); vec2 c=pol(e.xz,20.,PI/20.); U(r,max(max(abs(length(vec3(c.x/2.0,e.y/1.25,0.))-1.)*.9-.02,abs(c.y)-.018),-e.y)-.008,3.); }
+  if(p.y>4.1&&p.y<4.8){ U(r,max(garl(vec2(p.y-4.42,abs(p.z)-2.19),p.x,.045,.066),ax-2.30)*.8,19.); U(r,max(garl(vec2(p.y-4.42,ax-2.39),p.z,.045,.066),abs(p.z)-2.12)*.8,19.); }
   { float id=round(clamp(p.x/.25,-8.,8.)); vec3 s=vec3(p.x-id*.25,p.y-4.41,abs(p.z)-2.16); float l=.34+.36*abs(sin(id*PI/8.+PI*.5)); if(p.y>3.3&&p.y<4.8)U(r,strand(s,l,.062)*.8,mod(id,2.)<.5?19.:21.); 
     id=round(clamp(p.z/.25,-7.,7.)); s=vec3(ax-2.36,p.y-4.41,p.z-id*.25); if(p.y>3.3&&p.y<4.8)U(r,strand(s,.42,.062)*.8,19.); }
   { vec3 k=p-vec3(0,.41,FZ); float o1=bx(k-vec3(0,.07,0),vec3(.62,.07,.52),.015); U(r,o1,3.); U(r,max(bx(k-vec3(0,.21,0),vec3(.48,.09,.40),.015),-bx(k-vec3(0,.3,0),vec3(.36,.12,.28),0.)),1.); vec3 w=k-vec3(0,.24,0); w.xz=rot(.6)*w.xz; U(r,bx(w,vec3(.30,.03,.035),.02),6.); w.xz=rot(1.2)*w.xz; U(r,bx(w,vec3(.27,.03,.035),.02),6.); }
@@ -208,7 +236,7 @@ vec2 map(vec3 p){
   { vec3 l=vec3(rep(p.x,2.7),p.y-2.9,p.z+8.7); U(r,length(l)-.16,9.); l=vec3(ax-7.9,p.y-2.9,rep(p.z,2.7)); U(r,length(l)-.16,9.); }
 #elif VAR==1 // Lagun: rangoli, kalash and brass lamps in front of a garlanded court
   U(r,cy(p-vec3(0,.03,RGZ),1.62,.02),26.);
-  { float id=round(clamp(p.x/.40,-17.,17.)); vec3 q=vec3(p.x-id*.40,p.y-3.34,p.z+7.62); if(p.y<3.7)U(r,strand(q,.30+.55*abs(sin(id*.45)),.085)*.8,mod(id+40.,3.)<.5?21.:19.); id=round(clamp(p.z/.40,-18.,18.)); q=vec3(ax-6.85,p.y-3.34,p.z-id*.40); if(p.y<3.7)U(r,strand(q,.30+.55*abs(sin(id*.45)),.085)*.8,mod(id+40.,3.)<.5?21.:19.); }
+  if(p.y<3.8&&p.y>1.6){ festoon(vec3(ax-4.42,p.y-3.36,p.z+7.60),1.16,2.,.34,.078,.62,r); festoon(vec3(p.z-1.35,p.y-3.36,6.84-ax),1.35,6.,.38,.078,.70,r); }
   { vec3 t=p-vec3(-1.95,0,1.0); U(r,bx(t-vec3(0,.36,0),vec3(.62,.36,.5),.04),14.); U(r,bx(t-vec3(0,.70,0),vec3(.66,.03,.54),.02),3.); vec3 k=t-vec3(0,1.03,0); U(r,smin(length(k*vec3(1,1.1,1))-.31,cy(k-vec3(0,.32,0),.17,.05),.10),3.); U(r,length(vec2(length(k.xz)-.20,k.y-.38))-.035,3.); for(int i=0;i<5;i++){ float a=float(i)*1.2566+.3; vec3 lq=k-vec3(cos(a)*.22,.50,sin(a)*.22); lq.xz=rot(a)*lq.xz; lq.xy=rot(-.6)*lq.xy; U(r,(length(lq/vec3(.05,.24,.12))-1.)*.05,7.); } U(r,length((k-vec3(0,.60,0))*vec3(1,.85,1))-.18,6.); U(r,marig(k-vec3(0,.02,.33),.10,3.),19.); }
   { vec3 t=p-vec3(1.95,0,1.0); U(r,cy(t-vec3(0,.05,0),.40,.05),3.); U(r,pil(t,1.75,.13),3.); for(int i=0;i<3;i++){ float f=float(i),y=1.75-.42*f,rr=.20+.12*f; U(r,cy(t-vec3(0,y,0),rr,.03),3.); vec2 c=pol(t.xz,7.,0.); U(r,length(vec3(c.x-rr,t.y-y-.03,c.y)*vec3(1,1.5,1))-.06,3.); U(r,(length(vec3(c.x-rr,t.y-y-.13,c.y)*vec3(1.6,.8,1.6))-.045)*.6,9.); } U(r,length((t-vec3(0,1.95,0))*vec3(1,.6,1))-.10,3.); }
 #elif VAR==2 // Bhaat: patchwork canopy, gifts and a dhol
@@ -296,11 +324,12 @@ vec2 map(vec3 p){
   float ax=abs(p.x),o=way(p.xy); vec2 r=vec2(max(bx(p-vec3(0,1.86,-.10),vec3(1.60,1.87,.20),.01),-o),2.);
   float al=b2(p.xy-vec2(0,1.35),vec2(1.30,2.15)); U(r,max(max(al,-o),abs(p.z-.10)-.02),10.); U(r,length(vec2(al,p.z-.125))-.022,3.); U(r,max(max(b2(p.xy-vec2(0,1.35),vec2(1.40,2.25)),-al-.05),abs(p.z-.10)-.012),2.);
   U(r,length(vec2(o-.030,p.z-.115))-.030,3.); U(r,length(vec2(o-.20,p.z-.115))-.012,3.);
-  if(o<.35&&p.y>.9){ float an=p.y<1.95?p.y:1.95+1.12*atan(p.y-1.95,ax); U(r,garl(vec2(o-.105,p.z-.17),an*sign(p.x+1e-5),.036,.046)*.8,mod(floor(an*2.6),4.)<.5?21.:19.); }
+  if(o<.4&&o>-.2&&p.y>.5){ PORT(vec3(ax,p.y,p.z-.165),.060,19.,6.5,r); tassel(vec3(ax-PORT_P[0].x,p.y-PORT_P[0].y,p.z-.165),.060,19.,r); }
   U(r,pil(vec3(ax-1.50,p.y,p.z-.16),3.42,.105),2.);
   U(r,bx(p-vec3(0,3.52,.06),vec3(1.72,.055,.34),.012),2.); U(r,bx(p-vec3(0,3.63,.0),vec3(1.62,.065,.20),.006),17.); U(r,bx(p-vec3(0,3.71,.02),vec3(1.70,.020,.27),.006),3.); U(r,bx(vec3(repc(p.x,.17,9.),p.y-3.44,p.z-.24),vec3(.028,.045,.10),.008),2.);
   U(r,max(max(mer(vec2(p.x,p.y-3.73),.27),abs(p.z)-.05),ax-1.62),2.);
   if(p.y>3.5){ vec2 c=chh(vec3(ax-1.40,p.y-3.73,p.z),.20,1.,13.); CT=CW; if(c.x<r.x)r=c; else CW=CT; }
+  if(p.y>3.2&&p.y<3.6)U(r,max(garl(vec2(p.y-3.405,p.z-.345),p.x,.020,.036),ax-1.33)*.8,19.);
   { vec3 q=vec3(ax-1.16,p.y-3.40,p.z-.30); float i=clamp(round(q.x/.10),-1.,1.); q.x-=i*.10; if(p.y>1.9)U(r,strand(q,.78+.24*i,.040)*.8,i==0.?21.:19.); }
   { float i=clamp(round(p.x/.115),-8.,8.); vec3 q=vec3(p.x-i*.115,p.y-3.41,p.z-.36); if(p.y>2.8)U(r,strand(q,.10+.055*mod(i+20.,2.),.034)*.8,mod(i+20.,2.)<.5?19.:33.); }
   return r;

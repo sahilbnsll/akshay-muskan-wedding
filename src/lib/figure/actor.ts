@@ -81,6 +81,9 @@ export function live(a: Actor, rest: Rest, o: Look3, t: number, dt: number): See
   const wantNear = a.now.name === "walk" ? 0 : (feel.near ?? (o.mood === "glance" ? 0.85 : 0)); a.near += (wantNear - a.near) * (1 - exp(-dt * 4.2)); const own = 1 - clamp(abs(A[AT.head]) * 2.2);
   Q[AT.head] += 0.42 * e * a.near * own + o.pointer * 0.24 * (1 - a.near) + 0.035 * w(0.43) * still + a.dart[0] * 0.006; Q[AT.head + 1] += 0.018 * w(0.71, 1) + 0.01 * br; Q[AT.head + 2] += 0.02 * w(0.53, 3) * still + 0.05 * e * a.near * own;
 
+  // like good actors they stay open to the guest: the body may turn aside, the face comes along only so far, unless they are walking away
+  { const f = spot.h + a.turn + Q[8] + Q[9] + Q[AT.head], face = f - 2 * PI * Math.round(f / (2 * PI)), m = abs(face), lim = a.now.name === "walk" ? 0.58 : 0.44, k = (1 - ss(1.95, 2.75, m)) * (trip?.look ? 0.55 : 1); Q[AT.head] = clamp((Q[AT.head] - Math.sign(face) * (m - lim * Math.tanh(m / lim)) * k + 1.15) / 2.3) * 2.3 - 1.15; }
+
   // everything but the feet follows with its own weight
   if (a.fresh) { a.x.set(Q); a.v.fill(0); } const n = max(1, Math.ceil(dt / 0.009)), h = dt / n; for (let i = 0; i < N; i++) { const so = SOFT[i]; if (!so) { a.x[i] = Q[i]; continue; } const om = so[0] * 2 * PI; let x = a.x[i], v = a.v[i]; for (let k = 0; k < n; k++) { v += (om * om * (Q[i] - x) - 2 * so[1] * om * v) * h; x += v * h; } a.x[i] = x; a.v[i] = v; }
   if (busy) for (let k = 0; k < 3; k++) a.x[AT.prop + k] += (a.x[AT.L + k] - Q[AT.L + k] + a.x[AT.R + k] - Q[AT.R + k]) / 2; // what they carry stays in their hands
