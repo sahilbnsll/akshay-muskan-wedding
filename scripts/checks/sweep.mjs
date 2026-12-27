@@ -1,5 +1,5 @@
 // node sweep.mjs <port> <WxH> [reduce]  every anchor lands on its section; overflow, broken pictures, console errors and tiny taps over the whole page
-import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh,red]=process.argv,[w,h]=wh.split("x").map(Number);
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844",red]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h,reduce:!!red}); const bad=new Map();
 try{
  await b.goto("/",{settle:1500});

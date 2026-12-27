@@ -1,4 +1,4 @@
-import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh]=process.argv,[w,h]=wh.split("x").map(Number);
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844"]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h}); const posts=[]; b.on("Network.requestWillBeSent",e=>{if(e.request.url.includes("/api/rsvp"))posts.push(e.request.postData)});
 const st=()=>b.ev(`return {err:[...document.querySelectorAll('.field-error')].map(e=>e.innerText),form:document.querySelector('.form-error')?.innerText,done:!!document.querySelector('.rsvp-done'),focus:document.activeElement?.name||document.activeElement?.tagName,btn:document.querySelector('form .rbtn')?.innerText,inView:(()=>{const r=document.activeElement?.getBoundingClientRect();return r&&r.top>60&&r.bottom<innerHeight})()}`);
 try{

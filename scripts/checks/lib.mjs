@@ -43,6 +43,8 @@ export async function open({port,w=390,h=844,mobile=w<900,reduce=false,cpu=1,fre
   b.press=async(sel,o)=>{const f=await b.find(sel,o);if(!f||typeof f==="string")throw new Error("not found "+sel+" "+JSON.stringify(o||{})+" "+f);if(!f.ok)console.log("   !! covered:",sel,f.top,f.x,f.y);await b.tap(f.x,f.y);return f};
   b.shot=async(name)=>{const r=await c("Page.captureScreenshot",{format:"jpeg",quality:70});writeFileSync(`${S}/${name}.jpg`,Buffer.from(r.data,"base64"))};
   b.until=async(x,ms=8000,arg)=>{const t0=Date.now();while(Date.now()-t0<ms){let v;try{v=await b.ev(x,arg)}catch{};if(v&&!(typeof v==="string"&&v.startsWith("ERR")))return Date.now()-t0||1;await wait(100)}return 0};
+  // the doors, then the blessing card, then in
+  b.enter=async()=>{ const g=await b.find('#gate button',{scroll:false}); await b.tap(g.x,g.y); await b.until(`const e=document.querySelector('.inv-enter button,button.inv-enter');return !!e&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&+getComputedStyle(e.closest('.inv-enter')??e).opacity>.9`,9000); await wait(500); const t=await b.find('.inv-enter button,button.inv-enter',{scroll:false}); await b.tap(t.x,t.y); return b.until(`return !document.getElementById('gate')`,9000)};
   return b;
 }
 let n=0,f=0; export const ok=(name,v,extra="")=>{v?n++:f++;console.log((v?"PASS ":"FAIL ")+name+(extra!==""?"  ["+extra+"]":""))}; export const done=()=>console.log(`-- ${n} pass, ${f} fail`);

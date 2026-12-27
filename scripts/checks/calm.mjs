@@ -1,7 +1,7 @@
 // reduced motion + music + countdown. node calm.mjs <port> <WxH> [paths,comma separated]   (BASE=http://localhost:3055 to use the copy)
-import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh,paths="/,/story,/celebrations,/gallery,/rsvp"]=process.argv,[w,h]=wh.split("x").map(Number);
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844",paths="/"]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h,reduce:true}); try{
- await b.goto("/",{entered:false,settle:1500}); let f=await b.find("#gate button",{scroll:false}); ok("gate shown, button on top",f?.ok,f?.text); await b.tap(f.x,f.y); const t=await b.until(`return !document.getElementById('gate')`,5000); ok("gate opens at once",t>0&&t<1500,t+"ms"); if(b.mobile)await b.drag(w/2,h*.8,w/2,h*.3,10);else await b.wheel(w/2,h/2,500); await wait(500); ok("page scrolls",await b.ev(`return scrollY>50`));
+ await b.goto("/",{entered:false,settle:1500}); let f=await b.find("#gate button",{scroll:false}); ok("gate shown, button on top",f?.ok,f?.text); const t=await b.enter(); ok("gate opens at once",t>0&&t<1500,t+"ms"); if(b.mobile)await b.drag(w/2,h*.8,w/2,h*.3,10);else await b.wheel(w/2,h/2,500); await wait(500); ok("page scrolls",await b.ev(`return scrollY>50`));
  for(const p of paths.split(",")){ await b.goto(p,{settle:1500});
   const r=await b.ev(`const w=ms=>new Promise(r=>setTimeout(r,ms));for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight*.8){scrollTo(0,y);await w(60)}
    const hid=[...document.querySelectorAll('main h1,main h2,main h3,main p,main a,main button,main img,main li')].filter(e=>{if(e.closest('dialog,.sr-only,.cs-title,.cs-act,[aria-hidden],.hp'))return false;for(let q=e;q&&q!==document.body;q=q.parentElement){const s=getComputedStyle(q);if(+s.opacity<.05||s.visibility==='hidden')return true}return false}).map(e=>(e.innerText||e.className||e.src||e.tagName).toString().slice(0,40));

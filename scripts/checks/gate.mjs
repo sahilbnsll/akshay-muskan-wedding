@@ -1,4 +1,4 @@
-import {open,ok,done,wait} from "./lib.mjs"; const [,,port,wh]=process.argv,[w,h]=wh.split("x").map(Number);
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844"]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h}); try{
  await b.goto("/",{entered:false,settle:3500});
  const st=()=>b.ev(`const g=document.getElementById('gate');return {gate:!!g&&g.checkVisibility({visibilityProperty:true}),cls:g?.className,locked:document.documentElement.classList.contains('locked'),inert:document.querySelectorAll('[inert]').length,y:scrollY,seen:sessionStorage.getItem('palace:entered'),focus:document.activeElement?.id||document.activeElement?.tagName}`);

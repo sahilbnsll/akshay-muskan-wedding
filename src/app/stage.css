@@ -55,3 +55,5 @@
 /* Scenes painted ahead of time (journey/Rehearsal.tsx): a thumbnail nobody can see. */
 .rehearsal { position: fixed; left: 0; top: 0; width: 100vw; height: 100svh; transform: scale(.04); transform-origin: 0 0; opacity: .012; overflow: hidden; pointer-events: none; z-index: 60; contain: strict; }
 .rehearsal, .rehearsal * { animation: none !important; transition: none !important; } .rehearsal * { visibility: visible !important; opacity: 1 !important; }
+/* Without movement the films are single pictures, so their edges melt into the rooms before and after them. */
+@media (prefers-reduced-motion: reduce) { #venue .film-scene { -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); } #home .film-scene { -webkit-mask: linear-gradient(#000 84%, transparent); mask: linear-gradient(#000 84%, transparent); } }

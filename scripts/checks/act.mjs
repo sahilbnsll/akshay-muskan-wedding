@@ -1,4 +1,4 @@
-import {open,ok,done,wait,S} from "./lib.mjs"; import {readdirSync,readFileSync,rmSync,mkdirSync} from "node:fs"; const [,,port,wh,ids]=process.argv,[w,h]=wh.split("x").map(Number);
+import {open,ok,done,wait,S} from "./lib.mjs"; import {readdirSync,readFileSync,rmSync,mkdirSync} from "node:fs"; const [,,port="9752",wh="390x844",ids]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h}); const dl=`${S}/dl${port}`; try{rmSync(dl,{recursive:true})}catch{} mkdirSync(dl); await b.c("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:dl.replaceAll("/","\\"),eventsEnabled:true});
 try{
  for(const id of ids.split(",")){ await b.goto("/#"+id,{settle:3000}); const sel=`#${id} .cs-act .rbtn`;
