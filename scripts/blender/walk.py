@@ -45,5 +45,7 @@ cam = bpy.data.cameras.new("cam"); co = link(bpy.data.objects.new("cam", cam)); 
 for i in range(a0, a1 + 1, step):
     f = f"{OUT}/{SHAPE}-{i:03d}.png"
     if os.path.exists(f): continue
+    still = i in (0, len(F["at"]) - 1); S_.render.resolution_percentage = 100 if still else 70 # what stands still on the page is painted in full; in motion a smaller picture looks the same
+    if ENGINE != "eevee": S_.cycles.samples = SPP if still else max(8, round(SPP * .7)); S_.cycles.adaptive_threshold = .06 if still else .09
     ex, ey, ez, lx, ly, lz, zw, zt = F["cam"][i]; z = zt if tall else zw; dx, dy, dz = lx - ex, ly - ey, lz - ez; co.location = (ex, -ez, ey); co.rotation_euler = (PI / 2, 0, math.atan2(-dx, -dz)); cam.angle_y = 2 * math.atan(z); cam.shift_y = dy / math.hypot(dx, dz) / (2 * z); t = time.time(); S_.render.filepath = f; bpy.ops.render.render(write_still=True); print("FRAME", SHAPE, i, round(time.time() - t, 1), flush=True)
 print("WALK_DONE", SHAPE)

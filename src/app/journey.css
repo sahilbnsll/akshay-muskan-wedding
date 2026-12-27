@@ -4,8 +4,8 @@
 .journey-stage { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; pointer-events: none; }
 .js-layer { position: absolute; inset: 0; }
 .js-layer > .scenery { transform-origin: 50% 62%; will-change: transform; } /* it grows with the scroll: the picture is painted once and then only moved */
-.js-veil { position: absolute; inset: 0; background: linear-gradient(#fff0d077, #fff0d033 45%, #f8d9a755); }
-.js-dark > .js-veil { background: linear-gradient(#1d0a1ca6, #2a0d1e55 45%, #1d0a1c99); }
+.js-veil { position: absolute; inset: 0; background: linear-gradient(#fff0d040, #fff0d014 45%, #f8d9a72e); }
+.js-dark > .js-veil { background: linear-gradient(#1d0a1c80, #2a0d1e33 45%, #1d0a1c80); }
 .js-layer[data-layer*=":"] > .js-veil { display: none; }
 .js-layer[data-layer="resort:first"] > .js-veil { display: block; background: #35070f; opacity: .34; } /* the same dusk the film begins with */
 .js-dim { position: absolute; inset: 0; background: #35070f; opacity: 0; will-change: opacity; }

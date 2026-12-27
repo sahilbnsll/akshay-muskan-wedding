@@ -111,7 +111,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Good food, warm wishes and a hall full of everyone we love.",
     date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Your most elegant, with a little sparkle",
     outfits: { groom: "a midnight-blue sherwani embroidered in antique gold", bride: "a champagne lehenga deepening to rose, with a rose blouse" },
-    colors: { accent: "#8a5a12", deep: "#2b1530", glow: "#ffd68f" }, ...assets("reception"), floor: { tall: 13.5, wide: 7 },
+    colors: { accent: "#8a5a12", deep: "#2b1530", glow: "#ffd68f" }, ...assets("reception"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "confetti", label: "Throw confetti" }, petals: "gold",
   },
 ];
