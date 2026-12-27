@@ -1,4 +1,4 @@
-// How soon each ceremony's room and clothes are there on mobile data: BASE=… node rooms-load.mjs <port> [KB per second] [ms to stay in each room] [light|dark]
+// How soon each ceremony's room and clothes are there on mobile data: BASE=… node rooms-load.mjs <port> [KB per second] [ms to stay in each room] [day|evening]
 // Walks down the page the way a guest does, so everything that queues ahead of the rooms is on the line too.
 import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9790",kb="400",stay="2500",tone]=process.argv;
 const b=await open({port:+port,w:390,h:760}); const at={},kind={}; let t0=Date.now();

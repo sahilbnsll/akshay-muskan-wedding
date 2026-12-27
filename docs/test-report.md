@@ -42,7 +42,7 @@ What made the difference: the silk between two rooms is one finished picture, re
 | Wishes, with a pretend store: refused, sending, saved, on the wall once | phone, tablet | passed; one later repeat on the phone size did not finish, because the pretend store did not answer. To be tested again with the real database |
 | Reduced motion | 390x664 | pass |
 | Music | 390x664 | plays, stops, plays again. On a busy computer the test may look too early |
-| Rooms and clothes on mobile data (`rooms-load.mjs`, 2.5 s in each room) | 390x760 | 400 KB/s: all seven there. 200 KB/s: some arrive late, a soft copy of the room stands in |
+| Rooms and clothes on mobile data (`rooms-load.mjs`, 2.5 s in each room) | 390x760, on the live address, daylight and evening | 400 KB/s: all seven there, no errors. 200 KB/s: rooms and clothes can be up to about ten seconds late for a guest who hurries down the page; until then a soft copy of the room stands in and the couple keep their earlier clothes on |
 
 The last line was added after the live site showed empty rooms on phones: the walk film and the moving figures were ahead of the rooms in the queue. Test loading on the live address, a copy on the same computer is too fast to show it.
 
