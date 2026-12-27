@@ -39,11 +39,11 @@ What made the difference: the silk between two rooms is one finished picture, re
 | Both relatives in sight in every ceremony | 390x844 and wide | pass |
 | Flowers round every board; turning a tablet; changing the language | phone, tablet | pass |
 | Hindi: nothing left in English, every line fits, English comes back | phone, tablet | pass. The strip of ceremonies runs over the edge on purpose, it can be swiped |
-| Wishes: refused, sending, saved, on the wall once | phone, tablet | pass |
+| Wishes, with a pretend store: refused, sending, saved, on the wall once | phone, tablet | passed; one later repeat on the phone size did not finish, because the pretend store did not answer. To be tested again with the real database |
 | Reduced motion | 390x664 | pass |
 | Music | 390x664 | plays, stops, plays again. On a busy computer the test may look too early |
 
-Not tested: Safari and iPhones, the real Google Sheet for wishes, the site at its final address.
+Not tested: Safari and iPhones, the real database for wishes (the couple sets it up), the site at its final address.
 
 ## The audit
 
