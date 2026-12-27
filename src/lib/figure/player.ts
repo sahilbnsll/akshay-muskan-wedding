@@ -6,10 +6,18 @@ import { gsap, stage } from "../motion";
 import type { Puppet } from "../puppet";
 /** Draws everyone on the page with one hidden WebGL canvas. Loaded only once the first of them is about to be seen. */
 type Engine = { gl: WebGL2RenderingContext; el: HTMLCanvasElement; st: Studio };
-let engine: Engine | null = null, last = 0, pace = 16.7, fine = 1, calmFor = 0; const small = innerWidth < 820 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
+let engine: Engine | null = null, last = 0, pace = 16.7, fine = 1, rest = 200, trial: { from: number; pace: number; down: boolean } | null = null; const small = innerWidth < 820 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
 const figures = new Map<string, Figure | null>(), heads = new Map<Who, Head | null>(); let everyone: Set<Puppet>;
 const life = new WeakMap<Puppet, Actor>();
 const TILT = 0.1;
+/** The very first drawing of an outfit takes a computer a moment. It is spent while the guest is reading, not while they scroll towards the ceremony. */
+const fresh = new Set<Figure>(), ahead: [Look, Who][] = [["haldi-sit", "groom"], ["haldi-sit", "bride"]]; let wasY = 0, quiet = 0;
+function prepare(st: Studio, ms: number) {
+  if (scrollY !== wasY || !stage.opened) { wasY = scrollY; quiet = ms; return; } if (ms - quiet < 700) return;
+  const f = [...fresh].find((x) => x.prog.ready()), h = f && head(f.who); if (!f && ahead.length && ms - quiet > 1500) { figure(...ahead.shift()!); return; } if (!f || !h || !headReady(st)) return;
+  const v = live(actor(f.look, f.who, 0), f.rest, { mood: "idle", dir: 1, haldi: 0, pointer: 0, trip: null, tilt: TILT }, 0, 0.016);
+  if (draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: -2, y: 0, w: 4, h: 6, tilt: TILT }, W: 8, H: 8, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) { fresh.delete(f); quiet = ms - 450; }
+}
 
 export function begin(all: Set<Puppet>): boolean {
   everyone = all; const el = document.createElement("canvas"), gl = el.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return false;
@@ -19,7 +27,7 @@ export function begin(all: Set<Puppet>): boolean {
 }
 function figure(look: Look, who: Who): Figure | null {
   const key = `${look}-${who}`, had = figures.get(key); if (had !== undefined) return had?.prog.ready() ? had : null; if (!engine) return null;
-  figures.set(key, null); loadFigure(engine.st, look, who, small).then((f) => figures.set(key, f), () => setTimeout(() => figures.delete(key), 6000)); return null;
+  figures.set(key, null); loadFigure(engine.st, look, who, small).then((f) => { figures.set(key, f); fresh.add(f); }, () => setTimeout(() => figures.delete(key), 6000)); return null;
 }
 function head(who: Who): Head | null {
   const had = heads.get(who); if (had !== undefined) return had; if (!engine) return null;
@@ -43,11 +51,18 @@ function frame(ms: number) {
     const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
     const own = trip?.from, tilt = own?.tilt ?? TILT, z = v.spot.z, from: [number, number, number] | undefined = own && [own.x, -Math.sin(tilt) * z, own.far - Math.cos(tilt) * z];
     if (el.width < W || el.height < H) { el.width = Math.max(el.width, W); el.height = Math.max(el.height, H); }
-    if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) continue;
+    if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) continue; fresh.delete(f);
     const c = p.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = p.ink ?? (p.ink = c.getContext("2d")!); g.globalCompositeOperation = "copy"; g.drawImage(el, 0, el.height - H, W, H, 0, 0, W, H); busy++;
     const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; c.parentElement?.style.setProperty("--air", String(air)); }
     if (!p.drawn) { p.drawn = true; p.onFirstFrame(); }
   }
-  // Where a device cannot keep up, the picture gets a little coarser before it ever gets slower.
-  if (busy && gap < 120) { pace += (gap - pace) * 0.04; if (++calmFor > 50) { if (pace > 21 && fine > 0.6) { fine = Math.max(0.6, fine * 0.88); calmFor = 0; } } }
+  if (busy && gap < 120) tune(gap);
+  prepare(st, ms);
+}
+/** Where a device cannot keep up, they get a little coarser, but only if that really helps: often it is something else that is slow. They get their sharpness back as soon as there is room for it. */
+function tune(gap: number) {
+  pace += (gap - pace) * 0.05; if (rest-- > 0) return;
+  if (trial) { const worse = trial.down ? pace > trial.pace * 0.88 : pace > trial.pace * 1.15 && pace > 19; if (worse) { fine = trial.from; rest = 900; } else rest = trial.down ? 60 : 200; trial = null; }
+  else if (pace > 23 && fine > 0.6) { trial = { from: fine, pace, down: true }; fine = Math.max(0.6, fine * 0.8); rest = 50; }
+  else if (pace < 18.5 && fine < 1) { trial = { from: fine, pace, down: false }; fine = Math.min(1, fine * 1.25); rest = 60; }
 }

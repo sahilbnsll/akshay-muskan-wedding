@@ -123,7 +123,7 @@ export function CelebrationStage() {
 
       if (moved) { halt(); L.at = n; setAt(n); setRounds(0); setSmeared(false); setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
       L.covered = t > 0.4 && t < 0.6;
-      wear(n, SITS.has(EV[n].id) && !walk.current && (L.ride ? n === L.ride.from && L.seated && t === 0 : t === 0 && m > 0.55), moved);
+      wear(n, SITS.has(EV[n].id) && !walk.current && (L.ride ? n === L.ride.from && L.seated && t === 0 : t === 0 && m > 0.3), moved);
 
       // ── the camera: aside and closer on a wide screen, down to the details on a phone ──
       const zoom = !side && wide ? 1 + (ZOOM - 1) * m : 1;

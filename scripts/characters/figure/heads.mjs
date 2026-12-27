@@ -1,6 +1,7 @@
 /** Models the two heads:  node scripts/characters/figure/heads.mjs look <out.jpg> [groom|bride]   shows them from all sides
  *                         node scripts/characters/figure/heads.mjs                                 writes them for the page */
-import http from "node:http"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import zlib from "node:zlib"; import { spawn } from "node:child_process"; import sharp from "sharp"; import { maps, curls } from "./headmaps.mjs";
+import { finishHead } from "./slim.mjs";
+import http from "node:http"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import sharp from "sharp"; import { maps, curls } from "./headmaps.mjs";
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1")).replace(/%20/g, " "), look = process.argv[2] === "look", out = process.argv[3], whos = (look ? process.argv[4] : process.argv[2])?.split(",") ?? ["groom", "bride"], data = {}; for (const w of whos) data[w] = await maps(w); const cur = curls(), OUT = "public/assets/characters/figure", shots = {};
 let ed; const srv = http.createServer(async (rq, rs) => {
   const u = new URL(rq.url, "http://x"), g = (k) => u.searchParams.get(k), ch = []; for await (const c of rq) ch.push(c); const b = Buffer.concat(ch), d = data[g("w")];
@@ -8,7 +9,7 @@ let ed; const srv = http.createServer(async (rq, rs) => {
   if (u.pathname === "/job") return rs.end(JSON.stringify({ look, whos: whos.map((w) => ({ who: w, box: data[w].box, W: data[w].W, H: data[w].H, aw: data[w].aw, ah: data[w].ah })), curls: cur })); if (u.pathname === "/glsl") return rs.end(`#version 300 es\n#define WHO ${g("w") === "groom" ? 0 : 1}\n` + fs.readFileSync(path.join(here, "head.glsl"), "utf8"));
   if (u.pathname === "/heads-mesh.js") return rs.setHeader("content-type", "text/javascript").end(fs.readFileSync(path.join(here, "heads-mesh.js"))); if (u.pathname === "/map") return rs.end(Buffer.from(d.map.buffer)); if (u.pathname === "/art") return rs.end(d.art); if (u.pathname === "/say") { console.log(b.toString()); return rs.end(); }
   if (u.pathname === "/shot") { const w = +g("cw"), h = +g("ch"), o = Buffer.alloc(b.length); for (let y = 0; y < h; y++) b.copy(o, y * w * 4, (h - 1 - y) * w * 4, (h - y) * w * 4); (shots[g("w")] ??= []).push({ name: g("n"), w, h, o }); return rs.end(); }
-  if (u.pathname === "/mesh") { const z = zlib.gzipSync(b, { level: 9 }); fs.writeFileSync(`${OUT}/${g("w")}-head.bin`, z); console.log(g("w"), "mesh", b.length >> 10, "KB, packed", z.length >> 10); return rs.end(); }
+  if (u.pathname === "/mesh") { console.log(finishHead(b, g("w"), OUT)); return rs.end(); }
   rs.end(); if (u.pathname === "/end") { ed.kill(); srv.close(); await finish(); process.exit(0); }
 }).listen(0, "127.0.0.1", () => { ed = spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--use-angle=" + (process.env.ANGLE ?? "vulkan"), "--ignore-gpu-blocklist", "--disable-gpu-watchdog", `--user-data-dir=${os.tmpdir()}/heads-${process.env.LANE ?? "a"}`, `http://127.0.0.1:${srv.address().port}/`], { stdio: "ignore" }); });
 setTimeout(() => { console.log("gave up"); ed?.kill(); process.exit(1); }, 9 * 60000);

@@ -1,6 +1,7 @@
 import { ArrivalPalaceScroll } from "@/components/ui/arrival-palace-scroll";
 import { ResortScrollHero } from "@/components/ui/resort-scroll-hero";
 import { Journey } from "@/components/journey/Journey";
+import { Rehearsal } from "@/components/journey/Rehearsal";
 import { CelebrationStage } from "@/components/sections/CelebrationStage";
 import { Farewell } from "@/components/sections/Farewell";
 import { Gate } from "@/components/sections/Gate";
@@ -29,6 +30,7 @@ export default function Home() {
         <PalaceRSVPForm />
         <Farewell />
       </Journey>
+      <Rehearsal />
     </>
   );
 }

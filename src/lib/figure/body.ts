@@ -6,7 +6,13 @@ import { BONES, restOf, type Built, type Rest, type V3 } from "./rig";
 export const RING = 16;
 const HEADER = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;\n";
 /** Skinning, and cloth that hangs from the waist: sixteen points around the hem say how far it has swung there. */
-const SKIN = `layout(location=0) in vec3 P; layout(location=1) in vec4 Nh; layout(location=2) in vec2 M; layout(location=3) in vec4 Bo; layout(location=4) in vec4 We; uniform sampler2D BT; uniform float lift;
+/** Everything arrives as fractions of its type: Windows would otherwise build the whole program a second time at the first drawing, and stand still while it does. */
+const SKIN = `layout(location=0) in vec4 P_; layout(location=1) in vec4 Nh_; layout(location=2) in vec4 M_; layout(location=3) in vec4 Bo_; layout(location=4) in vec4 We;
+#define P (P_.xyz*32767.)
+#define Nh (Nh_*127.)
+#define M (M_.xy*255.)
+#define Bo (Bo_*255.)
+ uniform sampler2D BT; uniform float lift;
 vec3 hem(int k){ return texelFetch(BT,ivec2(0,${BONES}+(k+${RING * 2})%${RING}),0).xyz; }
 vec3 swing(vec3 p,float h){ if(h<.004)return vec3(0); float f=atan(p.x,p.z)/6.2831853*${RING}.; int k=int(floor(f)); float t=f-float(k); vec3 a=hem(k-1),b=hem(k),c=hem(k+1),d=hem(k+2); return (b+.5*t*(c-a+t*(2.*a-5.*b+4.*c-d+t*(3.*(b-c)+d-a))))*pow(h,1.55); }
 uniform vec4 leg[6]; // hip, knee and ankle of both legs, with how thick the cloth keeps clear of them
@@ -45,7 +51,7 @@ export function program(gl: WebGL2RenderingContext, vs: string, fs: string): Pro
   gl.linkProgram(p); let state = 0; const u: Prog["u"] = {};
   return { p, u, ready: () => { if (state) return state > 0; if (ext && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) return false; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { state = -1; if (!gl.isContextLost()) console.warn("figure:", sh.map((o) => gl.getShaderInfoLog(o)).join(" ").slice(0, 600), gl.getProgramInfoLog(p)); return false; } for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i)!.name; u[n.replace("[0]", "")] = gl.getUniformLocation(p, n); } state = 1; return true; } };
 }
-export type Figure = { look: Look; who: Who; rest: Rest; HP: Float32Array; vao: WebGLVertexArrayObject; count: number; prog: Prog; drop: () => void };
+export type Figure = { look: Look; who: Who; rest: Rest; HP: Float32Array; vao: WebGLVertexArrayObject; count: number; /** Triangles that cast the shadow, after the others. */ dark: number; prog: Prog; drop: () => void };
 const DIR = "/assets/characters/figure/";
 let helper: Worker | null | undefined; const asked = new Map<number, [(m: ReturnType<typeof unpack>) => void, (e: Error) => void]>(); let ask = 0;
 function fetchFigure(path: string): Promise<ReturnType<typeof unpack>> {
@@ -65,9 +71,9 @@ export function studio(gl: WebGL2RenderingContext, small: boolean): Studio {
 export async function loadFigure(st: Studio, look: Look, who: Who, small = false): Promise<Figure> {
   const { gl } = st, w = WARDROBE[look][who], kind = who + (w.sits ? "-sits" : ""), prog = st.paints.get(kind) ?? program(gl, VERT, HEADER + `#define WHO ${who === "groom" ? 0 : 1}\n${w.sits ? "#define SIT 2.56\n" : ""}` + "uniform vec4 V; uniform sampler2DArray T; uniform vec3 J[23]; uniform vec4 HP[4]; uniform vec3 C[8];\n" + PAINT + SHADE); st.paints.set(kind, prog);
   const m = await fetchFigure(`${DIR}${look}-${who}${small ? "-s" : ""}.bin`), vao = gl.createVertexArray()!, bufs: WebGLBuffer[] = []; gl.bindVertexArray(vao);
-  ([[m.pos, 3, gl.SHORT, false], [m.nor, 4, gl.BYTE, false], [m.mat, 2, gl.UNSIGNED_BYTE, false], [m.bo, 4, gl.UNSIGNED_BYTE, false], [m.we, 4, gl.UNSIGNED_BYTE, true]] as const).forEach(([a, n, t, norm], i) => { const b = gl.createBuffer()!; bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, norm, 0, 0); });
+  ([[m.pos, gl.SHORT], [m.nor, gl.BYTE], [m.mat, gl.UNSIGNED_BYTE], [m.bo, gl.UNSIGNED_BYTE], [m.we, gl.UNSIGNED_BYTE]] as const).forEach(([a, t], i) => { const b = gl.createBuffer()!; bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, t, true, 0, 0); });
   const ib = gl.createBuffer()!; bufs.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
-  const J = m.info.slice(0, 69), HP = m.info.slice(69, 85); return { look, who, rest: restOf(who, J, HP, m.info[85]), HP, vao, count: m.idx.length, prog, drop: () => { bufs.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(vao); } };
+  const J = m.info.slice(0, 69), HP = m.info.slice(69, 85); return { look, who, rest: restOf(who, J, HP, m.info[85]), HP, vao, count: m.body, dark: m.idx.length - m.body, prog, drop: () => { bufs.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(vao); } };
 }
 /** Camera: x and y in units on the plane through the figure, seen from a little above and far enough away to look natural. */
 export type View = { x: number; y: number; w: number; h: number; /** How far down the camera looks. */ tilt: number };
@@ -90,7 +96,7 @@ export function draw(st: Studio, s: Shot): boolean {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.bones); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 3, 64, gl.RGBA, gl.FLOAT, data);
   const lg = new Float32Array(24); if (!fig.rest.seat) for (const i of [0, 1]) { const r = fig.who === "groom" ? [0.4, 0.5, 0.4] : [0.3, 0.38, 0.3]; [built.hips[i], built.knees[i], built.ankles[i]].forEach((v, k) => lg.set([...v, r[k]], (i * 3 + k) * 4)); }
   const { VP, eye } = camera(s.view, s.from), SM = sun(s.at[0], s.at[1] + 3.7, s.at[2]); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, st.shadowFb); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 6); gl.useProgram(st.dark.p); gl.uniform1i(st.dark.u.BT, 0); gl.uniform4fv(st.dark.u.leg, lg); gl.uniformMatrix4fv(st.dark.u.SM, false, SM); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.count, gl.UNSIGNED_INT, 0); s.head?.("shadow", VP, eye, SM); gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, st.shadowFb); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 6); gl.useProgram(st.dark.p); gl.uniform1i(st.dark.u.BT, 0); gl.uniform4fv(st.dark.u.leg, lg); gl.uniformMatrix4fv(st.dark.u.SM, false, SM); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.dark, gl.UNSIGNED_INT, fig.count * 4); s.head?.("shadow", VP, eye, SM); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, s.W, s.H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, s.W, s.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const { p, u } = fig.prog; gl.useProgram(p); gl.uniform4fv(u.leg, lg); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, st.thread); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, st.shadow); gl.uniform1i(u.BT, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.SH, 2); gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform3fv(u.eye, eye); gl.uniform4f(u.V, 0, 0, s.view.h / s.H, 0); gl.uniform3fv(u.J, fig.rest.J); if (u.HP) gl.uniform4fv(u.HP, fig.HP); gl.uniform3fv(u.C, WARDROBE[fig.look][fig.who].c); gl.uniform4fv(u.O, WARDROBE[fig.look][fig.who].o);
   const mid = (a: V3, b: V3): number[] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; gl.uniform4fv(u.occ, [0, 1].flatMap((i) => [...built.wrists[i], 0.34, ...mid(built.wrists[i], built.elbows[i]), 0.34])); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.count, gl.UNSIGNED_INT, 0); s.head?.("colour", VP, eye, SM); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); return true;
