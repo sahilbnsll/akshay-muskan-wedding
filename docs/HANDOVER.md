@@ -44,6 +44,7 @@ Everything on the list is built and on `master`.
 | 6 | Two places to find us, with directions and travel. The page with the turning resort model and its photographs was taken out at the couple's wish: do not bring it back | `sections/VenueRooms.tsx`, `rooms/PlacePanel.tsx`, `rooms/Tickets.tsx` |
 | 7 | Story, gallery, guest guide, farewell | `src/components/sections`, `src/components/rooms` |
 | 7b | The letter for wishes and the wishing wall with its pages | `sections/WishLetter.tsx`, `sections/WishWall.tsx`, `src/lib/wishes.ts`, `src/lib/wishStore.ts`, `src/app/api/wishes` |
+| 7c | Our Families: twelve relatives in six arches, each with their own face, wedding outfit and way of moving. Names and relations are in `wedding.ts` (`family`) | `sections/Families.tsx`, faces and hair in `scripts/characters/family`, outfits in `FAMILY` in `scripts/characters/studio/looks.mjs`, movements in `figure/cast.ts`, Komal with Avyukt in `figure/cradle.ts` and `figure/child.ts` |
 | 8 | Rehearsal: a graphics chip needs a moment the first time it paints something new. While the doors are still shut, every kind of painting is practised once, out of sight, so scrolling never stops for it | `journey/Rehearsal.tsx` |
 
 What only the couple can add (times, Lagan's date, Skyzza's address, their story, photos, a place to keep the wishes, hosting) is the checklist in `README.md`.
@@ -51,6 +52,7 @@ What only the couple can add (times, Lagan's date, Skyzza's address, their story
 ### Good to know before changing something
 
 - **The family's customs.** The spelling is Lagan. The Baraat comes after the Phere and before the Reception, and its place is not known yet. In the Phere, Muskan leads four rounds and Akshay the last three (`firstLead` in `weddingEvents.ts`; some families do 3 and 4), their clothes are tied, and at the end she sits at his left. No garland on their backs.
+- **The relatives.** The couple sent a picture, name and relation for each; nobody is invented. Avyukt is five months old, wears what he wears in his picture, and is always in Komal's arms, who stands beside Avdesh. A new relative: add them to `scripts/characters/family/people.mjs` and `FAMILY`, run `family/faces.mjs`, `figure/heads.mjs <name>`, `figure/paint.mjs`, `figure/bake.mjs <name>` and, with the site running, `figure/stills.mjs <name>`.
 - **Movements are cast, not random.** No two parts of the page share a routine: give a new section a `role` in `figure/cast.ts`. Dances count in beats, not seconds, so they stay with the dhol. To look at one movement, copy `scripts/characters/figure/preview.tsx` to `src/app/zz-player/page.tsx` and open `/zz-player?look=baraat&who=groom&act=nagin&n=8&to=5` (git ignores that folder).
 
 - **Phones come first.** A phone's own bars take 100 to 180 px, so look at short screens too: 360x560, 375x553, 390x664, 412x732 and 430x740.

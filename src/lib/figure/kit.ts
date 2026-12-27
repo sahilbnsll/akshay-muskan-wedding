@@ -30,6 +30,8 @@ export const M = {
   brow: hand([0.72, 6.72, 1.36], [1, -0.6, 0.1], [-0.92, 0.36, -0.05], [0, -0.2, -1], [0.15, 0, 0]), lapel: hand([0.56, 5.3, 0.84], [1, -0.6, -0.2], [-0.3, 0.9, 0.1], [0, -0.1, -1], [0.62, 0, 0.7]), front: hand([1.06, 5.12, 1.24], [0.9, -0.9, -0.2], [0.1, 0.7, 0.7], [-0.2, 0.7, -0.6], [0.2, 0.35, 0]),
 };
 export const F = {
+  // the arm right round a baby's tummy, and the hand under his other side
+  cuddle: hand([0.2, 4.26, 1.12], [1, -0.7, -0.1], [-0.97, -0.1, 0.12], [0, 0.1, -1], [0.24, 0.12, 0]), round: hand([0.46, 4.16, 0.98], [1, -0.4, -0.3], [-0.9, -0.12, 0.34], [-0.1, 0.5, -0.85], [0.28, 0.12, 0]),
   hang: hand([1.02, 4.06, 0.42], [0.7, 0, -1], [0.3, -1, 0.2], [-0.8, 0, 0.5], [0.3, 0.2, 0.25]), skirt: hand([1.08, 3.95, 0.5], [0.8, 0, -1], [0.45, -0.9, 0.15], [-0.7, -0.2, 0.4], [0.5, 0.1, 0.8]), clasp: hand([0.28, 4.5, 0.86], [1, -0.2, -0.25], [-1, -0.22, 0.16], [0, 0.2, -1], [0.28, 0, 0]),
   namaste: hand([0.112, 4.9, 0.8], [1, -0.4, 0], [-0.05, 1, 0.1], [-1, 0, 0], [0, 0, 0]), welcome: hand([1.4, 4.56, 0.82], [0.5, -1, -0.4], [0.7, 0.05, 0.6], [-0.2, 0.9, 0.4], [0.1, 0.35, 0.1]), wave: hand([1.62, 6.55, 0.7], [0.8, -0.9, 0], [0.18, 1, 0.05], [0, -0.04, 1], [0.04, 0.6, 0]),
   up: hand([1.46, 7.05, 0.6], [1, -0.6, -0.1], [-0.2, 1, 0.15], [-0.1, 0.1, 1], [0.12, 0.7, 1]), side: hand([1.85, 5.3, 0.5], [0.3, -1, -0.2], [0.95, 0.35, 0.15], [-0.25, 0.4, 0.9], [0.1, 0.6, 0.8]), hip: hand([0.74, 4.36, 0.34], [1, 0.2, -0.15], [-0.6, -0.7, 0.25], [-0.7, 0.4, -0.3], [0.3, 0.2, 0]),
@@ -43,12 +45,12 @@ export const pair = (e: number, near: Hand, far: Hand): Patch => ({ ...on(e, nea
 const FEET: Record<Who, { fL: Foot; fR: Foot }> = { groom: { fL: { a: [-0.44, 0.4, 0.05], yaw: -0.3, pitch: 0, toe: 0 }, fR: { a: [0.44, 0.4, 0.05], yaw: 0.3, pitch: 0, toe: 0 } }, bride: { fL: { a: [-0.24, 0.4, 0.05], yaw: -0.3, pitch: 0, toe: 0 }, fR: { a: [0.24, 0.4, 0.05], yaw: 0.3, pitch: 0, toe: 0 } } };
 export const seated = (look: Look) => look.endsWith("-sit"), ceremony = (look: Look) => look.replace("-sit", "") as Look;
 /** Both her hands are busy: the aarti plate, or the bowl of turmeric. */
-export const carries = (look: Look, who: Who) => who === "bride" && (look === "lagan" || look === "komal-sit" || ceremony(look) === "haldi");
+export const carries = (look: Look, who: Who) => who === "bride" && (look === "lagan" || look === "komal" || ceremony(look) === "haldi");
 
 /** How somebody stands (or sits) in an outfit when nothing in particular is going on. */
 export function base(look: Look, who: Who): Body {
   const g = who === "groom", sit = seated(look), L = ceremony(look), h = !g && L === "lagan" ? F.thali : !g && L === "haldi" ? F.bowl : L === "phera" && sit ? (g ? M : F).namaste : sit ? (g ? M.knee : F.lap) : g ? M.hang : F.clasp;
-  return { hip: [0, -0.02, 0], che: [0, -0.02, 0], lean: 0, roll: 0, hyaw: 0, yaw: 0, ...both(h), fL: { ...FEET[who].fL }, fR: { ...FEET[who].fR }, head: { yaw: 0, pitch: 0, roll: 0 }, prop: !g && L === "lagan" ? [0, 4.86, 1.3] : [0, 4.22, 1.42], y: 0, turn: 0 };
+  return { hip: [0, -0.02, 0], che: [0, -0.02, 0], lean: 0, roll: 0, hyaw: 0, yaw: 0, ...(L === "komal" ? { L: mirror(F.cuddle), R: F.round } : both(h)), fL: { ...FEET[who].fL }, fR: { ...FEET[who].fR }, head: { yaw: 0, pitch: 0, roll: 0 }, prop: !g && L === "lagan" ? [0, 4.86, 1.3] : [0, 4.22, 1.42], y: 0, turn: 0 };
 }
 export function wear(B: Body, p: Patch): Body { const o = { ...B } as Body; for (const k in p) if ((p as Record<string, unknown>)[k] !== undefined) (o as Record<string, unknown>)[k] = (p as Record<string, unknown>)[k]; for (const k of ["L", "R", "fL", "fR", "head"] as const) (o as Record<string, unknown>)[k] = p[k] ? { ...B[k], ...p[k] } : B[k]; return o; }
 

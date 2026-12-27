@@ -7,12 +7,12 @@ export type Who = "bride" | "groom";
 export type Look = "original" | "couture" | EventId | "haldi-sit" | "mehendi-sit" | "phera-sit" | KinLook;
 /** The relatives. Each has an outfit of their own, named after them, and it also says whose head belongs on it. */
 export type Kin = "pawan" | "nirmal" | "avdesh" | "komal" | "sahil" | "anil" | "ashu" | "saurabh" | "apoorva" | "vishal" | "prachi";
-export type KinLook = Exclude<Kin, "komal"> | "komal-sit";
+export type KinLook = Kin;
 const KIN = new Set<string>(["pawan", "nirmal", "avdesh", "komal", "sahil", "anil", "ashu", "saurabh", "apoorva", "vishal", "prachi"]);
 /** Whose head it is: a relative's, or one of the couple's. */
 export const headOf = (look: Look, who: Who): string => { const n = look.replace("-sit", ""); return KIN.has(n) ? n : who; };
-/** The little one on her lap. */
-export const childOf = (look: Look) => (look === "komal-sit" ? "avyukt" : null);
+/** The little one in her arms. */
+export const childOf = (look: Look) => (look === "komal" ? "avyukt" : null);
 /** The still picture of an outfit. x and y are the lower left corner measured from between the feet, in units of 100 pixels. */
 export type Rig = { x: number; y: number; w: number; h: number; seated?: boolean };
 type Data = { heads: Record<Who, { w: number; h: number; x: number; y: number }>; looks: Partial<Record<Look, Partial<Record<Who, Rig>>>> };

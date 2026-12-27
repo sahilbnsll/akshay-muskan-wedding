@@ -91,7 +91,7 @@ Object.assign(LOOKS, {
   ashu: { bride: { rest: ["restL", "herRestHands", "herRestArm"], own: ["jhumka", "tuck", "sway", "herLookUp"], near: ["herWhisper", "giggle"], greet: ["herNamaste"], wave: ["herAll"], act: ["herClap", "heartHands"], party: ["herTaali", "ghoomar", "herClap"], talk: ["herSay", "herWelcome"] } },
   // the married sisters and their husbands
   avdesh: { groom: { rest: ["restHip", "restL", "restClasp"], own: ["stole", "groove", "laugh", "admire"], near: ["admire", "dazzled", "wave"], greet: ["heart", "namaste"], wave: ["wave"], act: ["clap", "admire"], party: ["bhangra", "clap", "dhol"], talk: ["say", "open"] } },
-  "komal-sit": { bride: { rest: ["herRestRock"], own: ["herAdore", "herPlay", "herBounce", "herAdore"], near: ["herShowBoth", "herAdore"], greet: ["herWaveBoth"], wave: ["herWaveBoth"], welcome: ["herWaveBoth"], act: ["herBounce", "herPlay"], party: ["herBounce", "herWaveBoth"], talk: ["herShowBoth", "herPlay"] } },
+  komal: { bride: { rest: ["herRestRock"], own: ["herAdore", "herPlay", "herBounce", "herAdore"], near: ["herShowBoth", "herAdore"], greet: ["herWaveBoth"], wave: ["herWaveBoth"], welcome: ["herWaveBoth"], act: ["herBounce", "herPlay"], party: ["herDanceBoth", "herBounce", "herWaveBoth"], talk: ["herShowBoth", "herPlay"] } },
   saurabh: { groom: { rest: ["restPocket", "restL", "restHip"], own: ["cuff", "model", "groove", "laugh"], near: ["beckon", "whisper", "admire"], greet: ["heart", "open"], wave: ["wave", "punjabi"], act: ["spin", "clap"], party: ["punjabi", "luddi", "shimmy"], talk: ["say", "present"] } },
   apoorva: { bride: { rest: ["herRestHip", "restR", "herRestArm"], own: ["twirl", "jhumka", "herGroove", "herModel"], near: ["giggle", "hold", "peek"], greet: ["herWave", "herNamaste"], wave: ["herWave", "herKiss"], act: ["twirl", "chutki"], party: ["thumka", "herShimmy", "twirl"], talk: ["herSay", "peek"] } },
   // the brothers: one of them is already dancing
@@ -102,9 +102,9 @@ Object.assign(LOOKS, {
 /** What they dance as a pair. */
 const KIN_DUETS: Partial<Record<Look, Required<Pairs>>> = {
   pawan: { act: [["pranam", "herPranam"]], party: [["taali", "herTaali"], ["clap", "herClap"], ["bhangra", "mudra"]] }, anil: { act: [["heart", "heartHands"]], party: [["clap", "herClap"], ["jhoom", "ghoomar"], ["taali", "herTaali"]] },
-  avdesh: { act: [["admire", "herPlay"]], party: [["clap", "herBounce"], ["bhangra", "herWaveBoth"], ["dhol", "herBounce"]] }, saurabh: { act: [["spin", "twirl"]], party: [["punjabi", "thumka"], ["shimmy", "herShimmy"], ["luddi", "twirl"]] }, vishal: { act: [["cheer", "heartHands"]], party: [["bhangra", "chutki"], ["dhol", "ghoomar"], ["spin", "swish"]] },
+  avdesh: { act: [["admire", "herPlay"]], party: [["clap", "herBounce"], ["bhangra", "herDanceBoth"], ["dhol", "herBounce"]] }, saurabh: { act: [["spin", "twirl"]], party: [["punjabi", "thumka"], ["shimmy", "herShimmy"], ["luddi", "twirl"]] }, vishal: { act: [["cheer", "heartHands"]], party: [["bhangra", "chutki"], ["dhol", "ghoomar"], ["spin", "swish"]] },
 };
-for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "komal-sit"], ["saurabh", "apoorva"], ["vishal", "prachi"]] as const) for (const l of [him, her]) LOOKS[l]!.duets = KIN_DUETS[him];
+for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "komal"], ["saurabh", "apoorva"], ["vishal", "prachi"]] as const) for (const l of [him, her]) LOOKS[l]!.duets = KIN_DUETS[him];
 
 /** The parts of the page beside the ceremonies. */
 const ROLES: Partial<Record<Role, Scene>> = {

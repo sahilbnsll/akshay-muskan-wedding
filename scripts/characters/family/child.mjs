@@ -1,6 +1,6 @@
-/** Avyukt, five months old, on his mother's lap:  node scripts/characters/family/child.mjs
+/** Avyukt, five months old, in his mother's arms:  node scripts/characters/family/child.mjs
  *  The supplied picture itself, own clothes and all, on a soft rounded relief. The legs come forward, the way a baby sits; the
- *  head turns by itself on the neck (figure/head.ts carries everything below it with the lap). */
+ *  head turns by itself on the neck (figure/head.ts carries everything below it with her arm). */
 import sharp from "sharp"; import { cut } from "./cut.mjs"; import { finishHead } from "../figure/slim.mjs";
 export const CHILD = { s: 540, x: 755, y: 905, hips: 1400, box: { x: -1.0, y: -1.95, w: 2.0, h: 3.45 } };
 /** Written twice as large, so that his face moves by the same numbers as everybody else's; the page makes him small again. */

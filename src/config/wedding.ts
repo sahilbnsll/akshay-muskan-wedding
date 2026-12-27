@@ -104,7 +104,7 @@ export const wedding = {
     sides: [
       { title: "Akshay’s Family", hindi: "वर पक्ष", groups: [
         { scene: "hall", people: [{ name: "Pawan Bansal", relation: "Akshay’s father", look: "pawan", body: "groom" }, { name: "Nirmal Bansal", relation: "Akshay’s mother", look: "nirmal", body: "bride" }] },
-        { scene: "mehendi", people: [{ name: "Avdesh Goyal", relation: "Akshay’s jijaji", look: "avdesh", body: "groom" }, { name: "Komal Goyal", relation: "Akshay’s sister", look: "komal-sit", body: "bride" }, { name: "Avyukt Goyal", relation: "Akshay’s bhanja" }] },
+        { scene: "mehendi", people: [{ name: "Avdesh Goyal", relation: "Akshay’s jijaji", look: "avdesh", body: "groom" }, { name: "Komal Goyal", relation: "Akshay’s sister", look: "komal", body: "bride" }, { name: "Avyukt Goyal", relation: "Akshay’s bhanja" }] },
         { scene: "baraat", people: [{ name: "Sahil Bansal", relation: "Akshay’s brother", look: "sahil", body: "groom" }] },
       ] },
       { title: "Muskan’s Family", hindi: "वधू पक्ष", groups: [

@@ -1,6 +1,6 @@
 # Akshay & Muskan: a wedding invitation set in a palace
 
-One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, seven
+One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, both families, seven
 ceremonies, the resort, photos, guest information, a letter for their wishes, the wall where all wishes hang, and the farewell.
 
 Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger, Lenis and Framer Motion.
@@ -18,7 +18,7 @@ Carrying on from another computer: `docs/HANDOVER.md`.
 | File | What is in it |
 | --- | --- |
 | **`src/config/weddingEvents.ts`** | The seven ceremonies: date, start and end time, venue, description, outfits, colours |
-| **`src/config/wedding.ts`** | Everything else: names, blessing, venues, story, photos, travel, questions, contact, music, link preview |
+| **`src/config/wedding.ts`** | Everything else: names, blessing, venues, story, both families, photos, travel, questions, contact, music, link preview |
 
 Anything still missing is written as `null` or in `[square brackets]`. Guests see a polite line such as "Time to be announced", never the brackets.
 
@@ -38,7 +38,7 @@ Before you share the link:
 
 ## Links to a part of the page
 
-`/#story` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#baraat` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
+`/#story` · `/#family` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#baraat` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
 
 ## How it is built
 

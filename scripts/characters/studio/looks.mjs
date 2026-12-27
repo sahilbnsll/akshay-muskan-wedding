@@ -54,7 +54,7 @@ export const FAMILY = {
   pawan: M({ YOKE: 1, STOLE: "2.45", MAIN_S: SHEET.jaal, MAIN_K: ".64", HEM: "1.90" }, ["#5f1022", "#f0cf8e", "#d98a4a", "#5f1022", "#f1e6cf", "#e2c68c", "#3f0a16"]),
   nirmal: W({ DIAG: "1.30", SLV: "1.35", HAAR: 1, SKIRT_S: SHEET.buti, SKIRT_K: "1.5", CHOLI_S: SHEET.buti, CHOLI_K: ".9", BORDER: ".95", SKW: "1.94", KALI: "20." }, ["#b8860f", "#fff0c4", "#8e1f33", "#7a1226", "#7a1226", "#c99a24", "#5a0c1c"]),
   avdesh: M({ JACKET: "3.86", JACK_S: SHEET.jaal, JACK_K: ".74", MAIN_S: SHEET.buti, MAIN_K: ".5", HEM: "2.10" }, ["#ece0c6", "#d8b878", "#8fa3d0", "#1b2a57", "#f1e7d2", "#1b2a57", "#121b3a"]),
-  "komal-sit": W({ ...seat, CUSHW: "1.92", SKW: "1.86", FALL: "4.40", SLV: "1.35", SKIRT_S: SHEET.gota, SKIRT_K: "1.25", CHOLI_S: SHEET.buti, BORDER: ".66", KALI: "20." }, ["#c93a6a", "#ffe6b8", "#fff2d8", "#b52b5a", "#6d1440", "#f2b98a", "#8e1f4a"]),
+  komal: W({ SKW: "1.96", SLV: "1.35", SKIRT_S: SHEET.gota, SKIRT_K: "1.25", CHOLI_S: SHEET.buti, BORDER: ".66", KALI: "22." }, ["#c93a6a", "#ffe6b8", "#fff2d8", "#b52b5a", "#6d1440", "#f2b98a", "#8e1f4a"]),
   sahil: M({ JACKET: "3.86", JACK_S: SHEET.bandhani, JACK_K: ".9", MAIN_S: SHEET.buti, MAIN_K: ".55", HEM: "2.25" }, ["#f3e4c8", "#e8b45c", "#c8551f", "#c24a14", "#f1e7d2", "#c24a14", "#7d2a0c"]),
   // Muskan's side: plum, emerald, saffron, turquoise and sky blue
   anil: M({ YOKE: 1, STOLE: "2.55", MAIN_S: SHEET.buti, MAIN_K: ".56", HEM: "1.90" }, ["#e9dcc0", "#b98a3e", "#6b7f4a", "#e9dcc0", "#efe6d2", "#3f5a34", "#2c4024"]),
