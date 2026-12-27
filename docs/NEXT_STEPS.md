@@ -8,22 +8,17 @@ Written on 27 December 2026, when work moved to the main computer. How to start,
 - **Akshay and Muskan** as living 3D figures with their own faces: outfits for every ceremony, about sixty movements cast for each section, walking, dancing on the beat, answers to each other. No garland on their backs, better side views.
 - **Seven ceremonies.** Lagan, Bhaat, Haldi, Mehendi, Phere, Baraat and Reception, each with its own room, flowers, outfits and activity. In the Phere, Muskan leads four rounds and Akshay three, their clothes are tied, each round has its name and vow, and at the end she sits at his left.
 - **Our Families** (`/#family`). Eleven relatives with their own faces, wedding outfits and movements, in six arches. Tap an arch and they dance. Komal stands beside Avdesh with Avyukt on the hip, posed like the couple's photo: cheek to cheek, his arm round her neck, her hands meeting under his legs.
-- **Everyone together** (`/#together`). Both families on the palace steps around Akshay and Muskan. They fold their hands, open their arms and wave; tap and they all dance.
+- **Everyone together** (`/#together`). Both families close together on the palace steps around Akshay and Muskan, in three evenly spaced rows: Sahil, Vishal and Prachi at the top, the four husbands in the middle. They fold their hands, open their arms and wave; tap and they all dance.
 - **Smoother drawing.** All figures are painted on one sheet and copied out together. With thirteen figures on screen this laptop went from 117 to 17 milliseconds a picture.
 - **Wishes instead of RSVP**, with a wall that has pages. The "look around the resort" section was removed as asked.
 
 ## Next, in this order
 
-### 1. The full round of checks
+### 1. The full round of checks, before the link goes out
 
-It was stopped halfway because the site had changed. Run `bash scripts/checks/round.sh` on a quiet computer. What had passed: doors, menu and names on small phones, all links at 390x664, and everything with reduced motion on a laptop. Still open:
+The findings that were open (the round button at the end of the resort flight, the picture viewer, "Day and place" in Haldi, the Phere's round counter and calendar file) were checked again one by one on the finished build. None was a fault in the site: the laptop had been overloaded, and three tests were looking at the wrong element. Those tests are corrected.
 
-- 430x740: the round button at the end of the resort flight was reported as covered (`names.mjs`).
-- 390x664: Escape did not close the picture viewer once (`gal.mjs`); 430x740: two gallery pictures had not faded in yet.
-- 412x732: "Day and place" in Haldi was covered for a moment while scrolling (`phone.mjs`).
-- 390x664: the calendar file of the Phere was not downloaded in the test (`act.mjs`).
-
-The computer was overloaded at the time, so some of these may be false alarms. The new scene with everyone has only been looked at on 360x560, 390x664, 430x740 and 1366x700.
+The full round on every screen size has not been run since the families were added. When there is time: `bash scripts/checks/round.sh`, on a quiet computer.
 
 ### 2. Polish
 

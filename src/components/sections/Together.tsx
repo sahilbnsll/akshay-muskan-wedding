@@ -12,14 +12,14 @@ import { Room } from "../palace/Room";
 import { shower } from "../PetalAnimation";
 
 type Place = { look: Look; body: Who; /** across the steps, 0 to 100 */ x: number; /** 0 is the front step */ step: 0 | 1 | 2 };
-/** Where everybody stands. His family is on the guest's left and hers on the right; every husband is a step behind his wife, and the two of them are in the middle. Close together, as in a family photograph, but nobody hidden: each step is half a person high and everyone stands in the gap between the two in front, so every face and outfit can be seen. Sahil, Vishal and Prachi are at the top. Those in one group look at each other now and then. */
+/** Where everybody stands. His family is on the guest's left and hers on the right; every husband is a step behind his wife, and the two of them are in the middle. Close together, as in a family photograph, but nobody hidden: each step is half a person high and each row is spaced evenly, without a hole in the middle, so every face and outfit can be seen. Sahil, Vishal and Prachi are at the top. Those in one group look at each other now and then. */
 const GROUPS: Place[][] = [
-  [{ look: "sahil", body: "groom", x: 28.5, step: 2 }],
-  [{ look: "vishal", body: "groom", x: 51, step: 2 }, { look: "prachi", body: "bride", x: 73.5, step: 2 }],
-  [{ look: "avdesh", body: "groom", x: 20, step: 1 }, { look: "komal", body: "bride", x: 11.5, step: 0 }],
-  [{ look: "pawan", body: "groom", x: 36.5, step: 1 }, { look: "nirmal", body: "bride", x: 29.5, step: 0 }],
-  [{ look: "anil", body: "groom", x: 65.5, step: 1 }, { look: "ashu", body: "bride", x: 72.5, step: 0 }],
-  [{ look: "saurabh", body: "groom", x: 81.5, step: 1 }, { look: "apoorva", body: "bride", x: 88.5, step: 0 }],
+  [{ look: "sahil", body: "groom", x: 32.5, step: 2 }],
+  [{ look: "vishal", body: "groom", x: 50.8, step: 2 }, { look: "prachi", body: "bride", x: 69, step: 2 }],
+  [{ look: "avdesh", body: "groom", x: 23.5, step: 1 }, { look: "komal", body: "bride", x: 11.5, step: 0 }],
+  [{ look: "pawan", body: "groom", x: 41.5, step: 1 }, { look: "nirmal", body: "bride", x: 29.5, step: 0 }],
+  [{ look: "anil", body: "groom", x: 60, step: 1 }, { look: "ashu", body: "bride", x: 72.5, step: 0 }],
+  [{ look: "saurabh", body: "groom", x: 78, step: 1 }, { look: "apoorva", body: "bride", x: 88.5, step: 0 }],
   [{ look: "couture", body: "groom", x: 44, step: 0 }, { look: "couture", body: "bride", x: 57.5, step: 0 }],
 ];
 /** What a guest gets to see: folded hands, open arms, then a wave. */
