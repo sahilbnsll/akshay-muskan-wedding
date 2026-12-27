@@ -3,12 +3,12 @@
 .journey { position: relative; isolation: isolate; background: #3a1526; }
 .journey-stage { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; pointer-events: none; }
 .js-layer { position: absolute; inset: 0; }
-.js-layer > .scenery { transform-origin: 50% 62%; }
+.js-layer > .scenery { transform-origin: 50% 62%; will-change: transform; } /* it grows with the scroll: the picture is painted once and then only moved */
 .js-veil { position: absolute; inset: 0; background: linear-gradient(#fff0d077, #fff0d033 45%, #f8d9a755); }
 .js-dark > .js-veil { background: linear-gradient(#1d0a1ca6, #2a0d1e55 45%, #1d0a1c99); }
 .js-layer[data-layer*=":"] > .js-veil { display: none; }
 .js-layer[data-layer="resort:first"] > .js-veil { display: block; background: #35070f; opacity: .34; } /* the same dusk the film begins with */
-.js-dim { position: absolute; inset: 0; background: #35070f; opacity: 0; }
+.js-dim { position: absolute; inset: 0; background: #35070f; opacity: 0; will-change: opacity; }
 .js-still img { object-fit: cover; }
 .film-rim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; overflow: hidden; }
 .js-gate { position: absolute; left: 0; top: 0; z-index: 3; width: 1200px; height: 1410px; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
@@ -41,6 +41,7 @@
 .cs-stage { position: fixed; inset: 0; margin: 0; height: 100vh; height: 100lvh; background: none; overflow: clip; z-index: 0; }
 .cstage:not([data-near]) .cs-stage { visibility: hidden; }
 .cs-layer, .cs-shade, .cs-scene::after, .cs-scene > .petal-field { opacity: 0; transition: opacity .3s; }
+.cs-layer[style*="opacity"] { transition: none; } /* while the scroll leads it, it must not trail behind */
 .is-pinned :is(.cs-layer, .cs-scene > .petal-field), .is-pinned .cs-scene::after { opacity: 1; } .is-pinned .cs-shade { opacity: .8; }
 .is-pinned .cs-stage { background: var(--deep); }
 .cs-bar { position: absolute; left: 0; right: 0; margin: 0; z-index: 8; background: linear-gradient(var(--deep) 55%, transparent); }
@@ -57,8 +58,8 @@
 .film-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; } .is-pinned > .film-frame > .film-scene { opacity: 1; visibility: visible; transition: none; }
 .film-picture, .film-canvas, .film-dusk, .film-door { position: absolute; inset: 0; } .film-picture { will-change: transform; }
 .film-canvas { width: 100%; height: 100%; object-fit: cover; opacity: 0; } .film-canvas.live { opacity: 1; }
-.film-dusk { background: #35070f; opacity: 0; }
-.film-door { visibility: hidden; z-index: 2; } .film-door > .scenery { transform-origin: 50% 62%; }
+.film-dusk { background: #35070f; opacity: 0; will-change: opacity; }
+.film-door { visibility: hidden; z-index: 2; } .film-door > .scenery { transform-origin: 50% 62%; will-change: transform; }
 .film-rim path { stroke: #f3d590; stroke-width: 8; stroke-linejoin: round; } .film-rim path + path { stroke: #fff3d0; stroke-width: 2; }
 .film-person { position: absolute; left: 0; top: 0; z-index: 4; transform-origin: 50% 100%; pointer-events: none; --couple-h: min(52svh, 96vw, 520px); will-change: transform; }
 .film-beat { position: absolute; z-index: 6; } .film-seen { position: absolute; top: 0; width: 1px; height: 100svh; visibility: hidden; } /* as tall as the screen is while the browser's bars are showing */
@@ -82,7 +83,7 @@
 .film-end > *, .film-cta > * { opacity: calc(1 - var(--gone, 0)); }
 @media (min-width: 760px) { .film-cta { left: auto; right: max(2rem, 6vw); bottom: 9svh; } }
 .ring { position: relative; width: clamp(92px, 14svh, 132px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--champagne); background: radial-gradient(circle at 50% 38%, #7d2030, #4a0e18 72%); box-shadow: 0 0 0 1.5px var(--champagne), 0 0 0 5px #4a0e18, 0 0 0 6px #f0d79c88, 0 16px 30px -10px #120208cc; transition: scale .35s; } .ring:hover { scale: 1.06; } .ring:focus-visible { border-radius: 50%; }
-.ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: ring 26s linear infinite; } .ring text { fill: #fff0c9; font: 600 11.5px var(--font-sans); letter-spacing: .06em; text-transform: none; }
+.ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: ring 26s linear infinite; animation-play-state: var(--turn, running); } .ring text { fill: #fff0c9; font: 600 11.5px var(--font-sans); letter-spacing: .06em; text-transform: none; }
 @keyframes ring { to { transform: rotate(360deg); } }
 
 /* a phone on its side: words on the left, the couple on the right */

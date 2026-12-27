@@ -158,9 +158,9 @@ export function startPetals(canvas: HTMLCanvasElement, host: HTMLElement, o: Pet
   gl.uniform3fv(loc("C[0]"), new Float32Array(COLOURS.flatMap((c) => c.flatMap(lin)))); gl.uniform1i(loc("T"), 0); gl.uniform1i(loc("F"), 1); const uV = loc("V"), uM = loc("M");
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
 
-  let filled = 0, w = 0, h = 0, raf = 0, on = false, last = 0, was = scrollY, rush = 0, mode = o.air, heavy = 0, bits: Bit[] = [], sun = AIR[mode].key, soft = AIR[mode].soft;
+  let filled = 0, w = 0, h = 0, raf = 0, on = false, last = 0, page = scrollY, was = page, rush = 0, mode = o.air, heavy = 0, bits: Bit[] = [], sun = AIR[mode].key, soft = AIR[mode].soft;
   const size = () => { const nw = host.clientWidth, nh = Math.min(host.clientHeight, innerHeight * 1.6); if (!nw || (nw === w && Math.abs(nh - h) < 90)) return; w = nw; h = nh; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); gl.viewport(0, 0, canvas.width, canvas.height); };
-  const base = small ? 13 : 16;
+  const base = small ? 13 : 16, moved = () => { page = scrollY; }; // noted as the page moves: asking in the middle of a frame would make the browser work out every style first
   const make = (name: Name, first: boolean): Bit => {
     const k = K[name] as Kind, light = k.s === SHAPE.light, up = k.fall < 0, z = light ? rnd(1.2, 0.6) : Math.random() < 0.14 ? rnd(2.1, 1.55) : rnd(1.25, 0.6), sz = base * k.size * z * rnd(1.15, 0.85), hot = name === "ember", fire = o.fire ?? [0.5, 0.82];
     if (k.s === SHAPE.bloom) fetchFlowers();
@@ -171,7 +171,7 @@ export function startPetals(canvas: HTMLCanvasElement, host: HTMLElement, o: Pet
 
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick); if (gl.isContextLost()) return; const gap = now - last; if (gap < 7) return;
-    const dt = Math.min(0.045, gap / 1000), t = now / 1000, slid = Math.max(-220, Math.min(220, scrollY - was)); last = now; was = scrollY; if (!o.early && !stage.opened) return;
+    const dt = Math.min(0.045, gap / 1000), t = now / 1000, slid = Math.max(-220, Math.min(220, page - was)); last = now; was = page; if (!o.early && !stage.opened) return;
     heavy += ((gap > 30 ? 1 : 0) - heavy) * 0.02; rush += (slid / Math.max(dt, 0.008) - rush) * Math.min(1, dt * 7); // how fast the page is moving, smoothed
     const m = AIR[mode]; sun += (m.key - sun) * dt * 2; soft += (m.soft - soft) * dt * 2;
     let have = 0, dust = 0; for (const b of bits) if (!b.thrown && b.life > 1) { if (b.k === K.dust) dust++; else have++; }
@@ -211,11 +211,11 @@ export function startPetals(canvas: HTMLCanvasElement, host: HTMLElement, o: Pet
   size();
   return {
     air: (a) => { if (a === mode) return; mode = a; for (const b of bits) if (!b.thrown && b.life === Infinity && b.k !== K.dust) b.life = b.age + rnd(1.5, 0.6); },
-    run: (yes) => { if (yes === on) return; on = yes; cancelAnimationFrame(raf); if (yes) { size(); last = performance.now(); was = scrollY; raf = requestAnimationFrame(tick); } },
+    run: (yes) => { if (yes === on) return; on = yes; cancelAnimationFrame(raf); removeEventListener("scroll", moved); if (yes) { addEventListener("scroll", moved, { passive: true }); size(); last = performance.now(); was = page = scrollY; raf = requestAnimationFrame(tick); } },
     burst: (px, py, count, type) => {
       const r = canvas.getBoundingClientRect(), f = r.width / (w || 1) || 1, puff = type === "haldi", total = Math.min(small ? count * 0.6 : count, MAX - 40 - bits.length);
       for (let i = 0; i < total; i++) { const name = one(THROWN[type]), a = -Math.PI / 2 + rnd(1, -1) * (puff ? 2.9 : 1.25), v = puff ? rnd(250, 40) : rnd(760, 240); bits.push({ ...make(name, true), thrown: true, age: puff ? 0 : 0.12, life: puff ? rnd(2.3, 1.4) : Infinity, x: (px - r.left) / f + rnd(1, -1) * Math.min(130, count * 2.4), y: (py - r.top) / f + rnd(36, -36), vx: Math.cos(a) * v, vy: Math.sin(a) * v, spin: rnd(11, 4) * (Math.random() < 0.5 ? -1 : 1), size: base * K[name].size * rnd(1.2, 0.72) }); }
     },
-    size, end: () => { cancelAnimationFrame(raf); bits = []; for (const t of [atlas, flower]) gl.deleteTexture(t); gl.bindVertexArray(null); gl.deleteVertexArray(vao); gl.deleteBuffer(buf); gl.deleteProgram(draw); },
+    size, end: () => { cancelAnimationFrame(raf); removeEventListener("scroll", moved); bits = []; for (const t of [atlas, flower]) gl.deleteTexture(t); gl.bindVertexArray(null); gl.deleteVertexArray(vao); gl.deleteBuffer(buf); gl.deleteProgram(draw); },
   };
 }

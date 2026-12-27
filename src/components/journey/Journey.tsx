@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { FlightName } from "@/lib/scrollFilm";
+import { gentle, writer, type FlightName } from "@/lib/scrollFilm";
 import { archPath, calm, jumpTo, restingPlace, TRAVEL, travelTo } from "@/lib/journey";
 import { gsap, onOpened, ScrollTrigger, stage } from "@/lib/motion";
 import { section as here } from "@/lib/sections";
@@ -35,30 +35,32 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
     const box = set.current!, still = calm();
     const stops: Stop[] = Array.from(root.current!.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => ({ el, scene: el.dataset.scene as Backdrop, out: (el.dataset.out ?? el.dataset.scene) as Backdrop, through: el.hasAttribute("data-through"), pin: el.hasAttribute("data-pin"), body: el.querySelector<HTMLElement>(".room-body, [data-dissolve]") }));
     const dark = (s: Stop) => s.el.classList.contains("tone-dark");
-    const layer = (n: Backdrop) => box.querySelector<HTMLElement>(`[data-layer="${n}"]`);
+    // the pictures React has put on the stage so far; none is ever taken away
+    const pictures = new Map<string, HTMLElement>(), collect = () => { for (const l of box.querySelectorAll<HTMLElement>("[data-layer]")) pictures.set(l.dataset.layer!, l); }, layer = (n: Backdrop) => pictures.get(n), write = writer(); collect();
     const need = (list: Layer[]) => { const add = list.filter((l, n) => !have.current.has(l.name) && list.findIndex((x) => x.name === l.name) === n); if (add.length) { add.forEach((l) => have.current.add(l.name)); setLayers((old) => [...old, ...add]); } };
-    let W = 0, H = 0, travelling = false, seen = "", mood = "";
+    let W = 0, H = 0, travelling = false, seen = "", mood = "", asked = -1, came = 0;
 
     /** Shows `base`, with `next` opened by t: 0 shut, 1 walked through. `drift` is the slow approach inside a section. */
     const show = (base: Backdrop, next: Backdrop | null, t: number, drift: number) => {
+      came = drift;
       const key = `${base}|${next}|${t.toFixed(4)}|${drift.toFixed(3)}|${have.current.size}|${W}x${H}`; if (key === seen && layer(base)) return; seen = key;
       const b = layer(base), n = next && next !== base && t > 0 ? layer(next) : null, open = clamp(t);
-      for (const l of box.querySelectorAll<HTMLElement>("[data-layer]")) if (l !== b && l !== n) l.style.visibility = "hidden";
-      const scale = (l: HTMLElement, v: number) => { (l.firstElementChild as HTMLElement).style.transform = still ? "" : `scale(${v.toFixed(4)})`; };
-      if (b) { b.style.cssText = "visibility:visible;z-index:1"; scale(b, 1 + 0.05 * drift + (n ? 0.34 * open * open : 0)); }
-      if (!n) { gate.current!.style.visibility = "hidden"; return; }
-      if (still) { gate.current!.style.visibility = "hidden"; n.style.cssText = `visibility:visible;z-index:2;opacity:${open > 0.5 ? 1 : 0};transition:opacity .4s`; return; }
+      for (const l of pictures.values()) if (l !== b && l !== n) write(l, "visibility", "hidden");
+      const put = (l: HTMLElement, z: string, opacity: string, clip: string, size: number, dim: string) => { write(l, "visibility", "visible"); write(l, "z-index", z); write(l, "opacity", opacity); write(l, "clip-path", clip); write(l.firstElementChild as HTMLElement, "transform", still ? "none" : `scale(${size.toFixed(4)})`); write(l.lastElementChild as HTMLElement, "opacity", dim); };
+      if (b) put(b, "1", "1", "none", 1 + 0.05 * drift + (n ? 0.34 * open * open : 0), "0"); // and never still dimmed from a doorway that was passed in one flick
+      if (!n) { write(gate.current, "visibility", "hidden"); return; }
+      if (still) { write(gate.current, "visibility", "hidden"); put(n, "2", open > 0.5 ? "1" : "0", "none", 1, "0"); return; }
       // It appears as a doorway at the far end of the room and is walked through at an even pace.
-      const e = 0.2 + 0.8 * Math.pow(open, 1.7), near = clamp(open / 0.14).toFixed(3), floor = H * (0.8 + 0.42 * e), full = Math.max(W * 1.06, (floor / 0.975) * 1.04), w = Math.max(2, full * e), d = archPath(W / 2, floor, w * 1.012, w * 1.561), done = open >= 1;
-      n.style.cssText = `visibility:visible;z-index:2;opacity:${near};clip-path:${done ? "none" : `path("${d}")`}`; scale(n, 1.2 - 0.2 * open);
-      (n.lastElementChild as HTMLElement).style.opacity = (0.75 * (1 - open)).toFixed(3);
+      const e = 0.2 + 0.8 * Math.pow(open, 1.7), near = gentle(open / 0.14).toFixed(3), floor = H * (0.8 + 0.42 * e), full = Math.max(W * 1.06, (floor / 0.975) * 1.04), w = Math.max(2, full * e), d = archPath(W / 2, floor, w * 1.012, w * 1.561), done = open >= 1;
+      put(n, "2", near, done ? "none" : `path("${d}")`, 1 + 0.2 * (1 - open) * (1 - open), (0.75 * (1 - gentle(open))).toFixed(3)); // both come to rest, so nothing stops short when the room takes over
       // the carved doorway itself: its picture is 4 half-openings wide and 4.7 high, and stands on the floor line
-      const u = w / 2, g = gate.current!.style; g.visibility = done ? "hidden" : "visible"; g.opacity = near; g.transform = `translate3d(${(W / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`;
+      const u = w / 2, g = gate.current; write(g, "visibility", done ? "hidden" : "visible"); write(g, "opacity", near); write(g, "transform", `translate3d(${(W / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`);
     };
 
     const update = () => {
       if (!stops.length || !set.current) return;
-      H = box.clientHeight; W = box.clientWidth; const view = innerHeight, tops = stops.map((s) => s.el.getBoundingClientRect());
+      // the stage's own height, not innerHeight: that one jumps whenever a phone's address bar slides away, and every doorway would jump with it
+      H = box.clientHeight; W = box.clientWidth; const view = H, tops = stops.map((s) => s.el.getBoundingClientRect());
       let i = 0; tops.forEach((r, k) => { if (r.top < view) i = k; });
       const s = stops[i], r = tops[i], before = stops[i - 1], after = stops[i + 1];
       if (!still) stops.forEach((x, k) => { if (x.pin) x.el.classList.toggle("is-pinned", tops[k].top <= 1 && tops[k].bottom > (x.body ? view * 0.45 : view - 1)); });
@@ -66,19 +68,19 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       // the guest's place in the menu
       let k = 0; tops.forEach((q, n) => { if (q.top < view * 0.45) k = n; }); here.set(stops[k].el.dataset.nav ?? "");
       if (travelling) return;
-      need([s, before, after, stops[i + 2]].filter(Boolean).flatMap((x) => [{ name: x.scene, dark: dark(x) }, { name: x.out, dark: dark(x) }]));
+      if (i !== asked) { asked = i; need([s, before, after, stops[i + 2]].filter(Boolean).flatMap((x) => [{ name: x.scene, dark: dark(x) }, { name: x.out, dark: dark(x) }])); }
       const deep = !still && r.top < -view * 0.5, self = s.through && deep && after ? after.scene : deep ? s.out : s.scene;
       const drift = clamp(-r.top / Math.max(1, r.height - view));
       if (t >= 1 || !before || (before.through && !still)) show(self, null, 0, s.pin ? 0 : drift); else show(before.out, s.scene, t, before.pin ? 0 : 1);
       // words dissolve as their room is left behind
       // (the ceremonies' stage never moves, so it also has to fade in as its first room opens)
-      stops.forEach((x, n) => { if (!x.body) return; const o = still ? (x.pin && !(tops[n].top < view * 0.5 && tops[n].bottom > view * 0.5) ? 0 : 1) : n === i - 1 ? 1 - clamp((t - 0.12) / 0.42) : x.pin ? (n === i ? clamp((t - 0.6) / 0.38) : 0) : 1; x.body.style.opacity = o === 1 ? "" : o.toFixed(3); });
+      stops.forEach((x, n) => { if (!x.body) return; const o = still ? (x.pin && !(tops[n].top < view * 0.5 && tops[n].bottom > view * 0.5) ? 0 : 1) : n === i - 1 ? 1 - gentle((t - 0.12) / 0.42) : x.pin ? (n === i ? gentle((t - 0.6) / 0.38) : 0) : 1; write(x.body, "opacity", o === 1 ? "" : o.toFixed(3)); });
       const m = MIX[t > 0.5 ? self : before?.out ?? self] ?? "petals"; if (m !== mood) { mood = m; setMix(m); }
     };
     let raf = 0; const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
     addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon);
     const grown = new ResizeObserver(() => { soon(); clearTimeout(late); late = window.setTimeout(() => ScrollTrigger.refresh(), 250); }); let late = 0; grown.observe(root.current!);
-    const fresh = new MutationObserver(() => { seen = ""; soon(); }); fresh.observe(box, { childList: true });
+    const fresh = new MutationObserver(() => { collect(); seen = ""; soon(); }); fresh.observe(box, { childList: true });
     update();
 
     // ── the menu, and every link to a place on this page ──
@@ -89,9 +91,10 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       if (Math.abs(y - scrollY) < innerHeight * 1.2 && stage.lenis) { stage.lenis.scrollTo(y, { duration: 1.1 }); land(); return; } // next door: simply walk
       travelling = true; need([{ name: scene, dark: dark(to) }]); stage.lenis?.stop(); root.current!.classList.add("travelling");
       const now = stops.findLast((s) => s.el.getBoundingClientRect().top < innerHeight * 0.5) ?? stops[0], from = now.pin && now.el.getBoundingClientRect().top < -innerHeight * 0.5 ? (now.through ? now.scene : now.out) : now.scene, open = { t: 0 };
+      const close = came; // they leave from exactly as near as they had come
       const go = () => {
         const base: Backdrop = from === scene ? (scene === "hall" ? "court" : "hall") : from; if (base !== from) need([{ name: base, dark: false }]);
-        gsap.to(open, { t: 1, duration: 1.15, delay: 0.18, ease: "power1.inOut", onUpdate: () => show(from, scene === from ? null : scene, open.t, 0), onComplete: () => {
+        gsap.to(open, { t: 1, duration: 1.15, delay: 0.18, ease: "power1.inOut", onUpdate: () => show(from, scene === from ? null : scene, open.t, close), onComplete: () => {
           jumpTo(restingPlace(el)); ScrollTrigger.update(); travelling = false; seen = ""; update();
           requestAnimationFrame(() => { root.current?.classList.remove("travelling"); stage.lenis?.start(); land(); });
         } });

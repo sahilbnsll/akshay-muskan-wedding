@@ -82,7 +82,7 @@
 /* one gilt line follows the scoops; it turns terracotta where the guest is writing */
 .field input, .field textarea { --c: 9px; --line: url(/assets/ui/field.svg); border: 1px solid transparent; border-image: var(--line) 40 / calc(var(--c) * 1.667) stretch; background: #fffbf2; }
 .field input, .field textarea { width: 100%; min-height: 54px; padding: .75rem 1.1rem; font-size: 1.1rem; color: var(--ink); caret-color: var(--terracotta); transition: background-color .25s; } .field textarea { resize: vertical; display: block; }
-.field input:focus, .field textarea:focus { outline: none; --line: url(/assets/ui/field-on.svg); background: #fff; } .field [aria-invalid] { --line: url(/assets/ui/field-error.svg); background: #fff4ee; }
+.field input:focus, .field textarea:focus { outline: 2.5px solid #8b2130; outline-offset: 1px; --line: url(/assets/ui/field-on.svg); background: #fff; } .field [aria-invalid] { --line: url(/assets/ui/field-error.svg); background: #fff4ee; }
 .field-error, .form-error { color: #9c1c16; font-weight: 600; margin-top: .4rem; font-size: 1rem; }
 
 /* ───────── the countdown ───────── */

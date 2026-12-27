@@ -48,8 +48,8 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
     return runFilm({
       name: "resort", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y)),
       step: (f, write) => {
-        const door = throughDoor(f, DOOR, frame.current!, write), p = f.p, show = clamp(span(p, [0.72, 0.8])) * (1 - clamp(f.through / 0.32)), near = clamp(span(p, [0.8, 0.93]));
-        write(dusk.current, "opacity", (curve(DUSK, p) * (1 - clamp(f.through / 0.3))).toFixed(3));
+        const door = throughDoor(f, DOOR, frame.current!, write), p = f.p, show = gentle(span(p, [0.72, 0.8])) * (1 - gentle(f.through / 0.32)), near = clamp(span(p, [0.8, 0.93]));
+        write(dusk.current, "opacity", (curve(DUSK, p) * (1 - gentle(f.through / 0.3))).toFixed(3));
         const x = (el: HTMLElement | null, who: Who, side: number) => 7.95 + between(el, who, side * 2.3, side * 0.72, 0.2, near); stand(him.current, f, { x: x(him.current, "groom", -1), z: 2.3, tall: 2, show }, door, write); stand(her.current, f, { x: x(her.current, "bride", 1), z: 2.3, tall: 1.86, show }, door, write);
         const m: Mood = near >= 0.98 ? "celebrate" : "idle"; if (m !== now.current) { now.current = m; setMood(m); }
       },

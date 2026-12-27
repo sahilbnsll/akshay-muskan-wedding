@@ -98,8 +98,8 @@ export class Film {
 
 /** Writes a style only when it has changed: most pieces of type are at rest on most frames. */
 export function writer() {
-  const last = new WeakMap<HTMLElement, Record<string, string>>();
-  return (el: HTMLElement | null | undefined, property: string, value: string) => {
+  const last = new WeakMap<Element, Record<string, string>>();
+  return (el: HTMLElement | SVGSVGElement | null | undefined, property: string, value: string) => {
     if (!el) return; let was = last.get(el); if (!was) last.set(el, (was = {}));
     if (was[property] !== value) { was[property] = value; el.style.setProperty(property, value); }
   };
@@ -126,7 +126,7 @@ export function runFilm(o: { name: FlightName; track: HTMLElement; frame: HTMLEl
     const p = Math.min(1, eased / o.end), exact = pictureAt(o.name, p), picture = exact + (Math.round(exact / 2) * 2 - exact) * gentle(rest), tall = tallQuery.matches; film.draw(picture);
     for (const { el, beat, rows, link } of parts) {
       const inn = span(p, beat.in), out = beat.out ? gentle(span(p, beat.out)) : 0, a = settle(inn), show = a * (1 - out);
-      write(el, "opacity", show.toFixed(3)); if (link) write(el, "pointer-events", show < 0.4 ? "none" : "auto"); else write(el, "visibility", show < 0.01 ? "hidden" : "visible");
+      write(el, "opacity", show.toFixed(3)); if (link) { write(el, "pointer-events", show < 0.4 ? "none" : "auto"); write(el, "--turn", show < 0.01 ? "paused" : "running"); } else write(el, "visibility", show < 0.01 ? "hidden" : "visible");
       // Lines rise out of their masks one after the other; on the way out the whole block only fades and lifts.
       if (rows.length) { rows.forEach((s, i) => write(s, "transform", `translate3d(0,${((1 - settle(inn - i * 0.35)) * 110).toFixed(1)}%,0)`)); write(el, "transform", `translate3d(0,${(-out * 10).toFixed(1)}px,0)`); }
       else write(el, "transform", `translate3d(0,${((1 - a) * 18 - out * 10).toFixed(1)}px,0)`);
@@ -134,7 +134,7 @@ export function runFilm(o: { name: FlightName; track: HTMLElement; frame: HTMLEl
     o.step({ p, through: clamp((eased - o.end) / ((1 - o.end) * 0.9)), picture, shot: shotAt(o.name, picture, tall), w, h, ratio: film.ratio, tall }, write);
   };
   // Asleep unless the film is within half a screen; the pictures start loading a screen earlier than that.
-  const wake = onScreen((e) => { if (e.isIntersecting === on) return; on = e.isIntersecting; before = 0; if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); }, { rootMargin: "50% 0px" });
+  const wake = onScreen((e) => { if (e.isIntersecting === on) return; on = e.isIntersecting; before = 0; first = true; /* after a jump it is already where the page is, instead of winding there */ if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); }, { rootMargin: "50% 0px" });
   const go = () => { near = true; void film.load(); };
   // Never in the way of the page itself: the first screen finishes loading before the film starts to arrive.
   const fetchSoon = onScreen((e) => { if (!e.isIntersecting) return; fetchSoon.disconnect(); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }, { rootMargin: "200% 0px" });

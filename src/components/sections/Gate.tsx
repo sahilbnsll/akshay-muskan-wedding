@@ -159,11 +159,14 @@ export function Gate() {
             <img className="gate-wall" src={`${WALL}tall-m.webp`} srcSet={`${WALL}tall-m.webp 1080w, ${WALL}tall.webp 1440w`} sizes="90vw" alt="" fetchPriority="high" />
           </picture>
           <Seal className="gate-seal" decorative={false} />
-          <div className="gate-one gate-bride"><Character who="bride" look="lagan" role="gate" eager mood={isOpen ? "greet" : "glance"} dir={-1} /></div>
-          <div className="gate-one gate-groom"><Character who="groom" look="lagan" role="gate" eager mood={isOpen ? "greet" : "glance"} dir={1} /></div>
         </div>
         {/* the same frame once more, above the evening shade: the light of every lamp and window (evening.css) */}
         <div className="gate-frame gate-lamps" aria-hidden />
+        {/* above the evening shade: they stand in the light of the lamps */}
+        <div className="gate-frame gate-people">
+          <div className="gate-one gate-bride"><Character who="bride" look="lagan" role="gate" eager mood={isOpen ? "greet" : "glance"} dir={-1} /></div>
+          <div className="gate-one gate-groom"><Character who="groom" look="lagan" role="gate" eager mood={isOpen ? "greet" : "glance"} dir={1} /></div>
+        </div>
       </div>
       <div className="gate-switches"><LangSwitch long /><ToneSwitch /></div>
       <div className="gate-burst" aria-hidden />

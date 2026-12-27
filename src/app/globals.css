@@ -35,7 +35,7 @@
   p { text-wrap: pretty; }
   i { font-style: normal; }
   button { cursor: pointer; } button:disabled { cursor: default; }
-  :focus-visible { outline: 3px solid #f0a020; outline-offset: 3px; border-radius: 4px; }
+  :focus-visible { outline: 3px solid #8b2130; outline-offset: 3px; border-radius: 4px; box-shadow: 0 0 0 3px #fff6e4, 0 0 0 8px #fff6e4cc; }
   main { display: block; } main:focus { outline: none; }
   ::selection { background: var(--terracotta); color: var(--ivory); }
 }

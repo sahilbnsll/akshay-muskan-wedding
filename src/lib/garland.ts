@@ -28,7 +28,7 @@ const hash = (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453;
 type P = { x: number; y: number; ox: number; oy: number; w: number };
 type Bead = { i: number; f: number; k: Bloom; d: number; v: number; r: number };
 type Leaf = { i: number; th: number; om: number; at: number; s: number; v: number; d: number };
-type String_ = { rope: Rope; p: P[]; seg: number; beads: Bead[]; leaves: Leaf[]; seed: number };
+type String_ = { rope: Rope; p: P[]; seg: number; beads: Bead[]; leaves: Leaf[]; seed: number; /** From the lowest flower up, so each one lies over the next and shades it. */ order: number[] };
 
 /** One flower, one leaf and one shadow drawn where nobody sees them, so the first real garland is not the one that has to wait for the graphics card. */
 function practise(im: ImageBitmap) {
@@ -44,15 +44,16 @@ function stamp(g: CanvasRenderingContext2D, im: ImageBitmap, k: Bloom | Tip, vie
 }
 
 // ── one clock for all of them ──
-const live = new Set<Hung>(); let raf = 0, last = 0, wasY = 0, pull = 0, speed = 0; const hand = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0 };
+const live = new Set<Hung>(); let raf = 0, last = 0, page = 0, wasY = 0, pull = 0, speed = 0; const hand = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0 };
 const feel = (e: PointerEvent) => { const t = e.timeStamp, dt = Math.max(8, t - hand.t); if (dt < 120) { hand.vx = ((e.clientX - hand.x) / dt) * 1000; hand.vy = ((e.clientY - hand.y) / dt) * 1000; } hand.x = e.clientX; hand.y = e.clientY; hand.t = t; };
+const moved = () => { page = scrollY; };
 function clock(now: number) {
-  raf = requestAnimationFrame(clock); const gap = now - last; if (gap < 7) return; last = now; const dt = Math.min(0.05, gap / 1000), v = (scrollY - wasY) / Math.max(dt, 0.008); wasY = scrollY;
+  raf = requestAnimationFrame(clock); const gap = now - last; if (gap < 7) return; last = now; const dt = Math.min(0.05, gap / 1000), v = (page - wasY) / Math.max(dt, 0.008); wasY = page;
   pull = Math.max(-2600, Math.min(2600, (v - speed) / Math.max(dt, 0.008) * 0.05)); speed = v; if (now - hand.t > 90) { hand.vx *= 0.8; hand.vy *= 0.8; }
   for (const h of live) h.step(dt, now / 1000);
 }
-const wake = (h: Hung) => { if (!live.size) { last = performance.now(); wasY = scrollY; speed = 0; raf = requestAnimationFrame(clock); addEventListener("pointermove", feel, { passive: true }); } live.add(h); };
-const rest = (h: Hung) => { if (live.delete(h) && !live.size) { cancelAnimationFrame(raf); removeEventListener("pointermove", feel); } };
+const wake = (h: Hung) => { if (!live.size) { last = performance.now(); wasY = page = scrollY; speed = 0; raf = requestAnimationFrame(clock); addEventListener("pointermove", feel, { passive: true }); addEventListener("scroll", moved, { passive: true }); } live.add(h); };
+const rest = (h: Hung) => { if (live.delete(h) && !live.size) { cancelAnimationFrame(raf); removeEventListener("pointermove", feel); removeEventListener("scroll", moved); } };
 type Hung = { step: (dt: number, t: number) => void };
 
 const H = 1 / 60, G = 1500;
@@ -68,13 +69,15 @@ export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions
       const pack = rope.pack ?? 0.56, seed = n * 17 + rope.of.length, count = Math.max(2, Math.round(rope.len / (rope.d * pack))), N = Math.max(4, Math.min(26, Math.round(count * 0.8))), seg = rope.len / (N - 1), [ax, ay] = rope.a, p: P[] = [];
       for (let i = 0; i < N; i++) { const t = i / (N - 1), sag = rope.b ? Math.sqrt(Math.max(0, rope.len ** 2 - Math.hypot(rope.b[0] - ax, rope.b[1] - ay) ** 2)) * 0.43 * 4 * t * (1 - t) : 0, x = rope.b ? ax + (rope.b[0] - ax) * t : ax, y = rope.b ? ay + (rope.b[1] - ay) * t + sag : ay + rope.len * t; p.push({ x, y, ox: x, oy: y, w: i === 0 || (rope.b && i === N - 1) ? 0 : 1 }); }
       const beads: Bead[] = [], leaves: Leaf[] = []; for (let j = 0; j < count; j++) { const at = (j / (count - 1)) * (N - 1), i = Math.min(N - 2, Math.floor(at)), k = rope.of[j % rope.of.length], q = hash(seed + j * 3.1); if (k === "leaf") { for (const s of [-1, 1]) leaves.push({ i, th: s * 0.9, om: 0, at: s * 0.9, s: 1, v: (j * 3 + (s > 0 ? 1 : 0)) % SIDES, d: rope.d * 1.5 }); continue; } beads.push({ i, f: at - i, k, d: rope.d * (k === "pearl" ? (j % 6 === 5 ? 1 : 0.55) : k === "jasmine" ? 1.02 : 0.95 + 0.14 * q), v: Math.floor(hash(seed + j * 7.7) * SIDES), r: (hash(seed + j * 5.3) - 0.5) * 0.9 }); if (rope.leaves && j % rope.leaves === Math.floor(rope.leaves / 2)) { const a = (hash(seed + j) - 0.5) * 0.34; leaves.push({ i, th: a, om: 0, at: a, s: 1, v: Math.floor(q * SIDES), d: rope.d * (1.75 + 0.35 * q) }); } }
-      return { rope, p, seg, beads, leaves, seed };
+      const order = rope.b ? beads.map((_, i, a) => (i % 2 ? a.length - 1 - (i >> 1) : i >> 1)).reverse() : beads.map((_, i, a) => a.length - 1 - i);
+      return { rope, p, seg, beads, leaves, seed, order };
     });
     for (let i = 0; i < 150; i++) move(H, 0, 0.9); return true;
   };
   /** One small step of time for every string. */
   const move = (dt: number, t: number, keep = 0.991) => {
-    const r = on ? canvas.getBoundingClientRect() : null, k = r && r.width ? (w + room * 2) / r.width : 1, hx = r ? (o.mirror ? r.right - hand.x : hand.x - r.left) * k - room : -1e4, hy = r ? (hand.y - r.top) * k - room : -1e4, reach = Math.min(70, 34 + w * 0.03);
+    // where the canvas is matters only while a hand is passing by
+    const r = on && t && Math.abs(hand.vx) + Math.abs(hand.vy) > 1 ? canvas.getBoundingClientRect() : null, k = r && r.width ? (w + room * 2) / r.width : 1, hx = r ? (o.mirror ? r.right - hand.x : hand.x - r.left) * k - room : -1e4, hy = r ? (hand.y - r.top) * k - room : -1e4, reach = Math.min(70, 34 + w * 0.03);
     for (const s of strings) {
       const air = t ? 58 * Math.sin(t * 0.83 + s.seed) + 34 * Math.sin(t * 1.9 + s.seed * 2.3) : 0, last = s.p.length - 1;
       for (let i = 0; i <= last; i++) { const p = s.p[i]; if (!p.w) continue; const vx = (p.x - p.ox) * keep, vy = (p.y - p.oy) * keep; p.ox = p.x; p.oy = p.y; let ax = air * (0.5 + 0.5 * Math.sin(p.x * 0.013 + t * 0.6)), ay = G; if (t) { ay -= pull * 0.55; ax += pull * 0.16 * Math.sin(s.seed * 1.7 + p.x * 0.004); const dx = p.x - hx, dy = p.y - hy, q = dx * dx + dy * dy; if (q < reach * reach) { const f = 1 - Math.sqrt(q) / reach; ax += Math.max(-9000, Math.min(9000, hand.vx * 5 * f)) * (o.mirror ? -1 : 1); ay += Math.max(-5000, Math.min(5000, hand.vy * 2 * f)); } } p.x += vx + ax * dt * dt; p.y += vy + ay * dt * dt; }
@@ -93,9 +96,7 @@ export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions
     for (const s of strings) {
       const { rope, p } = s; for (const f of s.leaves) { const a = p[f.i]; stamp(g, im, "leaf", f.v, a.x + room, a.y + room, f.d, f.th, dpr); }
       if (!rope.b && rope.tip && rope.tip !== "none") { const n = p.length - 1, e = p[n], q = p[n - 1], r = Math.atan2(e.y - q.y, e.x - q.x) - Math.PI / 2, x = e.x + room, y = e.y + room; if (rope.tip === "leaf") for (const a of [-0.62, 0.62, 0]) stamp(g, im, "leaf", 1 + Math.round(a * 3 + 3), x, y, rope.d * 1.9, r + a, dpr); else stamp(g, im, rope.tip, s.seed, x, y + rope.d * 0.25, rope.d * 2.1, r, dpr); }
-      // from the lowest flower up, so each one lies over the next and shades it
-      const order = rope.b ? s.beads.map((_, i, a) => (i % 2 ? a.length - 1 - (i >> 1) : i >> 1)).reverse() : s.beads.map((_, i, a) => a.length - 1 - i);
-      for (const i of order) { const b = s.beads[i], q = spot(s, b); under(q.x, q.y, b.d, 0.9); stamp(g, im, b.k, b.v, q.x, q.y, b.d, b.r + (rope.b ? q.r : q.r - Math.PI / 2) * 0.9, dpr); }
+      for (const i of s.order) { const b = s.beads[i], q = spot(s, b); under(q.x, q.y, b.d, 0.9); stamp(g, im, b.k, b.v, q.x, q.y, b.d, b.r + (rope.b ? q.r : q.r - Math.PI / 2) * 0.9, dpr); }
       if (rope.knot) for (const [x, y] of rope.b ? [rope.a, rope.b] : [rope.a]) { under(x + room, y + room, rope.d * 1.5); stamp(g, im, rope.knot, s.seed % 3, x + room, y + room, rope.d * 1.5, 0, dpr); }
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
