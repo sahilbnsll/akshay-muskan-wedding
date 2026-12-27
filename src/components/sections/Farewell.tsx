@@ -2,7 +2,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { wedding } from "@/config/wedding";
 import { eventDate } from "@/config/weddingEvents";
-import { gsap, useMotion } from "@/lib/motion";
+import { gsap, ScrollTrigger, useMotion } from "@/lib/motion";
 import { comeFrom } from "@/lib/stroll";
 import { CharacterScene } from "../characters/WeddingCharacters";
 import { Lantern } from "../palace/pieces";
@@ -24,6 +24,9 @@ export function Farewell() {
   useMotion(root, (q) => {
     const words = q(".bye-title .w"), names = q(".bye-names > *"), couple = q(".bye-couple")[0], far = () => Math.min(innerWidth * 0.25, 420);
     const way = { p: 0 }, him = q(".couple-groom")[0] as HTMLElement, her = q(".couple-bride")[0] as HTMLElement, walk = () => { comeFrom(him, "groom", "couture", -far(), -4, way.p); comeFrom(her, "bride", "couture", far(), -4, way.p); }; walk();
+    const hung = q(".bye-hang")[0]; gsap.set(hung, { y: () => -innerHeight * 0.5, autoAlpha: 0 }); // the garland and lanterns are let down from behind the header once the scene has filled the screen
+    const drop = gsap.timeline({ paused: true }).to(hung, { autoAlpha: 1, duration: 0.2 }, 0).to(hung, { y: 0, duration: 1.7, ease: "elastic.out(1, .78)" }, 0);
+    ScrollTrigger.create({ trigger: root.current, start: "top 4%", onEnter: () => drop.timeScale(1).play(), onLeaveBack: () => drop.timeScale(2.4).reverse() });
     let together = false;
     root.current!.classList.add("is-live"); // from here the names take the place of the closing words; until then both stand under each other
     gsap.set(words, { opacity: 0.08, y: 12 }); gsap.set(names, { opacity: 0, y: 34 }); gsap.set(q(".rdiya-flame"), { opacity: 0, scale: 0.2, transformOrigin: "50% 100%" }); gsap.set(q(".bye-lamp"), { "--glow-on": 0 });
@@ -44,9 +47,8 @@ export function Farewell() {
     <Room id="farewell" nav="rsvp" scene="phera" tone="dark" label="bye-title" className="finale">
       <div ref={root} className="bye">
         <div className="bye-frame">
-          <div className="bye-toran" aria-hidden><Garland swags={10} drop={3} /></div>
+          <div className="bye-hang" aria-hidden><div className="bye-toran"><Garland swags={10} drop={3} /></div><Lantern className="swing" /><Lantern className="swing" /></div>
           <div className="bye-sky" aria-hidden>{SKY.map(([x, y, size], i) => <SkyLantern key={i} style={{ left: `${x}%`, top: `${y}%`, "--size": size, "--i": i } as CSSProperties} />)}</div>
-          <Lantern className="swing" /><Lantern className="swing" />
           <div className="bye-words">
             <h2 id="bye-title" className="bye-title"><Words>{finale.title}</Words></h2>
             <div className="bye-names">

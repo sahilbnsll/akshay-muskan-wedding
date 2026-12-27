@@ -45,7 +45,7 @@
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ───────── standing on the next floor: figures at the foot of a room rest on the marble below ───────── */
-.room-body:has(> .wrap > .cross:last-child), .room-body:has(.venue-row), .room-body:has(> .wrap > :is(.guide, .gallery-guides):last-child) { padding-bottom: 0; }
+.room-body:has(> .wrap > .cross-way:last-child), .room-body:has(.venue-row), .room-body:has(> .wrap > :is(.guide, .gallery-guides):last-child) { padding-bottom: 0; }
 
 /* ───────── a phone on its side: couple on the left, words and details on the right ─────────
    CelebrationStage.tsx uses the same limits (640 wide, 500 high) to keep the picture still. */
