@@ -21,7 +21,7 @@
 .folio-in::before, .folio-in::after { content: ""; position: absolute; inset: 6px; border: 1.5px solid #e6bd68; border-radius: 3px; pointer-events: none; z-index: 3; } .folio-in::after { inset: 10px; border-width: 1px; opacity: .5; }
 .folio-1 { --lit: #34608f; --dye: #1f4168; --dark: #142a45; } .folio-2 { --lit: #b1465f; --dye: #8a2b45; --dark: #571829; } .folio-3 { --lit: #20705a; --dye: #14503f; --dark: #0a3025; } .folio-4 { --lit: #8c2536; --dye: #5d1420; --dark: #35070f; }
 .folio-plate { position: relative; min-height: 0; container-type: size; } .folio-plate .archwin { position: absolute; inset: 0; --corner: var(--dark); }
-.folio-plate .swag { position: absolute; left: 3%; top: 10%; width: 94%; z-index: 1; filter: drop-shadow(0 5px 4px #35070f77); }
+.folio-plate .swag { position: absolute; left: 3%; top: 10%; width: 94%; z-index: 1; }
 .folio-sill { position: absolute; left: -4px; right: -4px; bottom: -5px; height: 11px; border-radius: 3px; background: linear-gradient(#fdeebd, #cf9a41 45%, #8a5f16); box-shadow: 0 5px 10px -2px #12050a99; }
 .folio-couple { position: absolute; left: 0; right: 0; bottom: 5px; --couple-h: min(64cqh, 80cqw); } .folio-couple .couple-groom { transform: translateX(calc(var(--apart) * -100cqw)); } .folio-couple .couple-bride { transform: translateX(calc(var(--apart) * 100cqw)); }
 .folio.is-covered :is(.folio-couple, .swag) { display: none; }

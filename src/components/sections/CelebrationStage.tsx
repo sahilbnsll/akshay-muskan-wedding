@@ -143,7 +143,7 @@ export function CelebrationStage() {
       if (!still) {
         // the painted marble doorway: its picture is 4 half-openings wide and 4.7 high, and stands on the floor line
         const on = t > 0, u = w / 2, door = gate.current!.style; door.visibility = on ? "visible" : "hidden"; door.opacity = ease(t / 0.1).toFixed(3); door.transform = `translate3d(${(SW / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`;
-        spill.current!.style.opacity = on ? (0.9 * ease(t / 0.16) * (1 - ease((t - 0.45) / 0.35))).toFixed(3) : "0"; spill.current!.style.transform = `translate3d(0,${(floor - w * 0.7).toFixed(1)}px,0) scale(${((w * 2.5) / 400).toFixed(3)})`;
+        spill.current!.style.opacity = on ? (0.42 * ease(t / 0.16) * (1 - ease((t - 0.45) / 0.35))).toFixed(3) : "0"; spill.current!.style.transform = `translate3d(0,${(floor - w * 0.7).toFixed(1)}px,0) scale(${((w * 2.5) / 400).toFixed(3)})`;
         if (!sweep.current || on) silk(b, on ? clamp((t - 0.2) / 0.6) : 0);
       }
 

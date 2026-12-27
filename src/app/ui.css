@@ -13,7 +13,7 @@
 
 /* ───────── buttons: struck gold, maroon enamel in a gold setting, or paper with a gilt edge ───────── */
 .rbtn { --c: 11px; --i: 5px; --rule: #7d521099; position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 52px; padding: .8rem 1.9rem; font-weight: 600; font-size: 1.06rem; line-height: 1.2; letter-spacing: .008em; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  filter: drop-shadow(0 1px .5px #35070f40) drop-shadow(0 9px 9px #35070f38); transition: transform .45s var(--ease), filter .45s var(--ease); }
+  filter: drop-shadow(0 1px 0 #35070f33) drop-shadow(0 9px 9px #35070f38); transition: transform .45s var(--ease), filter .45s var(--ease); }
 .rbtn svg { flex: none; }
 .rbtn-plate { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--rim); }
 .rbtn-plate::before { content: ""; position: absolute; inset: 1.5px; background: var(--face); --m: #0000 calc(var(--c) - .4px), #000 calc(var(--c) + .4px); -webkit-mask: inherit; mask: inherit; transition: opacity .3s; }
@@ -33,7 +33,7 @@
   --face: radial-gradient(80% 100% at 50% -20%, #b0475a99, #b0475a00), var(--brocade) 50% 50% / 48px 64px, linear-gradient(176deg, #7b2030, #5d1420 55%, #450a15); }
 .rbtn-line { color: var(--maroon); --rim: linear-gradient(172deg, #e9c878, #a9741f 60%, #c9973f); --rule: #b8862f80; --bead: #b8862f; --glint: #f5d99088;
   --face: linear-gradient(176deg, #fffdf7, #fdf1da 60%, #f8e6c4); }
-@media (hover: hover) { .rbtn:not(:disabled):hover { transform: translateY(-2px); filter: drop-shadow(0 1px .5px #35070f40) drop-shadow(0 14px 13px #35070f42); } .rbtn:not(:disabled):hover .rbtn-plate i { transition: transform 1.25s cubic-bezier(.3, .1, .3, 1); transform: translateX(101%); } }
+@media (hover: hover) { .rbtn:not(:disabled):hover { transform: translateY(-2px); filter: drop-shadow(0 1px 0 #35070f33) drop-shadow(0 14px 13px #35070f42); } .rbtn:not(:disabled):hover .rbtn-plate i { transition: transform 1.25s cubic-bezier(.3, .1, .3, 1); transform: translateX(101%); } }
 .rbtn:not(:disabled):active { transform: translateY(1px) scale(.975); filter: drop-shadow(0 1px 1px #35070f59); transition-duration: .12s; } .rbtn:not(:disabled):active .rbtn-plate::before { opacity: .88; }
 /* seen on gold, on ivory and in the dark: an ivory ring inside a maroon one */
 .rbtn:focus-visible, .textlink:focus-visible, .rnav :focus-visible, .rfooter :focus-visible { outline: 3px solid #8b2130; outline-offset: 3px; border-radius: 5px; box-shadow: 0 0 0 3px #fff6e4; }
