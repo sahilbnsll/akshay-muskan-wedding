@@ -29,16 +29,23 @@ vec3 wa=vec3(dot(x,qa),dot(y,qa),dot(z,qa)),wb=vec3(dot(x,qb),dot(y,qb),dot(z,qb
 const SHADE = `
 in vec3 vR,vN,vNr,vX,vW; in vec3 vS; flat in float vId; in float vAo; out vec4 oC; uniform vec3 eye; uniform sampler2DShadow SH; uniform vec4 occ[4];
 float lit(){ float s=0.; vec2 k=vec2(1.6/1024.); s+=texture(SH,vec3(vS.xy+vec2(-.94,-.4)*k,vS.z)); s+=texture(SH,vec3(vS.xy+vec2(.4,-.94)*k,vS.z)); s+=texture(SH,vec3(vS.xy+vec2(.94,.4)*k,vS.z)); s+=texture(SH,vec3(vS.xy+vec2(-.4,.94)*k,vS.z)); s+=texture(SH,vS); return s/5.; }
-vec3 film(vec3 x){ x*=1.04; x=x*(1.+x*.085)/(1.+x*.42)*1.16; x=pow(clamp(x,0.,1.),vec3(1./2.2)); return clamp(mix(vec3(dot(x,vec3(.3,.59,.11))),x,1.06),0.,1.); }
+vec3 film(vec3 x){ x*=1.04; x=x*(1.+x*.085)/(1.+x*.42)*1.16; x=pow(clamp(x,0.,1.),vec3(1./2.2)); return clamp(mix(vec3(dot(x,vec3(.3,.59,.11))),x,1.17),0.,1.); }
+/** How cloth falls: long soft folds where it hangs, short ones where a sleeve bends and where a waist pulls. Height of the cloth at a place. */
+float drape(float id,vec3 p){
+  if(id>23.5){ float s=id<24.5?-1.:1.; vec3 d=normalize(vec3(s*.6,-.78,.18)); float l=dot(p,d),r=dot(p,normalize(vec3(.78*s,.6,.2))); return .075*vn(vec2(l*4.6+1.6*vn(vec2(r*2.2,l*1.3)),r*1.5+s*3.))+.030*vn(vec2(l*10.,r*4.)); }
+  float a=atan(p.x,p.z),y=p.y; if(id>9.5&&id<10.5)return .045*vn(vec2(a*3.4+y*.5,y*1.7))+.016*vn(vec2(a*9.,y*4.));
+  float low=smoothstep(4.7,3.1,y); if(id>3.5&&id<4.5)return .022*vn(vec2(p.x*2.,y*4.2+a))+.010*vn(vec2(p.x*5.,y*9.));
+  return (.16*vn(vec2(a*3.6+.35*sin(y*1.3),y*.42))+.07*vn(vec2(a*8.5,y*.7+3.)))*low+(.050*vn(vec2(a*3.+y*1.4,y*1.9))+.020*vn(vec2(a*8.-y*2.,y*4.4)))*(1.-low); }
 void main(){
   vec3 rd=normalize(vW-eye),N=normalize(vN); float back=gl_FrontFacing?1.:-1.; BN=normalize(vNr); BUMP=vec2(0); Mat m=paint(vId,vR,BN);
-  vec3 X=normalize(vX-N*dot(vX,N)+1e-5),Y=cross(N,X); N=normalize(N-X*BUMP.x-Y*BUMP.y)*back; float ao=vAo; if(back<0.){ m.c*=.74; m.me*=.3; m.sh=0.; ao=mix(.45,.9,ao); } /* the inside of the same cloth */
+  vec3 X=normalize(vX-N*dot(vX,N)+1e-5),Y=cross(N,X); float crease=1.;
+  if(vId>1.5&&vId<2.5||vId>3.5&&vId<4.5||vId>9.5&&vId<10.5||vId>23.5&&vId<25.5){ if(m.sss<.5){ const float e=.035; vec3 rx=normalize(cross(vec3(0,1,0),BN)+1e-4),ry=cross(BN,rx); float h0=drape(vId,vR); BUMP+=1.15*vec2(drape(vId,vR+rx*e)-h0,drape(vId,vR+ry*e)-h0)/e; crease=mix(.62,1.10,smoothstep(.02,.16,h0*(vId>23.5||vId>9.5&&vId<10.5?1.6:1.))); } } N=normalize(N-X*BUMP.x-Y*BUMP.y)*back; float ao=vAo*crease; if(back<0.){ m.c*=.74; m.me*=.3; m.sh=0.; ao=mix(.45,.9,ao); } /* the inside of the same cloth */
   for(int i=0;i<4;i++){ vec3 d=occ[i].xyz-vW; float l=length(d); ao*=1.-occ[i].w*clamp(dot(N,d/l)*.6+.4,0.,1.)*smoothstep(.95,.18,l)*step(.16,l); } // arms that come near darken what they pass
   vec3 K=normalize(vec3(-.52,.72,.80)); float sh=mix(lit(),1.,.34*m.sss),ndl=dot(N,K);
   vec3 wrap=mix(vec3(.10),vec3(.42,.22,.14),m.sss),dif=clamp((ndl+wrap)/(1.+wrap),0.,1.); vec3 shc=mix(vec3(sh),pow(vec3(max(sh,.0001)),vec3(.55,.85,1.)),m.sss);
-  vec3 aoc=pow(vec3(max(ao,.001)),mix(vec3(1.25),vec3(.75,1.05,1.2),m.sss)); vec3 L=vec3(1.75,1.60,1.42)*dif*shc; L+=mix(vec3(.40,.245,.165),vec3(.70,.70,.74),.5+.5*N.y)*aoc*.95; vec3 Rm=normalize(vec3(.86,.34,-.42)); L+=vec3(1.15,.78,.48)*pow(clamp(dot(N,Rm),0.,1.),1.4)*aoc*1.1; L+=vec3(.42,.40,.40)*clamp(dot(N,normalize(vec3(.45,.2,.85))),0.,1.)*aoc;
+  vec3 aoc=pow(vec3(max(ao,.001)),mix(vec3(1.25),vec3(.75,1.05,1.2),m.sss)); vec3 L=vec3(2.28,2.03,1.70)*dif*shc; L+=mix(vec3(.46,.265,.17),vec3(.62,.60,.64),.5+.5*N.y)*aoc*mix(.70,.95,m.sss); vec3 Rm=normalize(vec3(.86,.34,-.42)); L+=vec3(1.45,.92,.50)*pow(clamp(dot(N,Rm),0.,1.),1.4)*aoc*1.15; L+=vec3(.42,.40,.40)*clamp(dot(N,normalize(vec3(.45,.2,.85))),0.,1.)*aoc;
   float nv=clamp(-dot(N,rd),0.,1.),fr=pow(1.-nv,5.); vec3 rf=reflect(rd,N),F0=mix(vec3(.04),m.c,m.me),F=F0+(max(vec3(1.-m.ro),F0)-F0)*fr; vec3 sp=env(rf,m.ro)*F*mix(.55,1.05,m.me)*mix(ao,1.,.25)*(.55+.45*sh);
-  vec3 col=m.c*(1.-m.me)*L*.60+sp; col+=m.c*m.sh*pow(1.-nv,2.6)*(vec3(1.3,1.15,1.)*(.4+.6*sh)+.3)*aoc*.9; if(vId>17.5&&vId<18.5)col=m.c;
+  vec3 col=m.c*(1.-m.me)*L*.60+sp; col+=m.c*m.sh*pow(1.-nv,3.)*(vec3(1.3,1.12,.95)*(.35+.65*sh)+.2)*aoc*.8; if(vId>17.5&&vId<18.5)col=m.c;
   oC=vec4(film(col),1.);
 }`;
 const DARK = HEADER + SKIN + `uniform mat4 SM; void main(){ vec3 r=P/4000.; vec4 x,y,z; bone(x,y,z); float h=max(Nh.w/127.,0.); vec4 q=vec4(r-normalize(Nh.xyz)*.05+swing(r,h),1); /* a little inside the cloth, so it never shades itself */ vec3 w=vec3(dot(x,q),dot(y,q),dot(z,q)); if(h>.05){ vec3 o=normalize(vec3(r.x,0,r.z)+1e-4); w=mix(w,clear(w,vec3(dot(x.xyz,o),dot(y.xyz,o),dot(z.xyz,o))),smoothstep(.05,.3,h)); } gl_Position=SM*vec4(w,1); }`;

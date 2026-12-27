@@ -71,7 +71,7 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
           <p className="script">Come along to</p>
           <h2 id="venue-title">{venue.name}</h2>
           <p className="film-place">{venue.city}, {venue.region}</p>
-          <p className="film-held"><b>{heldLine("resort")}</b> are held here. <span>{heldLine("skyzza")}, are at {places.skyzza.name}.</span></p>
+          <p className="film-held"><b>{`${heldLine("resort")} are held here.`}</b> <span>{`${heldLine("skyzza")}, are at ${places.skyzza.name}.`}</span></p>
           <div className="btn-row">
             <PalaceAnchor href={mapsDirections}><Navigation size={18} aria-hidden /> Get directions</PalaceAnchor>
             {tune.ready && !tune.on && <button type="button" className="film-music" onClick={tune.toggle}><Music size={18} aria-hidden /> {resort.music}</button>}
@@ -81,7 +81,7 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
         <div className="film-beat film-hosts">
           {HOSTS.map((h) => (
             <div key={h.id} className={`film-host film-host-${h.id}`}>
-              <p data-beat={h.beat} style={{ opacity: 0 }}>{h.say}{h.id !== "resort" && daysAt(h.id) && <>, {daysAt(h.id)}</>}</p>
+              <p data-beat={h.beat} style={{ opacity: 0 }}>{h.id !== "resort" && daysAt(h.id) ? `${h.say}, ${daysAt(h.id)}` : h.say}</p>
               <ul>{eventsAt(h.id).map((e) => <li key={e.id} data-beat={e.id} style={{ opacity: 0 }}><a href={`#${e.id}`}>{e.name}{e.tentative && <small>most likely</small>}</a></li>)}</ul>
             </div>
           ))}

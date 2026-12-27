@@ -38,7 +38,7 @@ export function Programme() {
           </ul>
         </section>
       ))}
-      {!anyTime && <p className="prog-time">{TIME_PLACEHOLDER.replace("Timing", "Timings")}. They will appear here first.</p>}
+      {!anyTime && <p className="prog-time">{`${TIME_PLACEHOLDER.replace("Timing", "Timings")}. They will appear here first.`}</p>}
     </div>
   );
 }

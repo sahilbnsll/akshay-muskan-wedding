@@ -33,6 +33,7 @@ Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and d
 - **It is the invitation of both families.** Bride's and groom's side send the same link, so nothing may speak for one side only: name both families, give both the same space, and write "both our families".
 - **Phones and tablets come first.** Most guests open it there. Every screen is designed, looked at and tested at phone and tablet sizes (upright and on its side) before a computer.
 - Nothing is finished because it is good enough: compare it with the references in [redesign.md](redesign.md) and rework it until it holds up beside them.
+- **Diyas, never candles.** The light in every room comes from diyas, tall brass samai lamps, lanterns and strings of bulbs, as at a real Indian wedding.
 - Work on one task at a time, without helper agents. Push every small working change to `master`.
 
 ## Where things stand

@@ -10,7 +10,8 @@ import { WeddingCharacters } from "../characters/WeddingCharacters";
 import { Heading } from "../palace/pieces";
 import { shower } from "../PetalAnimation";
 import { Room, type SceneName } from "../palace/Room";
-import { ArchWindow, Lotus, Words } from "../rooms/art";
+import { ArchWindow, Lotus } from "../rooms/art";
+import { Words } from "../rooms/Words";
 import { Garland } from "../rooms/Garland";
 
 /** How each chapter is staged. `apart` is how far each of them stands from the middle, in widths of the picture. The words are in src/config/wedding.ts. */
@@ -71,7 +72,7 @@ export function Storybook() {
                 </div>
                 <div className="folio-text">
                   <Lotus lang="hi">{NUMERAL[i] ?? i + 1}</Lotus>
-                  <h3><span className="sr-only">Chapter {COUNT[i] ?? i + 1}: </span>{c.title}</h3>
+                  <h3><span className="sr-only">{`Chapter ${COUNT[i] ?? i + 1}: `}</span>{c.title}</h3>
                   <p><Words>{c.text}</Words></p>
                 </div>
                 <i className="folio-dim" aria-hidden />

@@ -5,7 +5,7 @@ import { leadOf, walk, type Path, type Spot } from "./gait";
 import { calmFace, type Face } from "./head";
 import { duetsOf, partOf, REACT, type Role } from "./cast";
 import { ACTS, base, carries, clamp, flipped, mix, seated, ss, wear, type Act, type ActName, type Body, type Feeling, type Patch } from "./moves";
-import { build, move, point, spinX, spinY, spinZ, times, turn, type Built, type M34, type Rest, type V3 } from "./rig";
+import { build, grow, HEAD, move, point, spinX, spinY, spinZ, times, turn, type Built, type M34, type Rest, type V3 } from "./rig";
 /** What each scene asks of them. */
 export type Mood = "idle" | "glance" | "celebrate" | "walk" | "greet" | "wave" | "welcome" | "act" | "talk";
 /** A walk somebody else is in charge of: a scroll position or a circle around the fire. */
@@ -124,7 +124,7 @@ export function live(a: Actor, rest: Rest, o: Look3, t: number, dt: number): See
   if (busy) for (let k = 0; k < 3; k++) a.x[AT.prop + k] += (a.x[AT.L + k] - Q[AT.L + k] + a.x[AT.R + k] - Q[AT.R + k]) / 2; // what they carry stays in their hands
 
   const body = full(a.x), lift = a.x[AT.y], root = times(move(0, lift, 0), spinY(spot.h + a.turn)), built = build(rest, body, root);
-  const hd = body.head, head = times(built.neck, times(spinY(hd.yaw), times(spinX(hd.pitch), spinZ(-hd.roll)))), chest = times(built.neck, times(spinY(hd.yaw * 0.25), times(spinX(hd.pitch * 0.2), spinZ(-hd.roll * 0.25))));
+  const hd = body.head, size = HEAD[a.who], perch = times(built.neck, move(0, size.y, size.z)), as = grow(size.k), head = times(perch, times(spinY(hd.yaw), times(spinX(hd.pitch), times(spinZ(-hd.roll), as)))), chest = times(perch, times(spinY(hd.yaw * 0.25), times(spinX(hd.pitch * 0.2), times(spinZ(-hd.roll * 0.25), as))));
 
   // ── cloth: sixteen points of the hem hang from the waist and feel every step, turn and landing ──
   const same = !!trip && a.path === trip.path, gx = same ? spot.x - a.ground[0] : 0, gz = same ? spot.z - a.ground[1] : 0, jumped = abs(gx) + abs(gz) > 1.6, M = built.bones[0], R0 = g ? 0.86 : 2.0, Y0 = (g ? 1.95 : 0.46) - rest.seat, om = g ? 10.5 : 8.2, ze = g ? 0.42 : 0.3; if (!jumped) { for (let k = 0; k < RING; k++) { a.hem[k * 3] -= gx; a.hem[k * 3 + 2] -= gz; } a.hair[0] -= gx; a.hair[2] -= gz; } const legs = sit ? [] : [0, 1].flatMap((i) => { const own = (v: V3): V3 => { const d = [v[0] - M[3], v[1] - M[7], v[2] - M[11]]; return [M[0] * d[0] + M[4] * d[1] + M[8] * d[2], M[1] * d[0] + M[5] * d[1] + M[9] * d[2], M[2] * d[0] + M[6] * d[1] + M[10] * d[2]]; }, K = own(built.knees[i]), F = own(built.ankles[i]), k = clamp((K[1] - Y0) / max(0.05, K[1] - F[1])); return [[mix(K[0], F[0], k), mix(K[2], F[2], k)]]; });

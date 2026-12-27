@@ -8,6 +8,7 @@ import { Crest } from "./palace/Crest";
 import { MusicMedallion } from "./palace/MusicMedallion";
 import { Chandelier, PalaceLink } from "./palace/pieces";
 import { ProgressGarland } from "./palace/ProgressGarland";
+import { LangSwitch, ToneSwitch } from "./palace/Switches";
 
 const [g, b] = [wedding.couple.groom.name, wedding.couple.bride.name];
 /** The head of the arch around the menu, open at the foot so the sides can run on to the floor. */
@@ -49,6 +50,7 @@ export function PalaceNavigation() {
       </nav>
       <div className="rnav-end">
         <PalaceLink href="/#wishes" look="maroon" className="rnav-wish" aria-label="Send your wishes" aria-current={here("/#wishes")}><span className="rnav-long">Send your wishes</span><span className="rnav-short">Wishes</span></PalaceLink>
+        <LangSwitch /><ToneSwitch />
         <MusicMedallion className="music-bar" />
         <button ref={toggle} type="button" className="rnav-toggle" aria-expanded={open} aria-controls="palace-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}><span aria-hidden><i /><i /><i /></span></button>
       </div>

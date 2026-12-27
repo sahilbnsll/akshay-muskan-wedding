@@ -1,7 +1,7 @@
 /** Hands the studio's cloth, thread and light to the page:  node scripts/characters/figure/paint.mjs
  *  Writes src/lib/figure/paint.ts (the same paint code and wardrobe the studio uses) and the embroidery sheets. */
 import fs from "node:fs"; import sharp from "sharp"; import { LOOKS, colours, defines, wearers } from "../studio/looks.mjs"; import { sheets, ORDER } from "../studio/stitch.mjs";
-const src = fs.readFileSync("scripts/characters/studio/studio.glsl", "utf8"), cut = (a, b, from = 0) => { const i = src.indexOf(a, from), j = src.indexOf(b, i + 1); if (i < 0 || j < 0) throw Error("not found: " + a); return src.slice(i, j); };
+const src = fs.readFileSync("scripts/characters/studio/studio.glsl", "utf8").replace(/\r\n/g, "\n"), cut = (a, b, from = 0) => { const i = src.indexOf(a, from), j = src.indexOf(b, i + 1); if (i < 0 || j < 0) throw Error("not found: " + a); return src.slice(i, j); };
 let code = [cut("#define SL J[0]", "int HEAD=0;"), cut("float h21(", "#ifdef MESH"), cut("float smin(", "float ell("), cut("float ell(", "\n"), "vec3 torso(vec3 p){ p.y+=SEAT; return p; }\n", cut("#if WHO==0\nconst float HS", "void arm("), "#if WHO==1\n", cut("float skirt(", "#endif\n#define STRING"), "#endif\n", cut("struct Mat{", "#ifdef MESH\nuniform sampler2D PTS")].join("\n");
 code = code.replace("vec3 BN; //", "vec3 BN; vec2 BUMP; //").replace("BN=normalize(BN-up*(X*hx+Y*hy));", "BUMP+=up*vec2(hx,hy);").replace(/\/\/[^\n]*/g, "").replace(/\n\s*\n+/g, "\n");
 if (!code.includes("BUMP+=")) throw Error("the thread moved");

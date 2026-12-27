@@ -5,6 +5,7 @@ import { wedding } from "@/config/wedding";
 import { gsap, OPENED, ScrollTrigger, stage, useIsoLayoutEffect } from "@/lib/motion";
 import { Character } from "../characters/Character";
 import { Seal } from "../opening/Ganesha";
+import { LangSwitch, ToneSwitch } from "../palace/Switches";
 import { InvitationCard } from "../opening/InvitationCard";
 import { PetalAnimation, shower } from "../PetalAnimation";
 import { PalaceButton } from "../palace/pieces";
@@ -156,6 +157,7 @@ export function Gate() {
           <div className="gate-groom"><Character who="groom" look="lagan" role="gate" eager mood="glance" dir={1} /></div>
         </div>
       </div>
+      <div className="gate-switches"><LangSwitch long /><ToneSwitch /></div>
       <div className="gate-burst" aria-hidden />
       <div className="gate-title">
         <p className="gate-hindi" lang="hi">शुभ विवाह</p>

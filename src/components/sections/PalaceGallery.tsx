@@ -82,7 +82,7 @@ export function PalaceGallery() {
         onPointerDown={(e) => { swipe.current = [e.clientX, e.clientY]; dragged.current = false; }} onPointerUp={(e) => { if (!swipe.current) return; const dx = e.clientX - swipe.current[0], dy = e.clientY - swipe.current[1]; swipe.current = null; dragged.current = Math.hypot(dx, dy) > 10; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1); }}>
         {open && at !== null && (
           <>
-            <figure key={at} style={{ "--from": `${dir * 40}px` } as React.CSSProperties}><div className={`lb-photo lb-${"portrait" in open ? "painted" : open.photo.shape}`}><FrameContent item={open} sizes="95vw" contain /></div><figcaption aria-live="polite">{open.label} <span>{painted ? "Painted portrait" : "Photo"} {at + 1} of {items.length}</span></figcaption></figure>
+            <figure key={at} style={{ "--from": `${dir * 40}px` } as React.CSSProperties}><div className={`lb-photo lb-${"portrait" in open ? "painted" : open.photo.shape}`}><FrameContent item={open} sizes="95vw" contain /></div><figcaption aria-live="polite">{open.label} <span>{`${painted ? "Painted portrait" : "Photo"} ${at + 1} of ${items.length}`}</span></figcaption></figure>
             <button type="button" className="lb-btn prev" onClick={() => step(-1)} aria-label={`Previous ${noun}`}><ChevronLeft /></button>
             <button type="button" className="lb-btn next" onClick={() => step(1)} aria-label={`Next ${noun}`}><ChevronRight /></button>
             <button type="button" className="lb-btn close" onClick={() => setAt(null)} aria-label="Close"><X /></button>

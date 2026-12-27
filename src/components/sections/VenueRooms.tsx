@@ -16,9 +16,9 @@ export const FindUs = () => (
     <div className="wrap">
       <div className="center"><Heading id="find-title" title="Two places to find us"><p>Check which celebration you are coming to before you set out.</p></Heading></div>
       <Reveal className="places"><PlacePanel id="resort" /><PlacePanel id="skyzza" /></Reveal>
-      <h3 className="tickets-title" id="travel">Getting to {places.resort.name}</h3>
+      <h3 className="tickets-title" id="travel">{`Getting to ${places.resort.name}`}</h3>
       <Tickets />
-      <CharacterGuide who="groom" look="lagan" mood="talk" role="venue">For the {heldAt("resort")}, ask for {places.resort.short}.{other && <> On {other}, we are at {places.skyzza.name}.</>}</CharacterGuide>
+      <CharacterGuide who="groom" look="lagan" mood="talk" role="venue">{`For the ${heldAt("resort")}, ask for ${places.resort.short}.${other ? ` On ${other}, we are at ${places.skyzza.name}.` : ""}`}</CharacterGuide>
     </div>
   </Room>
 );

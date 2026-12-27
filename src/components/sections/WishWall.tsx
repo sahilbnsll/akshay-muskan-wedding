@@ -32,7 +32,7 @@ function Note({ w, i, fresh }: { w: Wish; i: number; fresh: boolean }) {
         <FlowerPicture kind={w.flower} view={i % 3} className="wish-pin" />
         <p ref={words} id={`wish-${w.id}`} className={`wish-text ${open ? "is-open" : ""} ${w.text.length < 70 ? "is-short" : ""}`} dir="auto">{w.text}</p>
         {long && <button type="button" className="wish-more" aria-expanded={open} aria-controls={`wish-${w.id}`} onClick={() => setOpen(!open)}>{open ? "Fold it again" : "Read it all"}</button>}
-        <footer><b dir="auto">{w.name}</b>{(fresh || w.at) && <span>{fresh ? "Just now" : day(w.at)}</span>}</footer>
+        <footer><b dir="auto" data-raw>{w.name}</b>{(fresh || w.at) && <span>{fresh ? "Just now" : day(w.at)}</span>}</footer>
       </article>
     </li>
   );
@@ -89,7 +89,7 @@ export function WishWall() {
         <div className="center"><Heading id="wall-title" title={wall.heading}><p>{wall.text}</p></Heading></div>
         <div ref={root} id="pinned" className={`wall ${busy ? "is-busy" : ""}`} aria-busy={busy}>
           <Garland swags={5} drop={3} className="wall-garland" />
-          {shown.length > 0 && <p className="wall-count" role="status">{pages > 1 ? `Page ${at} of ${pages}, ` : ""}{total} {total === 1 ? "wish" : "wishes"} so far</p>}
+          {shown.length > 0 && <p className="wall-count" role="status">{`${pages > 1 ? `Page ${at} of ${pages}, ` : ""}${total} ${total === 1 ? "wish" : "wishes"} so far`}</p>}
           {!data && !failed && <ul className="wishes" aria-hidden>{[0, 1, 2].map((i) => <li key={i} className="wish is-blank"><span className="wish-paper"><i /><i /><i /></span></li>)}</ul>}
           {shown.length > 0 && <ul ref={list} className="wishes" aria-label="Wishes from guests">{shown.map((w, i) => <Note key={w.id} w={w} i={i} fresh={mine.some((m) => m.id === w.id)} />)}</ul>}
           {data && !shown.length && <div className="wall-empty"><FlowerPicture kind="marigold" /><FlowerPicture kind="rose" /><FlowerPicture kind="jasmine" /><h3>{wall.empty.title}</h3><p>{wall.empty.text}</p></div>}

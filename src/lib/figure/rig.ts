@@ -18,10 +18,13 @@ export type M34 = Float64Array;
 const ARM = 15, LEG = 5;
 export const BONE = { hip: 0, mid: 1, chest: 2, neck: 3, armL: 4, armR: 4 + ARM, legL: 4 + 2 * ARM, legR: 4 + 2 * ARM + LEG, prop: 4 + 2 * ARM + 2 * LEG, floor: 5 + 2 * ARM + 2 * LEG }, BONES = 6 + 2 * ARM + 2 * LEG;
 export const BODY = {
-  groom: { sh: [0.94, 5.9, 0], arm: [1.12, 1.03], neck: 6.63, leg: [1.72, 1.68], hip: [0.36, 3.75, 0], foot: [0.44, 0.4, 0.05], hand: 1.16 },
-  bride: { sh: [0.555, 5.82, 0], arm: [1.0, 0.94], neck: 6.36, leg: [1.7, 1.7], hip: [0.2, 3.7, 0], foot: [0.24, 0.4, 0.05], hand: 0.94 },
+  groom: { sh: [0.94, 5.9, 0], arm: [1.12, 1.03], neck: 6.63, leg: [1.72, 1.68], hip: [0.36, 3.75, 0], foot: [0.44, 0.4, 0.05], hand: 1.0 },
+  bride: { sh: [0.555, 5.82, 0], arm: [1.0, 0.94], neck: 6.36, leg: [1.7, 1.7], hip: [0.2, 3.7, 0], foot: [0.24, 0.4, 0.05], hand: 0.84 },
 } as const;
 
+/** How large the head is on the body. The artwork was drawn with heads a third of the whole figure; this gives them the proportions of an animated film. */
+export const HEAD: Record<Who, { k: number; y: number; z: number }> = { groom: { k: 0.74, y: -0.08, z: 0.03 }, bride: { k: 0.77, y: -0.05, z: 0.02 } };
+export const grow = (k: number): M34 => Float64Array.of(k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0);
 export const add = (a: readonly number[], b: readonly number[]): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a: readonly number[], b: readonly number[]): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a: readonly number[], k: number): V3 => [a[0] * k, a[1] * k, a[2] * k], dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a: readonly number[], b: readonly number[]): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a: readonly number[]) => Math.hypot(a[0], a[1], a[2]), unit = (a: readonly number[]): V3 => mul(a, 1 / (len(a) || 1));
 /** Rows of a 3 by 4 matrix, one after the other. */

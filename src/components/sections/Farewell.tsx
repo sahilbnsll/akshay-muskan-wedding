@@ -8,7 +8,8 @@ import { CharacterScene } from "../characters/WeddingCharacters";
 import { Lantern } from "../palace/pieces";
 import { Room } from "../palace/Room";
 import { shower } from "../PetalAnimation";
-import { Diya, SkyLantern, Words } from "../rooms/art";
+import { Diya, SkyLantern } from "../rooms/art";
+import { Words } from "../rooms/Words";
 import { Garland } from "../rooms/Garland";
 import { programme } from "../rooms/places";
 

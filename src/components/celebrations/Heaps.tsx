@@ -11,9 +11,9 @@ const LIE: [number, number, number][] = [[22, 96, 1.5], [14, 130, 2.1], [58, 128
 
 /** A small thing of a ceremony: a picture out of props.webp (scripts/palace/props.glsl). x, y: where it stands, in a heap 240 wide; w: how wide. */
 type Thing = { n: number; x: number; y: number; w: number };
-const SWEETS = 0, BANGLES = 1, SILKS = 2, TURMERIC = 3, CONES = 4, CANDLE = 5, STUB = 6, DIYA = 7;
+const SWEETS = 0, BANGLES = 1, SILKS = 2, TURMERIC = 3, CONES = 4, DIYA = 7;
 /** Where the wick ends, in shares of the picture, and how large its flame is. */
-const WICK: Record<number, [number, number, number]> = { [CANDLE]: [0.5, 0.2, 0.2], [STUB]: [0.5, 0.435, 0.2], [DIYA]: [0.835, 0.61, 0.24] };
+const WICK: Record<number, [number, number, number]> = { [DIYA]: [0.835, 0.61, 0.24] };
 const Things = ({ of, flip }: { of: Thing[]; flip?: boolean }) => of.map(({ n, x, y, w }, i) => (
   <span key={i} className="cw-thing" data-flip={flip || undefined} style={{ left: `${(x - w / 2) / 2.4}%`, top: `${(y - w * 0.93) / 2.3}%`, width: `${w / 2.4}%`, backgroundPosition: `${((n % 4) / 3) * 100}% ${n < 4 ? 0 : 100}%` }}>
     {WICK[n] && <i style={{ left: `${WICK[n][0] * 100}%`, top: `${WICK[n][1] * 100}%`, width: `${WICK[n][2] * 100}%`, animationDelay: `-${i * 0.7 + n * 0.3}s` }}><svg viewBox="-9 -26 18 28"><use href="#cf-flame" /></svg></i>}
@@ -44,11 +44,11 @@ const PILES: Record<EventId, [Pile, Pile]> = {
   ],
   baraat: [
     { blooms: ["pom-sun", "rose", "pom-pink", "pom-sun"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
-    { blooms: ["pom-pink", "pom-sun", "rose", "pom-sun"], leaves: true, front: [{ n: CANDLE, x: 142, y: 218, w: 116 }] },
+    { blooms: ["pom-pink", "pom-sun", "rose", "pom-sun"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
   ],
   reception: [
-    { blooms: ["blush", "ivory", "rose", "blush"], leaves: true, front: [{ n: CANDLE, x: 118, y: 208, w: 132 }, { n: STUB, x: 170, y: 220, w: 108 }] },
-    { blooms: ["ivory", "blush", "blush", "rose"], leaves: true, front: [{ n: CANDLE, x: 142, y: 218, w: 116 }] },
+    { blooms: ["blush", "ivory", "rose", "blush"], leaves: true, front: [{ n: DIYA, x: 112, y: 174, w: 66 }, { n: DIYA, x: 172, y: 218, w: 82 }] },
+    { blooms: ["ivory", "blush", "blush", "rose"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
   ],
 };
 

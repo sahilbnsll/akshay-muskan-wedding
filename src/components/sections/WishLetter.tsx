@@ -77,7 +77,7 @@ export function WishLetter() {
             {done ? (
               <div className="letter-done" role="status">
                 <SealedLetter onSealed={sealed} />
-                <h2 id="wishes-title" ref={thanks} tabIndex={-1} className="script">Thank you, {state.name}</h2>
+                <h2 id="wishes-title" ref={thanks} tabIndex={-1} className="script">{`Thank you, ${state.name}`}</h2>
                 <p>{wishes.thanks}</p>
                 <p className="done-names">{couple.groom.name} &amp; {couple.bride.name}</p>
                 <div className="btn-row"><PalaceLink look="maroon" href="#pinned">See it on the wall</PalaceLink><PalaceButton look="line" onClick={() => { setState({ kind: "idle" }); setAgain(true); }}>Send another wish</PalaceButton></div>
@@ -89,7 +89,7 @@ export function WishLetter() {
                 <p className="letter-lead">{wishes.text}</p>
                 <form ref={form} onSubmit={submit} noValidate>
                   <div className="field"><label htmlFor="w-name">Your name</label><input id="w-name" name="name" autoComplete="name" maxLength={60} required {...aria("name")} />{err("name")}</div>
-                  <div className="field"><label htmlFor="w-text">Your wish</label><textarea id="w-text" name="text" rows={5} maxLength={wishes.maxLength} required onInput={(e) => setLength(e.currentTarget.value.length)} {...aria("text")} />{err("text")}{left <= 100 && <p className="field-left">{left} {left === 1 ? "character" : "characters"} left</p>}</div>
+                  <div className="field"><label htmlFor="w-text">Your wish</label><textarea id="w-text" name="text" rows={5} maxLength={wishes.maxLength} required onInput={(e) => setLength(e.currentTarget.value.length)} {...aria("text")} />{err("text")}{left <= 100 && <p className="field-left">{`${left} ${left === 1 ? "character" : "characters"} left`}</p>}</div>
                   <fieldset className="field">
                     <legend>Pin it with a flower</legend>
                     <div className="flower-row">

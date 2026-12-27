@@ -43,7 +43,7 @@ export function MehndiHands({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <p className="mh-names" aria-hidden><b>{groom.name}</b><b>{bride.name}</b></p>
-      <p className="mh-secret" role="status">{phase === "work" ? "" : <>Did you find them? {bride.name}’s mehendi hides an {groom.name[0]}, and {groom.name}’s an {bride.name[0]}.</>}</p>
+      <p className="mh-secret" role="status">{phase === "work" ? "" : `Did you find them? ${bride.name}’s mehendi hides an ${groom.name[0]}, and ${groom.name}’s an ${bride.name[0]}.`}</p>
     </div></div>
   );
 }

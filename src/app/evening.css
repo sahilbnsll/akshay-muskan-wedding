@@ -1,0 +1,38 @@
+/* ───────── the two switches ───────── */
+.sw-lang, .sw-tone { flex: none; display: grid; place-items: center; min-width: 40px; height: 44px; color: inherit; -webkit-tap-highlight-color: transparent; transition: scale .25s; } .sw-lang:active, .sw-tone:active { scale: .92; }
+.sw-lang { padding-inline: .3rem; font-family: var(--f-anek), var(--f-sans), "Nirmala UI", sans-serif; font-weight: 700; font-size: 1.06rem; line-height: 1; } .sw-lang[lang=hi] { padding-top: .12em; }
+.sw-tone svg { width: 26px; height: 26px; overflow: visible; } .sw-tone :is(.sw-disc, .sw-rays, .sw-bite) { transform-origin: 16px 16px; transition: transform .7s var(--ease), opacity .4s; } .sw-bite { transform: translate(14px, -14px); }
+[data-tone=evening] .sw-disc { transform: scale(1.42); } [data-tone=evening] .sw-bite { transform: none; } [data-tone=evening] .sw-rays { transform: rotate(70deg) scale(.3); opacity: 0; }
+.gate-switches { position: absolute; z-index: 12; top: calc(10px + env(safe-area-inset-top)); left: var(--safe-l); right: var(--safe-r); display: flex; justify-content: space-between; pointer-events: none; color: #fff6e4; transition: opacity .4s; } .gate-switches > * { pointer-events: auto; background: #35070fa6; box-shadow: 0 0 0 1.5px #f0d79cbf; border-radius: 999px; min-width: 46px; height: 46px; } .gate-switches .sw-lang { padding-inline: .95rem; font-size: 1.15rem; } .gate-switches :focus-visible { outline: 3px solid #fff6e4; border-radius: 999px; } .opening .gate-switches { z-index: 20; }
+@media (max-width: 480px) { .rnav-place { display: none; } }
+/* the light spreads from the switch: the old picture stays below, the new one grows over it */
+.dusk::view-transition-old(root), .dusk::view-transition-new(root) { animation: none; mix-blend-mode: normal; } .dusk::view-transition-old(root) { z-index: 0; } .dusk::view-transition-new(root) { z-index: 1; }
+
+/* ───────── evening: lamps lit, paper turned to silk, words in gold ───────── */
+.scenery::after, .film-picture::after, .gate-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(#0b0a2ed9, #1c0c33a8 48%, #22091fc4); } .film-picture::after { z-index: 1; }
+[data-tone=evening] { color-scheme: dark; }
+.gate-scene::after { background: radial-gradient(46% 30% at 50% 74%, #ffb0484d, #ffb04800), radial-gradient(20% 12% at 17% 75%, #ffc05a66, #ffc05a00), radial-gradient(20% 12% at 83% 75%, #ffc05a66, #ffc05a00), radial-gradient(16% 9% at 50% 40%, #ffc05a55, #ffc05a00), linear-gradient(#0a0a30f2, #1d0d3ccc 45%, #2a0c26d9); }
+[data-tone=evening] .scenery::after { opacity: .88; } [data-tone=evening] .film-picture::after { opacity: .74; } [data-tone=evening] .gate-scene::after { opacity: .68; }
+[data-tone=evening] :is(.scenery-phera, .scenery-baraat, .scenery-reception)::after { opacity: .34; }
+[data-tone=evening] :is(.js-veil, .js-dark > .js-veil) { background: linear-gradient(#12081fb8, #1d0b2466 45%, #12081f99); }
+[data-tone=evening] body { background: #1a0a1c; } html[data-tone=evening] { background: #1a0a1c; }
+/* on every dark paper the words turn to ivory and gold by changing the ink, not each word */
+[data-tone=evening] :is(.tone-light, .rnav:not(.is-open), .prog, .asked, .letter, .wish-paper, .kin-names, .kin-title, .cp-body, .vows, .ticket, .inv-card, .ocard-ivory, .guide-says, .facts3 a, .chip, .lb-btn, .pager, .env-letter, .place, .blessing) { --ink: #f3e3c8; --maroon: #ffdf9f; --gold-text: #e9bf72; --terracotta: #f2a57c; --accent-text: #ffd48a; }
+[data-tone=evening] .tone-light { --glow: #1b0a24e6; } [data-tone=evening] .tone-light .heading-hindi { color: #ffcf8a; }
+[data-tone=evening] :is(.prog, .letter, .wish-paper, .kin-names, .cp-body, .vows-in, .ticket > *, .inv-paper, .ocard-ivory, .env-letter) { background: var(--brocade) 50% 0 / 84px 112px, radial-gradient(120% 80% at 50% 0, #4a1a33, #2c0f26 62%, #210a1e); }
+[data-tone=evening] :is(.guide-says, .facts3 a, .chip, .lb-btn, .vows-x, .vows li i, .pager-go) { background: #35122b; } [data-tone=evening] .guide-says::after { border-top-color: #35122b; }
+[data-tone=evening] :is(.chip[aria-pressed=true], .pager [aria-current]) { background: #f3cf7c; color: #35070f; }
+[data-tone=evening] .rnav::before { background: linear-gradient(#35122b, #220a1e); box-shadow: inset 0 -1px 0 #b8862f, inset 0 -3px 0 #220a1e, inset 0 -4px 0 #b8862f66, 0 8px 18px -12px #000; } [data-tone=evening] .rnav-links a[aria-current] { color: #ffd07a; } [data-tone=evening] .rnav:not(.solid) .rnav-links a { text-shadow: 0 0 10px #1b0a24, 0 0 3px #1b0a24; }
+[data-tone=evening] .rbtn-line { color: #ffe3ae; --face: linear-gradient(176deg, #4a1a33, #2f1028); }
+[data-tone=evening] :is(.field input, .field textarea) { background: #1d081a; color: #fff1da; } [data-tone=evening] :is(.field-error, .form-error, .cp-likely) { color: #ffb49c; } [data-tone=evening] .form-error { background: #4d1420; } [data-tone=evening] .wish-more { color: #ffc98a; } [data-tone=evening] .wish footer span { color: #d9b98a; }
+[data-tone=evening] .board:not(.board-night) { --bd-ink: #ffeec2; --bd-soft: #f0d79c; --bd-face: var(--brocade) 50% 0 / 84px 112px, radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--accent) 46%, var(--deep)), var(--deep)); --accent-text: var(--champagne); }
+[data-tone=evening] .place-map iframe { filter: invert(.9) hue-rotate(180deg); }
+
+/* ───────── Hindi: its own letters, and nothing said twice ───────── */
+html[lang=hi] { --font-serif: var(--f-hindi), "Nirmala UI", serif; --font-sans: var(--f-anek), var(--f-sans), "Nirmala UI", sans-serif; --font-script: var(--f-hindi), "Nirmala UI", serif; }
+html[lang=hi] :is(h1, h2, h3, .hero-name, .gate-names, .inv-names, .cs-name, .film-line, .film-statement, .bye-both) { line-height: 1.34; } html[lang=hi] .film-row { padding-block: .16em .1em; } html[lang=hi] .script { font-size: 1.6rem; line-height: 1.5; }
+html[lang=hi] :is(.board .heading-hindi, .cs-panel h3 small, .prog-rite b > span[lang=hi], #story .heading-hindi, #family .heading-hindi, #gallery .heading-hindi, .vows-hi) { display: none; }
+html[lang=hi] .rnav-wish { font-size: .95rem; } html[lang=hi] .inv-host { letter-spacing: 0; }
+/* somebody who reads Hindi never sees the English flash by */
+html[data-lang=hi]:not(.said) :is(.gate-title, .gate-cta) { opacity: 0; } :is(.gate-title, .gate-cta) { transition: opacity .35s; }
+@media (prefers-reduced-motion: reduce) { .sw-tone * { transition: none !important; } }

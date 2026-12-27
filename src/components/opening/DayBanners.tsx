@@ -42,7 +42,7 @@ export function DayBanners() {
             <a href={`#${main[0].id}`} className="ban-cloth">
               <i aria-hidden /><i aria-hidden />
               {date ? <time dateTime={date} className="ban-day"><b>{num}</b> <span>{rest.join(" ")}</span></time> : <span className="ban-day"><Lotus /><span>{eventDate(main[0])}</span></span>}
-              <span className="ban-what"><b>{names(main)}</b><span>{places(main)}</span>{sure.length > 0 && maybe.length > 0 && <em>{names(maybe)} most likely too</em>}{open.length > 0 && main !== open && <em>and the {names(open)}, its place to be announced</em>}</span>
+              <span className="ban-what"><b>{names(main)}</b><span>{places(main)}</span>{sure.length > 0 && maybe.length > 0 && <em>{`${names(maybe)} most likely too`}</em>}{open.length > 0 && main !== open && <em>{`and the ${names(open)}, its place to be announced`}</em>}</span>
             </a>
             <Tassel />
           </li>

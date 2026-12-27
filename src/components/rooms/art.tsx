@@ -76,4 +76,3 @@ export const SkyLantern = ({ className = "", style }: { className?: string; styl
 );
 
 /** Text whose words can arrive one after another. Read out as one ordinary sentence. */
-export const Words = ({ children }: { children: string }) => <>{children.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="w">{w}</span></span>)}</>;

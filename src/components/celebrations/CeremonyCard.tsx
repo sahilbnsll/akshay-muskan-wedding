@@ -40,7 +40,7 @@ export const CeremonyCard = memo(function CeremonyCard({ event: ev }: { event: W
           <div><dt>Place</dt><dd><Kept text={eventPlace(ev)} at={/ (?=\()/} /></dd></div>
           <div><dt>Colours of the day</dt><dd><span className="cp-threads" aria-hidden>{WORLDS[ev.id].threads.map((c) => <i key={c} style={{ background: c }} />)}</span>{ev.wear}</dd></div>
         </dl>
-        <p className="sr-only">{wedding.couple.groom.name} is wearing {ev.outfits.groom}. {wedding.couple.bride.name} is wearing {ev.outfits.bride}.</p>
+        <p className="sr-only">{`${wedding.couple.groom.name} is wearing ${ev.outfits.groom}. ${wedding.couple.bride.name} is wearing ${ev.outfits.bride}.`}</p>
         {ev.tentative && <p className="cp-note cp-likely">The day and the place are likely, but not confirmed yet.</p>}
         {(dated || way) && <div className="cp-acts">
           {dated && <PalaceAnchor look="maroon" href={googleCalendar(ev)}><CalendarPlus size={18} aria-hidden /> Add to calendar</PalaceAnchor>}

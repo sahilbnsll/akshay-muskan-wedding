@@ -26,8 +26,8 @@ What makes the second one work, and what we take from it:
 | Day, time and place stand on a board inside the picture, framed in flowers | A board hangs in every ceremony (`celebrations/Board.tsx`) |
 | The couple acts in front of it: they dance, they are smeared with haldi, they hold hands at the fire | Movements belong to the ceremony; the two of them touch and answer each other |
 | Guests stand and clap behind them, out of focus | Relatives in the background of the larger ceremonies |
-| Lanterns, candles and flowers close to the camera, blurred | A layer of its own in front, modelled in Blender |
-| One light idea in each room: morning gold, garden green, candles at night | One light idea per room |
+| Lanterns, diyas and flowers close to the camera, blurred | A layer of its own in front, modelled in Blender |
+| One light idea in each room: morning gold, garden green, diyas at night | One light idea per room |
 | The camera moves in slowly the whole time | A slow push in while a room is resting |
 | Bodies about six heads tall, soft skin light, cloth with real folds and weight | The target for the new bodies, under the faces we keep |
 
