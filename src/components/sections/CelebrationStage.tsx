@@ -18,7 +18,6 @@ import { CeremonyBar } from "../celebrations/CeremonyBar";
 import { CeremonyCard } from "../celebrations/CeremonyCard";
 import { ArchFlowers, ArchSide, FloraDefs, Strings } from "../celebrations/Flora";
 import { Heap } from "../celebrations/Heaps";
-import { MehndiHands } from "../celebrations/MehndiHands";
 import { Silk } from "../celebrations/Silk";
 import { WORLDS } from "../celebrations/worlds";
 import { Character, preloadLook } from "../characters/Character";
@@ -26,6 +25,7 @@ import { CharacterScene } from "../characters/WeddingCharacters";
 import { PetalAnimation, shower, type Burst } from "../PetalAnimation";
 import { Heading, PalaceButton } from "../palace/pieces";
 import { Gathbandhan } from "../palace/Gathbandhan";
+import { PAINT_SECONDS } from "@/lib/figure/mehendi";
 import { SacredFire } from "../palace/SacredFire";
 import { Scenery } from "../palace/Room";
 
@@ -69,8 +69,9 @@ export function CelebrationStage() {
   const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), couple = useRef<HTMLDivElement>(null), title = useRef<HTMLDivElement>(null), gate = useRef<HTMLImageElement>(null), spill = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0), [look, setLook] = useState<Look>(EV[0].id), [mood, setMoodNow] = useState<Mood>("idle"), [bound, setBound] = useState<number | null>(null), [met, setMet] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
   const [near, setNear] = useState(false), [rounds, setRounds] = useState(0), /** The phera they are walking now, or 0. */ [turn, setTurn] = useState(0), /** Who stands on the guest's left in the mandap. */ [left, setLeft] = useState<Who>(leaderOf(0)), /** All seven are done and she sits at his left. */ [vam, setVam] = useState(false), [smeared, setSmeared] = useState(false), [drawn, setDrawn] = useState(0), [busy, setBusy] = useState(false);
-  const [painting, setPainting] = useState(false), /** Somebody has drawn their mehendi. It stays on. */ [hennaed, setHennaed] = useState(false);
-  const live = useRef({ at: 0, seated: false, look: EV[0].id as Look, mood: "idle" as Mood, ride: null as Ride | null, t: 1, covered: false, left: leaderOf(0) as Who, vam: false }), walk = useRef<gsap.core.Tween | null>(null), sweep = useRef<gsap.core.Tween | null>(null), sync = useRef(() => {}), landing = useRef(0), acting = useRef(0), resting = useRef(0), geo = useRef<Geo[]>([]), jumpRef = useRef<(i: number) => void>(() => {});
+  const [cone, setCone] = useState<Who | null>(null), [hers, setHers] = useState(false), [his, setHis] = useState(false), /** Somebody has drawn their mehendi. It stays on. */ [hennaed, setHennaed] = useState(false);
+  const live = useRef({ at: 0, seated: false, look: EV[0].id as Look, mood: "idle" as Mood, ride: null as Ride | null, t: 1, covered: false, left: leaderOf(0) as Who, vam: false, /** how far the eye has gone in to their hands */ close: 0 }), closer = useRef<gsap.core.Tween | null>(null), brush = useRef<number[]>([]), walk = useRef<gsap.core.Tween | null>(null), sweep = useRef<gsap.core.Tween | null>(null), sync = useRef(() => {}), landing = useRef(0), acting = useRef(0), resting = useRef(0), geo = useRef<Geo[]>([]), jumpRef = useRef<(i: number) => void>(() => {});
+  const hennaedRef = useRef(false);
   const e = EV[at];
 
   const setMood = useCallback((m: Mood) => { if (live.current.mood !== m) { live.current.mood = m; setMoodNow(m); } }, []);
@@ -139,13 +140,16 @@ export function CelebrationStage() {
       const y = scrollY, L = live.current; if (!force && y === seen) return; seen = y;
       const v = view(y), { a, b, t, m, d } = v, n = t >= 0.5 ? b : a, g = G[v.of], moved = n !== L.at, intro = clamp((y - (G[0].top - 1.02 * H)) / (0.9 * H)), first = a === 0 && b === 0 && intro < 1;
 
-      if (moved) { halt(); L.at = n; L.left = leaderOf(0); L.vam = false; setLeft(L.left); setVam(false); setAt(n); setDrawn(0); setRounds(0); setSmeared(false); setPainting(false); setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
+      if (moved) { halt(); L.at = n; L.left = leaderOf(0); L.vam = false; setLeft(L.left); setVam(false); setAt(n); setDrawn(0); setRounds(0); setSmeared(false); if (brush.current.length) { brush.current.forEach(clearTimeout); brush.current = []; closer.current?.kill(); L.close = 0; setCone(null); setHers(hennaedRef.current); setHis(hennaedRef.current); } setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
       L.covered = t > 0.4 && t < 0.6;
-      wear(n, SITS.has(EV[n].id) && !walk.current && (L.ride ? n === L.ride.from && L.seated && t === 0 : t === 0 && (m > 0.3 || L.vam)), moved);
+      wear(n, SITS.has(EV[n].id) && !walk.current && !brush.current.length && (L.ride ? n === L.ride.from && L.seated && t === 0 : t === 0 && (m > 0.3 || L.vam)), moved);
 
       // ── the camera: aside and closer on a wide screen, down to the details on a phone ──
       const zoom = !side && wide ? 1 + (ZOOM - 1) * m : 1;
-      sc.style.transform = side ? "" : wide ? `translate3d(${(-innerWidth * SHIFT * m).toFixed(1)}px,0,0) scale(${zoom.toFixed(4)})` : `translate3d(0,${(g.y * m).toFixed(1)}px,0)`;
+      const c = L.close; if (c > 0) { // close to their hands: from the knees to the hair, in the middle of what can be seen
+        const u = unitOf(cp.querySelector<HTMLElement>(".couple-groom")!, L.look, "groom") * g.k0, top = bar.offsetHeight + 6, free = SH - top - 24, s = Math.min(2.1, SW / (5 * u), free / (5.9 * u)), eye = g.feet - 5.35 * u, oy = SH * 0.82, ty = top + free / 2 - (oy + (eye - oy) * s), x0 = wide ? -innerWidth * SHIFT * m : 0, y0 = wide || side ? 0 : g.y * m;
+        sc.style.transform = `translate3d(${(x0 * (1 - c)).toFixed(1)}px,${mix(y0, ty, c).toFixed(1)}px,0) scale(${mix(zoom, s, c).toFixed(4)})`;
+      } else sc.style.transform = side ? "" : wide ? `translate3d(${(-innerWidth * SHIFT * m).toFixed(1)}px,0,0) scale(${zoom.toFixed(4)})` : `translate3d(0,${(g.y * m).toFixed(1)}px,0)`;
       // the air belongs to the screen, not to the room: it stays where it is while the room makes way
       const air = sc.querySelector<HTMLElement>(":scope > .petal-field"); if (air) air.style.transform = side || !m ? "" : wide ? `translate3d(${((innerWidth * SHIFT * m) / zoom).toFixed(1)}px,0,0)` : `translate3d(0,${(-g.y * m).toFixed(1)}px,0)`;
 
@@ -186,7 +190,7 @@ export function CelebrationStage() {
       }
 
       // ── words. Nothing but the room and the couple until the opening words have passed. ──
-      const lead = clamp((y - G[0].top + H * 0.42) / (H * 0.34)), welcome = t > 0 ? (n === b ? ease((t - 0.74) / 0.24) : 0) : v.past ? 0 : 1 - clamp(m * 2.6), words = Math.min(lead, welcome);
+      const lead = clamp((y - G[0].top + H * 0.42) / (H * 0.34)), welcome = t > 0 ? (n === b ? ease((t - 0.74) / 0.24) : 0) : v.past ? 0 : 1 - clamp(m * 2.6), words = Math.min(lead, welcome) * (1 - L.close);
       bar.style.opacity = String(lead); bar.style.visibility = lead < 0.02 ? "hidden" : "";
       if (title.current) { title.current.style.opacity = words.toFixed(3); title.current.style.visibility = words < 0.02 ? "hidden" : ""; title.current.style.transform = still ? "" : `translate3d(0,${(t > 0 ? (1 - words) * 34 : (words - 1) * 26).toFixed(1)}px,0)`; }
       for (const k of cp.parentElement!.querySelectorAll<HTMLElement>(".cs-kin")) { k.style.opacity = words.toFixed(3); k.style.visibility = words < 0.02 ? "hidden" : ""; }
@@ -245,12 +249,20 @@ export function CelebrationStage() {
     if (kind === "dhol") { playDhol(); burst("confetti", 80); setTimeout(() => burst("confetti", 60), 1300); cheer(BAR * 2, "celebrate"); }
     if (kind === "baraat") { playDhol(4); setDrawn((n) => n + 1); burst("marigold", 60, 0.3); [2, 4, 6].forEach((k) => setTimeout(() => burst(k % 4 ? "confetti" : "marigold", 40), (BAR / 2) * k)); cheer(BAR * 4, "celebrate"); }
     if (kind === "haldi") { setSmeared(true); burst("haldi", 48); setTimeout(() => burst("marigold", 30, 0.2), 300); setTimeout(() => burst("haldi", 26), 1500); cheer(6000); }
-    if (kind === "mehendi") { setMood("idle"); setBusy(true); setPainting(true); }
+    if (kind === "mehendi") drawForEachOther();
     if (kind === "confetti") { burst("gold", 70, 0.2); setTimeout(() => burst("confetti", 80, 0.3), 260); setTimeout(() => burst("gold", 60, 0.1), 1200); cheer(6800, "celebrate"); }
   }
 
   /** The mehendi is on: now they hold it up for everybody to see, and the garden joins in. */
-  const painted = () => { setPainting(false); setHennaed(true); if (live.current.at !== EV.indexOf(e)) return; setDrawn((n) => n + 1); burst("leaf", 26, 0.3); play(["act", 7600], ["glance", 2400]); setTimeout(() => setBusy(false), 1800); };
+  const painted = () => { setHennaed(true); hennaedRef.current = true; setHers(true); setHis(true); setCone(null); brush.current = []; if (live.current.at !== EV.indexOf(e)) return; setDrawn((n) => n + 1); burst("leaf", 26, 0.3); play(["act", 7600], ["glance", 2400]); setTimeout(() => setBusy(false), 1800); };
+
+  /** He takes her hand and draws, then she draws on his. The eye goes in to their hands meanwhile, and comes back when they show them. */
+  function drawForEachOther() {
+    if (calm()) { painted(); return; }
+    const L = live.current, look = (v: number, seconds: number) => { closer.current?.kill(); closer.current = gsap.to(L, { close: v, duration: seconds, ease: "power2.inOut", onUpdate: () => sync.current() }); }, S = PAINT_SECONDS * 1000, later = (f: () => void, ms: number) => brush.current.push(window.setTimeout(f, ms));
+    clearTimeout(acting.current); clearTimeout(resting.current); brush.current.forEach(clearTimeout); brush.current = []; setBusy(true); setHers(false); setHis(false); setCone("groom"); setMood("act"); look(1, 1.6);
+    later(() => setHers(true), 1100); later(() => setCone("bride"), S - 60); later(() => setHis(true), S + 1100); later(() => { look(0, 1.5); painted(); }, 2 * S - 60);
+  }
 
   /** Runs a walk they do by themselves. put gets 0 to 1 and places both; afterwards everything stands where the page puts it. */
   function stride(seconds: number, room: number, put: (p: number, g: HTMLElement, b: HTMLElement) => number, then: () => void) {
@@ -302,7 +314,7 @@ export function CelebrationStage() {
           <img ref={gate} className="cs-gate" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} />
           <div className="cs-actors"><div className="on-set" style={{ "--ft": `${e.floor.tall}%`, "--fw": `${e.floor.wide}%` } as CSSProperties}>
             {near && GUESTS[e.id].map(([l, w], i) => <div key={`${e.id}-${l}`} className={`cs-kin cs-kin-${i ? "r" : "l"}`} data-together><Character who={w} look={l} dir={i ? -1 : 1} mood={mood === "act" || mood === "celebrate" ? "celebrate" : mood === "greet" || mood === "wave" ? "greet" : "idle"} role="stage" decorative /></div>)}
-            <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} henna={e.id === "mehendi" ? hennaed : undefined} role={e.id === "mehendi" && !hennaed ? "unpainted" : undefined} herRight={e.id === "phera" && left === "bride"} followPointer decorative>{e.id === "phera" && <><SacredFire lamps={rounds} /><Gathbandhan /></>}</CharacterScene>}</div>
+            <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} drawing={e.id === "mehendi" ? { cone, his, hers, seconds: 4.6, zoom: cone ? 1.8 : 1 } : undefined} role={e.id !== "mehendi" ? undefined : cone ? (cone === "groom" ? "hisCone" : "herCone") : hennaed ? undefined : "unpainted"} herRight={e.id === "phera" && left === "bride"} followPointer decorative>{e.id === "phera" && <><SacredFire lamps={rounds} /><Gathbandhan /></>}</CharacterScene>}</div>
           </div></div>
           {EV.map((ev, i) => shown(i) && <div key={ev.id} data-silk={i} className="cs-silk"><Silk id={ev.id} world={WORLDS[ev.id]} /></div>)}
           <PetalAnimation air={WORLDS[e.id].air} live={near} className={WORLDS[e.id].air === "sparkle" ? "field-behind" : ""} />
@@ -315,7 +327,7 @@ export function CelebrationStage() {
             {([0, 1] as const).map((s) => <div key={`h${s}`} className="cw-p" data-half={s} data-z="1" data-low=""><div className="cw-side cw-low" data-right={s ? "" : undefined}><Heap id={ev.id} side={s} /></div></div>)}
           </div>
         ))}
-        {painting && e.id === "mehendi" && <MehndiHands onDone={painted} />}
+        {cone && <p key={cone} className="cs-says" role="status">{cone === "groom" ? "Akshay draws on Muskan's hand" : "And now Muskan draws on his"}</p>}
         {/* the board of this ceremony: it hangs over the couple and says what, when and where */}
         <div ref={title} className="cs-title" aria-hidden><div className={WORLDS[e.id].night ? "board board-night" : "board"}>
           {near && <BoardFrame key={`f-${e.id}`} world={WORLDS[e.id]} />}
@@ -335,7 +347,7 @@ export function CelebrationStage() {
       {EV.map((ev, i) => (
         <article key={ev.id} id={ev.id} data-backdrop={ev.id} className="cs-event" aria-labelledby={`t-${ev.id}`} style={tones(ev)}>
           <div className="cs-rail"><div className="cs-act">
-            <PalaceButton onClick={act} disabled={i !== at || busy}>{ev.id === "phera" && (rounds || turn) ? (rounds === 7 ? "Begin again" : "Walk the next phera") : ev.id === "mehendi" && hennaed && !painting ? "Draw it once more" : ev.activity.label}</PalaceButton>
+            <PalaceButton onClick={act} disabled={i !== at || busy}>{ev.id === "phera" && (rounds || turn) ? (rounds === 7 ? "Begin again" : "Walk the next phera") : ev.id === "mehendi" && hennaed && !cone ? "Draw it once more" : ev.activity.label}</PalaceButton>
             <button type="button" className="cs-more" onClick={() => jump(i)}>Calendar and directions <ChevronDown size={18} aria-hidden /></button>
           </div></div>
           <div className="cs-pin"><CeremonyCard event={ev} /></div>

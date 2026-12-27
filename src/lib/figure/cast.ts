@@ -5,7 +5,7 @@ import type { ActName } from "./moves";
  * (`role`): the gate, the letter, the farewell and so on each have movements of their own. Names are in gestures.ts,
  * manners.ts and dances.ts.
  */
-export type Role = "gate" | "unpainted" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell" | "stage";
+export type Role = "gate" | "unpainted" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell" | "stage" | "hisCone" | "herCone";
 /** What one of them does, and what the other does with it. */
 export type Duet = readonly [him: ActName, her: ActName];
 export type Part = { /** Ways of simply standing there. */ rest: ActName[]; /** Little things they do by themselves. */ own: ActName[]; /** When their thoughts are with the other one. */ near: ActName[]; greet: ActName[]; wave: ActName[]; welcome: ActName[]; /** Alone: what the scene is about, and a celebration. */ act: ActName[]; party: ActName[]; talk: ActName[] };
@@ -113,6 +113,9 @@ const ROLES: Partial<Record<Role, Scene>> = {
   // they wait for somebody, and it is you
   gate: { groom: { rest: ["restClasp", "restL", "restR"], own: ["lookUp", "stole", "groove", "all"], near: ["admire", "wave", "whisper"] }, bride: { rest: ["restL", "restR", "herRestArm"], own: ["jhumka", "herLookUp", "tuck", "herWave"], near: ["bashful", "giggle"] } },
   // the Mehendi before anybody has drawn it: nothing to show yet
+  // one draws, the other holds still (figure/mehendi.ts)
+  hisCone: { groom: { act: ["paintsHers"] }, bride: { act: ["herGivesHand"] }, duets: { act: [["paintsHers", "herGivesHand"]] } },
+  herCone: { groom: { act: ["givesHand"] }, bride: { act: ["herPaints"] }, duets: { act: [["givesHand", "herPaints"]] } },
   unpainted: { bride: { own: ["sway", "jhumka", "tuck", "herLookUp"], near: ["bashful", "giggle", "herWhisper"], talk: ["herSay", "herWelcome"] } },
   // both families on the steps: everybody does the same thing in their own time, with their elbows in
   together: { groom: { greet: ["namaste"], welcome: ["heart", "all"], wave: ["near"], act: ["clap"], party: ["clap", "groove", "taali"] }, bride: { greet: ["herNamaste"], welcome: ["heartHands", "herAll"], wave: ["herNear"], act: ["herClap"], party: ["herClap", "herGroove", "herTaali"] }, duets: { act: [["clap", "herClap"]], party: [["clap", "herClap"], ["groove", "herGroove"], ["taali", "herTaali"]] } },

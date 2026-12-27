@@ -10,6 +10,8 @@ type Props = Omit<CharacterProps, "who" | "look" | "dir"> & {
   event?: Look;
   /** She stands on his right, as she does until the pheras are done. Everywhere else she is on his left. */
   herRight?: boolean;
+  /** They draw the mehendi on each other: who has the cone, and whose hands are done. */
+  drawing?: { cone: "groom" | "bride" | null; his: boolean; hers: boolean; seconds: number; zoom: number };
   /** Shown between them, for example the sacred fire. */
   children?: ReactNode;
 };
@@ -18,13 +20,13 @@ type Props = Omit<CharacterProps, "who" | "look" | "dir"> & {
  * Akshay and Muskan, dressed and acting for the given event:  <WeddingCharacters event="haldi" />
  * He stands on the viewer's left and she on the right: her traditional place at his left side.
  */
-export function WeddingCharacters({ event = "couture", herRight, children, className = "", ...rest }: Props) {
+export function WeddingCharacters({ event = "couture", herRight, drawing: d, children, className = "", ...rest }: Props) {
   const e = herRight ? -1 : 1;
   return (
-    <div className={`couple look-${event} ${herRight ? "her-right" : ""} ${className}`} data-look={event}>
-      <div className="couple-groom"><Character who="groom" look={event} dir={e} {...rest} /></div>
+    <div className={`couple look-${event} ${herRight ? "her-right" : ""} ${className}`} data-look={event} data-cone={d?.cone ?? undefined}>
+      <div className="couple-groom"><Character who="groom" look={event} dir={e} {...rest} {...(d && { henna: d.his, dries: d.seconds, cone: d.cone === "groom", zoom: d.zoom })} /></div>
       {children}
-      <div className="couple-bride"><Character who="bride" look={event} dir={e === 1 ? -1 : 1} {...rest} /></div>
+      <div className="couple-bride"><Character who="bride" look={event} dir={e === 1 ? -1 : 1} {...rest} {...(d && { henna: d.hers, dries: d.seconds, cone: d.cone === "bride", zoom: d.zoom })} /></div>
     </div>
   );
 }

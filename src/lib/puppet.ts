@@ -15,7 +15,11 @@ export type Puppet = {
   /** Turmeric on the cheeks, 0 to 1. */
   haldi: number;
   /** Mehendi on the hands, 0 or 1, where the scene decides about it. */
-  henna?: number;
+  henna?: number; /** Seconds the mehendi takes to spread. */ dries?: number;
+  /** How much closer than usual the scene shows them: drawn that much finer. */
+  zoom?: number;
+  /** They hold a henna cone: it is laid over the picture, where the fingers are. */
+  cone?: SVGElement | null;
   /** Part of the palace gate. Everyone else waits until the doors are open. */
   intro: boolean; visible: boolean; canvas: HTMLCanvasElement; /** Height of the canvas on the page. */ h: number; pointer: number; onFirstFrame: () => void; drawn: boolean;
   /** A walk the scene leads. */

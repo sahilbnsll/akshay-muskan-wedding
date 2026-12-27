@@ -240,3 +240,8 @@
 @media (max-height: 610px) and (max-aspect-ratio: 1/1), (max-height: 500px) { .cs-kin { display: none; } }
 /* while a room rests, the camera moves in, slower than anybody notices */
 @media (prefers-reduced-motion: no-preference) { .cs-layer > .scenery > .scenery-in { animation: push-in 26s ease-in-out infinite alternate; } } @keyframes push-in { to { transform: scale(1.045); } }
+/* ───────── the mehendi: they draw it on each other's hands ───────── */
+.henna-cone { position: absolute; max-width: none; pointer-events: none; overflow: visible; transition: opacity .5s; }
+.couple[data-cone=groom] .couple-groom { z-index: 2; } .couple[data-cone=bride] .couple-bride { z-index: 2; }
+.cs-says { position: absolute; left: 50%; bottom: calc(3.4svh + var(--safe-b)); translate: -50% 0; z-index: 8; width: max-content; max-width: calc(100vw - 2.4rem); padding: .7rem 1.5rem; border-radius: 3px; text-align: center; font-size: 1.1rem; font-weight: 600; color: var(--maroon, #5d1a24); background: linear-gradient(#fffaf0, #f6e3bb); box-shadow: 0 0 0 1.5px #c98f34, 0 0 0 5px #fbeccb, 0 0 0 6.5px #e6bd68; animation: rise-in .7s .5s both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
