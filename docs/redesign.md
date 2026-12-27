@@ -12,6 +12,25 @@ Started on 27 December 2026 on the branch `redesign`. `master` keeps the finishe
 | Where | Every working step is pushed to `redesign`, not to `master` |
 | Unchanged | The other rules in [HANDOVER.md](HANDOVER.md): one long page, wishes instead of RSVP, no invented details, no helper agents, the wording rule |
 
+## The two invitations it is measured against
+
+Sent by the family on 27 December 2026. They are inspiration: their pictures are not copied or used.
+
+1. [inviteeq.wedding](https://www.instagram.com/p/Dey1_jsyRWV/), a scrolling invitation filmed on a phone (52 seconds). A sealed scroll unrolls at a tap, names stand over a painted palace, a garden with peacocks leads from one part to the next, doors open on the story, every ceremony is a picture in an arch followed by a gold-framed board, and two elephants close it.
+2. [dreamdayinvites](https://www.instagram.com/p/DdgwsdBTrOM/), an animated film (86 seconds). Dancers in front of the palace doors, the parents with folded hands beside the invitation, then one full picture for each ceremony.
+
+What makes the second one work, and what we take from it:
+
+| What it does | What we do with it |
+| --- | --- |
+| Day, time and place stand on a board inside the picture, framed in flowers | A board hangs in every ceremony (`celebrations/Board.tsx`) |
+| The couple acts in front of it: they dance, they are smeared with haldi, they hold hands at the fire | Movements belong to the ceremony; the two of them touch and answer each other |
+| Guests stand and clap behind them, out of focus | Relatives in the background of the larger ceremonies |
+| Lanterns, candles and flowers close to the camera, blurred | A layer of its own in front, modelled in Blender |
+| One light idea in each room: morning gold, garden green, candles at night | One light idea per room |
+| The camera moves in slowly the whole time | A slow push in while a room is resting |
+| Bodies about six heads tall, soft skin light, cloth with real folds and weight | The target for the new bodies, under the faces we keep |
+
 ## What is there today
 
 Next.js 16, React 19, TypeScript, Tailwind 4, GSAP with ScrollTrigger, Lenis. No Three.js: figures, petals and garlands are drawn by WebGL code written for this site. Rooms are still pictures; the two camera flights are rows of pictures tied to the scroll.

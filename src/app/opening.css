@@ -17,7 +17,7 @@
 @keyframes seal-glow { from { opacity: .45; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
 
 /* ───────── the palace gate ───────── */
-#gate { position: fixed; inset: 0; z-index: 80; overflow: hidden; color: var(--ivory); background: #2f6e78; container-type: size; }
+#gate { position: fixed; inset: 0; z-index: 80; overflow: hidden; overflow: clip; /* clip: nothing inside can scroll it, not even a button that is given the focus */ color: var(--ivory); background: #2f6e78; container-type: size; }
 .gate-scene { position: absolute; inset: 0; transform-origin: 50% 74%; will-change: transform; }
 .gate-sky { position: absolute; inset: 0; background: radial-gradient(70% 30% at 50% 56%, #ffe7ae, #ffe7ae00), linear-gradient(#1f5560, #34737b 17%, #6ba29b 30%, #f3d7a2 47%, #f6b777 66%, #e79a63); }
 /* The picture keeps its shape; children sit on it in % so the couple always stand where they should */
@@ -84,7 +84,7 @@
 .inv-shlok { font-family: var(--font-hindi); font-size: clamp(1.4rem, 3.4cqh, 1.85rem); line-height: 1.5; color: var(--maroon); }
 .inv-mantra { font-family: var(--font-hindi); font-size: clamp(1rem, 2.1cqh, 1.18rem); line-height: 1.5; color: var(--gold-text); } .inv-mantra span { display: block; }
 .inv-blessing, .inv-request { font-family: var(--font-hindi); font-style: italic; font-size: clamp(1.02rem, 2.15cqh, 1.2rem); line-height: 1.38; max-width: 21em; text-wrap: balance; }
-.inv-host { font-family: var(--font-serif); font-size: clamp(1.4rem, 3.3cqh, 1.85rem); line-height: 1.3; color: var(--maroon); margin-block: .15em; }
+.inv-host { white-space: nowrap; font-family: var(--font-serif); font-size: min(5.7cqw, 1.7rem); line-height: 1.3; color: var(--maroon); margin-block: .15em; }
 .inv-names { font-family: var(--font-serif); font-weight: 400; font-size: min(13.4cqw, 6.6cqh, 3.7rem); line-height: 1.04; color: var(--maroon); margin: .16em 0 .08em; } .inv-names span { display: block; white-space: nowrap; } .inv-names i { color: #a06a14; font-size: .8em; }
 .inv-rule .flourish { width: 150px; margin: .1rem auto .3rem; }
 .inv-date { font-size: clamp(1.35rem, 3.1cqh, 1.75rem); line-height: 1.35; color: var(--maroon); }
@@ -103,6 +103,11 @@
   .inv-stage { --crest: clamp(92px, 13cqh, 132px); } .inv-card { width: min(56cqw, 29rem); height: min(100%, 48rem); --bw: 31px; } .inv-names { font-size: min(8.6cqw, 7.6cqh, 4.5rem); }
   .inv-people > * { --couple-h: min(56cqh, 42cqw); bottom: 2.5cqh; z-index: 1; } .inv-him { left: auto; right: calc(50% + min(28cqw, 14.5rem) - 1.2rem); } .inv-her { right: auto; left: calc(50% + min(28cqw, 14.5rem) - 1.6rem); } }
 @media (min-width: 1000px) and (min-height: 501px) { .inv-him { right: calc(50% + 14.5rem + 1.2vw); } .inv-her { left: calc(50% + 14.5rem + .8vw); } }
+/* a tablet held upright: a card as large as the screen deserves, and the two of them in front of its lower corners */
+@media (min-width: 640px) and (min-height: 860px) and (max-aspect-ratio: 1/1) {
+  .inv-stage { --crest: 150px; align-items: start; padding-top: calc(var(--crest) * .5 + 3cqh); padding-bottom: 0; } .inv-card { --bw: 40px; width: min(78cqw, 42rem); height: min(80cqh, 64rem); } .inv-words { padding: calc(var(--crest) * .5 + 1.4cqh) calc(var(--bw) + 1.4rem) calc(var(--bw) + 11cqh); }
+  .inv-ask { margin-top: 1.1cqh; } .inv-shlok { font-size: 2.5rem; } .inv-mantra { font-size: 1.6rem; } .inv-blessing, .inv-request { font-size: 1.6rem; } .inv-host { font-size: min(5cqw, 2.6rem); } .inv-names { font-size: min(11.4cqw, 7.4cqh, 6.4rem); } .inv-rule .flourish { width: 230px; } .inv-date { font-size: 2.4rem; } .inv-where { font-size: 1.45rem; }
+  .inv-people > * { --couple-h: 39cqh; bottom: 2.4cqh; z-index: 3; } .inv-him { left: 1.5cqw; right: auto; } .inv-her { right: 1.5cqw; left: auto; } .inv-enter { bottom: 4.4cqh; } .inv-enter .rbtn { min-height: 68px; padding-inline: 2.2rem; font-size: 1.4rem; } }
 /* a short phone, with the browser bars showing */
 @media (max-height: 619px) and (max-aspect-ratio: 1/1) { .inv-stage { --crest: 66px; } .inv-rule, .inv-where { display: none; } .inv-words { padding-top: calc(var(--crest) * .5 + 2px); padding-bottom: calc(var(--bw) + 22px); } .inv-names { font-size: min(12cqw, 6.8cqh); } .inv-blessing, .inv-request { line-height: 1.3; } }
 /* a phone on its side: the prayer on the left page, the invitation on the right */

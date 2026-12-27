@@ -99,7 +99,7 @@ export const weddingEvents: WeddingEvent[] = [
   {
     id: "baraat", name: "Baraat", hindi: "बारात", setting: "The Lantern Avenue",
     tagline: "Dhol, lights and nobody standing still",
-    description: "Dhol, lanterns and dancing feet. Come and dance along with Akshay's family and friends.",
+    description: "Dhol, lanterns and dancing feet. Come and dance along with both our families and all our friends.",
     date: "2027-02-16", startTime: null, endTime: null, place: null, wear: "Something bright that you can dance in",
     outfits: { groom: "a wine-red sherwani embroidered in gold with an ivory and gold stole", bride: "a tangerine lehenga deepening to hot pink with mirror work" },
     colors: { accent: "#a03a10", deep: "#3a0d2e", glow: "#ffbf6a" }, ...assets("baraat"), floor: { tall: 13.5, wide: 7 },

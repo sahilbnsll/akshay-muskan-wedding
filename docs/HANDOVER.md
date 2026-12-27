@@ -30,6 +30,9 @@ Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and d
 - No stock photos shown as the couple, no copyrighted music, no "thank you" for a wish unless it really was saved, and no made-up wishes on the wall.
 - No RSVP: guests send their wishes instead, and all of them hang on the wishing wall, page by page.
 - The quality bar: characters that move like living people (feet planted, weight, expressions; turning round the fire in the pheras), petals and garlands that look and move like real flowers, realistic models, perfectly smooth scrolling.
+- **It is the invitation of both families.** Bride's and groom's side send the same link, so nothing may speak for one side only: name both families, give both the same space, and write "both our families".
+- **Phones and tablets come first.** Most guests open it there. Every screen is designed, looked at and tested at phone and tablet sizes (upright and on its side) before a computer.
+- Nothing is finished because it is good enough: compare it with the references in [redesign.md](redesign.md) and rework it until it holds up beside them.
 - Work on one task at a time, without helper agents. Push every small working change to `master`.
 
 ## Where things stand

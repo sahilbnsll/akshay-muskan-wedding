@@ -13,6 +13,7 @@ import { lead, ready, type Mood } from "@/lib/puppet";
 import { circle, pass } from "@/lib/figure/gait";
 import { around, through, unitOf } from "@/lib/stroll";
 import { Backdrop } from "../celebrations/Backdrop";
+import { BoardFacts, BoardFrame } from "../celebrations/Board";
 import { CeremonyBar } from "../celebrations/CeremonyBar";
 import { CeremonyCard } from "../celebrations/CeremonyCard";
 import { ArchFlowers, ArchSide, FloraDefs, Strings } from "../celebrations/Flora";
@@ -93,7 +94,7 @@ export function CelebrationStage() {
       geo.current = arts.map((a, n) => {
         const ev = EV[n], pose = dressed(ev.id, false), gr = rigOf(pose, "groom"), br = rigOf(pose, "bride"), panel = pans[n].offsetHeight, gap = parseFloat(getComputedStyle(pans[n].parentElement!).paddingBottom) || 0;
         const tall = (Math.max(gr.h, br.h) / UNIT) * unit + 6, broad = ((gr.w + br.w) / UNIT + (pose === "phera" ? 0.2 : -0.035)) * unit, feet = SH - (set * ev.floor[floor]) / 100, sill = H - panel - gap - 2, room = sill - head;
-        const k0 = wide || side ? 1 : clamp((feet - (pose === "phera" ? Math.max(under + 26, vowed) : under) - 2) / tall, 0.7, 1);
+        const k0 = wide || side ? 1 : clamp((feet - (pose === "phera" ? Math.max(under + 26, vowed) : under) - Math.max(14, SH * 0.024)) / tall, 0.7, 1);
         // Beside the details some of them sit. Where a small screen leaves little room above the card, they step back until their faces look over it.
         const low = (Math.max(...(["groom", "bride"] as const).map((who) => rigOf(dressed(ev.id, SITS.has(ev.id)), who).h)) / UNIT) * unit + 6;
         let k = Math.min(k0, room < tall * 0.5 ? clamp((room + 16) / (tall * 0.46), 0.4, 0.56) : clamp(room / low, 0.56, 1)), y = Math.min(0, Math.max(head + low * k, sill - Math.max(0, room - low) * 0.3) - feet);
@@ -300,7 +301,7 @@ export function CelebrationStage() {
             <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} henna={e.id === "mehendi" ? hennaed : undefined} role={e.id === "mehendi" && !hennaed ? "unpainted" : undefined} herRight={e.id === "phera" && left === "bride"} followPointer decorative>{e.id === "phera" && <><SacredFire lamps={rounds} /><Gathbandhan /></>}</CharacterScene>}</div>
           </div></div>
           {EV.map((ev, i) => shown(i) && <div key={ev.id} data-silk={i} className="cs-silk"><Silk id={ev.id} world={WORLDS[ev.id]} /></div>)}
-          <PetalAnimation air={WORLDS[e.id].air} live={near} />
+          <PetalAnimation air={WORLDS[e.id].air} live={near} className={WORLDS[e.id].air === "sparkle" ? "field-behind" : ""} />
         </div>
         {EV.map((ev, i) => shown(i) && (
           <div key={ev.id} data-world={i} className={`cw cw-${ev.id}`} style={tones(ev)} aria-hidden>
@@ -311,14 +312,17 @@ export function CelebrationStage() {
           </div>
         ))}
         {painting && e.id === "mehendi" && <MehndiHands onDone={painted} />}
-        <div ref={title} className="cs-title" aria-hidden>
+        {/* the board of this ceremony: it hangs over the couple and says what, when and where */}
+        <div ref={title} className="cs-title" aria-hidden><div className={WORLDS[e.id].night ? "board board-night" : "board"}>
+          {near && <BoardFrame key={`f-${e.id}`} world={WORLDS[e.id]} />}
           {/* the longest of the seven, only to know how much room the words need */}
           <span className="cs-ghost">{(({ name, theme, vow }) => <><b className="cs-round">Phera 4 of 7</b><b className="cs-name cs-verse">{name} <small>{theme}</small></b><span className="lamps"><i /></span><b className="cs-tag cs-vow">{vow}</b></>)(vows[3])}</span>
           {verse ? <p className="cs-round" key={`r${verse.over}`}>{verse.over}</p> : <p className="heading-hindi" lang="hi">{e.hindi}</p>}
           {verse ? <p className="cs-name cs-verse" key={verse.name}>{verse.name} {verse.theme && <small>{verse.theme}</small>}</p> : <p className="cs-name">{e.name}</p>}
           {e.id === "phera" && <span className="lamps">{vows.map((_, n) => <i key={n} className={n < rounds ? "lit" : ""} />)}</span>}
           <p className={verse ? "cs-tag cs-vow" : "cs-tag"} key={verse?.text ?? e.id}>{verse?.text ?? e.tagline}</p>
-        </div>
+          {!verse && <BoardFacts event={e} />}
+        </div></div>
       </div>
 
       <p className="sr-only" role="status">{verse ? `${verse.over}. ${verse.name}${verse.theme ? `, ${verse.theme}` : ""}. ${verse.text}` : ""}</p>
@@ -328,7 +332,7 @@ export function CelebrationStage() {
         <article key={ev.id} id={ev.id} data-backdrop={ev.id} className="cs-event" aria-labelledby={`t-${ev.id}`} style={tones(ev)}>
           <div className="cs-rail"><div className="cs-act">
             <PalaceButton onClick={act} disabled={i !== at || busy}>{ev.id === "phera" && (rounds || turn) ? (rounds === 7 ? "Begin again" : "Walk the next phera") : ev.id === "mehendi" && hennaed && !painting ? "Draw it once more" : ev.activity.label}</PalaceButton>
-            <button type="button" className="cs-more" onClick={() => jump(i)}>Day and place <ChevronDown size={18} aria-hidden /></button>
+            <button type="button" className="cs-more" onClick={() => jump(i)}>Calendar and directions <ChevronDown size={18} aria-hidden /></button>
           </div></div>
           <div className="cs-pin"><CeremonyCard event={ev} /></div>
         </article>
