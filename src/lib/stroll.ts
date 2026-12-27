@@ -37,6 +37,6 @@ export function through(box: HTMLElement | null, who: Who, away: boolean, p: num
 }
 /** Around the fire: far is how close the camera stands, which grows gently out of the usual view and back into it. */
 export function around(box: HTMLElement, who: Who, look: Look, path: Path, p: number, x0: number, eyes: number) {
-  const u = unitOf(box, look, who), l = leadOf(who, path.S), q = -l + (path.S + 2 * l) * p, at = bodyAt(who, path, q), b = ease(0, 0.14, p) * (1 - ease(0.86, 1, p)), far = 19, tilt = 0.19;
+  const u = unitOf(box, look, who), l = leadOf(who, path.S), q = -l + (path.S + 2 * l) * p, at = bodyAt(who, path, q), b = ease(0, 0.14, p) * (1 - ease(0.86, 1, p)), far = 30, tilt = 0.19;
   put(box, who, look, at, u, far, tilt); lead(box, p > 0 && p < 1 ? { path, q, from: { far: FAR + (far - FAR) * b, tilt: TILT + (tilt - TILT) * b, x: (x0 + at.x) * b }, look: () => eyes * b } : null, "fire"); return at.z;
 }

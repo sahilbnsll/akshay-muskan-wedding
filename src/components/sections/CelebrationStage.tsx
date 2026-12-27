@@ -249,7 +249,10 @@ export function CelebrationStage() {
   function act() {
     const { kind } = e.activity; if (busy) return;
     const cheer = (ms: number, as: Mood = "act") => { play([as, ms], ["glance", 2400]); setBusy(true); setTimeout(() => setBusy(false), ms); };
-    if (kind === "phera") { walkRound(); return; }
+    if (kind === "phera") { // nobody walks before both of them are really there: still pictures would only slide
+      if (calm()) { walkRound(); return; } const p0 = performance.now(), here = () => ORDER.every((w) => inside(couple.current?.querySelector(`.couple-${w}`) ?? null)?.drawn);
+      const start = () => { if (here() || performance.now() - p0 > 8000) { brush.current = []; walkRound(); } else brush.current = [window.setTimeout(start, 80)]; }; setBusy(true); start(); return;
+    }
     if (kind === "flowers") { burst("petals", 60, 0.1); setTimeout(() => burst("marigold", 34, 0.05), 380); cheer(5200); }
     if (kind === "dhol") { playDhol(); burst("confetti", 80); setTimeout(() => burst("confetti", 60), 1300); cheer(BAR * 2, "celebrate"); }
     if (kind === "baraat") { playDhol(4); setDrawn((n) => n + 1); burst("marigold", 60, 0.3); [2, 4, 6].forEach((k) => setTimeout(() => burst(k % 4 ? "confetti" : "marigold", 40), (BAR / 2) * k)); cheer(BAR * 4, "celebrate"); }
@@ -287,7 +290,7 @@ export function CelebrationStage() {
     if (live.current.left === first) { then(); return; }
     const settle = () => { live.current.left = first; setLeft(first); }; if (calm()) { settle(); then(); return; }
     const hx = apart(), u = unitOf(couple.current!.querySelector<HTMLElement>(".couple-groom")!, "phera", "groom"), side = first === "groom" ? 1 : -1, his = pass(side * hx, -side * hx, -0.35), hers = pass(-side * hx, side * hx, 3);
-    stride(3.3, (2 * hx + 4.6) * u, (p, g, b) => { layer(g, around(g, "groom", "phera", his, p, side * hx, 0)); layer(b, around(b, "bride", "phera", hers, p, -side * hx, 0)); return -2.3; }, () => { settle(); requestAnimationFrame(then); });
+    stride(3.3, (2 * hx + 3) * u, (p, g, b) => { layer(g, around(g, "groom", "phera", his, p, side * hx, 0)); layer(b, around(b, "bride", "phera", hers, p, -side * hx, 0)); return -2.3; }, () => { settle(); requestAnimationFrame(then); });
   }
 
   /** One phera: clockwise around the fire, which stays on their right, one behind the other, their clothes tied together. */
@@ -303,7 +306,7 @@ export function CelebrationStage() {
     stepAround(first, () => {
       if (calm()) { finish(); return; }
       const hx = apart(), u = unitOf(couple.current!.querySelector<HTMLElement>(".couple-groom")!, "phera", "groom"), A0 = (38 * Math.PI) / 180, R = hx / Math.cos(A0), ahead = circle(R, Math.PI - A0), behind = circle(R, A0), eyes = { groom: -0.3, bride: -0.42 };
-      stride(7.6, (2 * R + 4.9) * u * 1.06, (p, g, b) => { const near = p + 0.055 * Math.sin(Math.PI * p) ** 2; for (const [el, who] of [[g, "groom"], [b, "bride"]] as const) { const leads = who === first; layer(el, around(el, who, "phera", leads ? ahead : behind, leads ? p : near, leads ? -hx : hx, eyes[who])); } return -R * Math.sin(A0); }, finish);
+      stride(7.6, (2 * R + 2.9) * u * 0.92, (p, g, b) => { const near = p + 0.055 * Math.sin(Math.PI * p) ** 2; for (const [el, who] of [[g, "groom"], [b, "bride"]] as const) { const leads = who === first; layer(el, around(el, who, "phera", leads ? ahead : behind, leads ? p : near, leads ? -hx : hx, eyes[who])); } return -R * Math.sin(A0); }, finish);
     });
   }
 
@@ -315,7 +318,7 @@ export function CelebrationStage() {
       <FloraDefs />
       <div className="cs-stage" data-dissolve>
         <CeremonyBar at={bound ?? at} onPick={jump} />
-        <div ref={scene} className="cs-scene">
+        <div ref={scene} className="cs-scene" data-round={turn ? "" : undefined}>
           {EV.map((ev, i) => shown(i) && <div key={ev.id} data-room={i} className="cs-layer" style={tones(ev)}><Scenery name={ev.id} eager /><Backdrop id={ev.id} drawn={ev.id === e.id ? drawn : 0} /><i className="cs-dim" /></div>)}
           <div ref={spill} className="cs-spill" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
