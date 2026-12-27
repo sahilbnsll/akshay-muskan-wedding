@@ -23,9 +23,11 @@ export async function open({port,w=390,h=844,mobile=w<900,reduce=false,cpu=1,fre
   if(mobile)await c("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
   if(reduce)await c("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   if(cpu>1)await c("Emulation.setCPUThrottlingRate",{rate:cpu});
+  /** Every check stops at once when the site is not there, instead of testing the browser's own error page. */
+  b.there=async()=>{ if(!await b.ev(`return location.protocol.startsWith('http')&&!!document.querySelector('main')`)){ console.log('CRASH the site does not answer at '+(process.env.BASE||'http://localhost:3000')); await b.close(); process.exit(1); } };
   b.goto=async(path,{entered=true,settle=2500}={})=>{
     if(entered!==null){await c("Page.navigate",{url:BASE+"/icon.svg"});await wait(300);await b.ev(`sessionStorage.${entered?"setItem('palace:entered','1')":"removeItem('palace:entered')"}`)}
-    const l=new Promise(r=>{const f=()=>r();on("Page.loadEventFired",f)}); await c("Page.navigate",{url:BASE+path}); await Promise.race([l,wait(20000)]); await b.hydrated(); await wait(settle)};
+    const l=new Promise(r=>{const f=()=>r();on("Page.loadEventFired",f)}); await c("Page.navigate",{url:BASE+path}); await Promise.race([l,wait(20000)]); await b.hydrated(); await b.there(); await wait(settle)};
   b.hydrated=async()=>{for(let i=0;i<100;i++){const ok=await b.ev(`const a=document.querySelector('.rnav-toggle');return !!a&&Object.keys(a).some(k=>k.startsWith('__reactProps'))&&document.documentElement.classList.length>0`);if(ok===true)return true;await wait(150)}return false};
   b.tap=async(x,y)=>{ if(mobile){await c("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});await wait(50);await c("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]})}
     else{await c("Input.dispatchMouseEvent",{type:"mouseMoved",x,y});await wait(40);await c("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",clickCount:1});await wait(50);await c("Input.dispatchMouseEvent",{type:"mouseReleased",x,y,button:"left",clickCount:1})} };
