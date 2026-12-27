@@ -3,6 +3,7 @@
 Read `docs/HANDOVER.md` first: the couple's standing rules, what is done and what comes next. Keep its table up to date.
 
 - One long page; no separate routes. Never use the word "royal".
+- No RSVP: guests send wishes, and all of them hang on the wishing wall. Never put made-up wishes on it.
 - No turban, veil or maang tikka on the characters. Keep their original faces.
 - Never invent times, addresses, numbers or names.
 - One task at a time, no helper agents. Push every small working change to `master`.
