@@ -24,7 +24,7 @@ export function InvitationCard({ ref, out, draw, onEnter }: { ref: Ref<HTMLDivEl
     <div className="inv">
       <div className="inv-court" aria-hidden><FilmStill name="arrival" still="first" /><i /></div>
       <div className="inv-rays" aria-hidden />
-      <div className="inv-stage">
+      <div className="inv-stage" inert={!out}>
         <article ref={ref} tabIndex={-1} className="inv-card" aria-labelledby="inv-names" aria-describedby="inv-words">
           <i className="inv-shadow" aria-hidden />
           <i className="inv-paper" aria-hidden />
