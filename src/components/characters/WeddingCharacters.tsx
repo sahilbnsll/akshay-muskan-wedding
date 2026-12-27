@@ -8,6 +8,8 @@ import { Character, type CharacterProps } from "./Character";
 type Props = Omit<CharacterProps, "who" | "look" | "dir"> & {
   /** A ceremony id ("lagan", "haldi", "phera"…) picks the right outfits. Leave out for their wedding couture. */
   event?: Look;
+  /** She stands on his right, as she does until the pheras are done. Everywhere else she is on his left. */
+  herRight?: boolean;
   /** Shown between them, for example the sacred fire. */
   children?: ReactNode;
 };
@@ -16,12 +18,13 @@ type Props = Omit<CharacterProps, "who" | "look" | "dir"> & {
  * Akshay and Muskan, dressed and acting for the given event:  <WeddingCharacters event="haldi" />
  * He stands on the viewer's left and she on the right: her traditional place at his left side.
  */
-export function WeddingCharacters({ event = "couture", children, className = "", ...rest }: Props) {
+export function WeddingCharacters({ event = "couture", herRight, children, className = "", ...rest }: Props) {
+  const e = herRight ? -1 : 1;
   return (
-    <div className={`couple look-${event} ${className}`}>
-      <div className="couple-groom"><Character who="groom" look={event} {...rest} /></div>
+    <div className={`couple look-${event} ${herRight ? "her-right" : ""} ${className}`} data-look={event}>
+      <div className="couple-groom"><Character who="groom" look={event} dir={e} {...rest} /></div>
       {children}
-      <div className="couple-bride"><Character who="bride" look={event} {...rest} /></div>
+      <div className="couple-bride"><Character who="bride" look={event} dir={e === 1 ? -1 : 1} {...rest} /></div>
     </div>
   );
 }

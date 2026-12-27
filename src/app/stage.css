@@ -41,6 +41,9 @@
 .pframe-square { aspect-ratio: 1; } .pframe-square::after { background-image: url(/assets/palace/frame-square.webp); }
 @keyframes ping { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 @keyframes breathe { from { opacity: .26; scale: .96; } to { opacity: .46; scale: 1.04; } } .look-phera .couple-bride { margin-left: calc(var(--couple-h) * .2); } .look-phera-sit .couple-bride { margin-left: calc(var(--couple-h) * .12); }
+/* until the seventh phera she is on his right: the guest's left */
+.couple.her-right { flex-direction: row-reverse; } .couple.her-right .couple-bride { margin-left: 0; margin-right: calc(var(--couple-h) * .2); } .couple.look-phera-sit.her-right .couple-bride { margin-right: calc(var(--couple-h) * .12); }
+.knot { position: absolute; top: 0; max-width: none; pointer-events: none; z-index: -1; }
 @keyframes henna { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } } .guide { max-width: 40rem; margin: 1.5rem auto 0; } @keyframes lb { from { opacity: 0; transform: translateX(var(--from)); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

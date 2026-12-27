@@ -53,6 +53,12 @@ export function line(x0: number, z0: number, x1: number, z1: number, from: numbe
   const dx = x1 - x0, dz = z1 - z0, S = Math.hypot(dx, dz) || 0.001, h = Math.atan2(dx, dz), near = (a: number) => { let d = h - a; d -= 2 * PI * Math.round(d / (2 * PI)); return a + d; }, r = min(1.5, S * 0.42), h0 = near(from), back = (() => { let d = to - h0; d -= 2 * PI * Math.round(d / (2 * PI)); return h0 + d; })();
   return { S, at: (s) => { const t = clamp(s / S); return { x: x0 + dx * t, z: z0 + dz * t, h: s < S / 2 ? mix(from, h0, ss(0, r, s)) : mix(h0, back, ss(S - r, S, s)) }; } };
 }
+/** Changes places with somebody: from x0 to x1 and round them on the way, bulge units closer to the guest in the middle. */
+export function pass(x0: number, x1: number, bulge: number): Path {
+  const M = 48, P = Array.from({ length: M + 1 }, (_, i) => { const t = i / M, b = sin(PI * t) ** 2; return { x: (x1 - x0) * t, z: bulge * b, s: 0 }; }); for (let i = 1; i <= M; i++) P[i].s = P[i - 1].s + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z);
+  const S = P[M].s, r = min(1.7, S * 0.3), head = (i: number) => Math.atan2(P[min(M, i + 1)].x - P[max(0, i - 1)].x, P[min(M, i + 1)].z - P[max(0, i - 1)].z);
+  return { S, at: (s0) => { const s = clamp(s0, 0, S); let i = 1; while (i < M && P[i].s < s) i++; const f = (s - P[i - 1].s) / (P[i].s - P[i - 1].s || 1), h = mix(head(i - 1), head(i), f); return { x: mix(P[i - 1].x, P[i].x, f), z: mix(P[i - 1].z, P[i].z, f), h: clamp(h, -1.55, 1.55) * ss(0, r, s) * (1 - ss(S - r, S, s)) }; } }; // the last steps go diagonally, so they never turn their back to the guest
+}
 /** Once around the fire: the way it is walked, with the fire always on their right hand, starting and ending where they stood and facing the guest again.
  *  a0: where on the circle they stand, a quarter turn being right in front. Depth is measured from there. */
 export function circle(R: number, a0: number): Path {

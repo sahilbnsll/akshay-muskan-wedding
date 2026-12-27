@@ -1,8 +1,9 @@
-import { draw, loadFigure, studio, type Figure, type Studio } from "./body";
+import { camera, draw, loadFigure, studio, type Figure, type Studio } from "./body";
 import { actor, live, type Actor } from "./actor";
 import { drawHead, headReady, loadHead, type Head } from "./head";
 import { PAD, rigOf, type Look, type Who } from "../looks";
 import { gsap, stage } from "../motion";
+import { leaves } from "./knot";
 import type { Puppet } from "../puppet";
 /** Draws everyone on the page with one hidden WebGL canvas. Loaded only once the first of them is about to be seen. */
 type Engine = { gl: WebGL2RenderingContext; el: HTMLCanvasElement; st: Studio };
@@ -53,6 +54,10 @@ function frame(ms: number) {
     if (el.width < W || el.height < H) { el.width = Math.max(el.width, W); el.height = Math.max(el.height, H); }
     if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) continue; fresh.delete(f);
     const c = p.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = p.ink ?? (p.ink = c.getContext("2d")!); g.globalCompositeOperation = "copy"; g.drawImage(el, 0, el.height - H, W, H, 0, 0, W, H); busy++;
+    if (p.tie) { // where the cloth that ties them leaves the shoulder, as the guest sees it
+      const a = leaves(p.who, v.built.bones[2], f.rest.seat, p.tie.ahead), { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), k = (i: number) => VP[i] * a[0] + VP[4 + i] * a[1] + VP[8 + i] * a[2] + VP[12 + i], q = k(3);
+      Object.assign(p.tie, { u: (k(0) / q) * 0.5 + 0.5, v: 0.5 - (k(1) / q) * 0.5, x: a[0] + v.spot.x, y: a[1], z: a[2] + v.spot.z, near: a[2] > 0, heading: v.spot.h, spot: v.spot, eye: { far: own?.far ?? 30, tilt }, fresh: true });
+    }
     const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; c.parentElement?.style.setProperty("--air", String(air)); }
     if (!p.drawn) { p.drawn = true; p.onFirstFrame(); }
   }

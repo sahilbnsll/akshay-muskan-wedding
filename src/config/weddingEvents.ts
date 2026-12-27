@@ -89,7 +89,7 @@ export const weddingEvents: WeddingEvent[] = [
   },
   {
     id: "phera", name: "Phere", hindi: "फेरे", setting: "The Marigold Mandap",
-    tagline: "Seven circles, seven promises",
+    tagline: "Seven pheras, seven vows",
     description: "Under the mandap, around the sacred fire, two people become one family.",
     date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Your finest: maroon, ivory and gold",
     outfits: { groom: "an ivory achkan worked in gold, with a maroon stole and a marigold garland", bride: "a maroon and gold bridal lehenga, her dupatta drawn over one shoulder, with a marigold garland" },
@@ -122,5 +122,20 @@ export const heldAt = (p: PlaceId) => listed(weddingEvents.filter((e) => e.place
 export const listed = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 export const eventTime = (e: WeddingEvent) => (e.startTime ? clock(e.startTime) + (e.endTime ? ` to ${clock(e.endTime)}` : "") : TIME_PLACEHOLDER);
 
-/** The seven promises of the phere, in their widely used traditional sense. One appears after each circle. */
-export const vows = ["to nourish each other", "to grow stronger together", "to share all we have", "to fill our home with joy", "to care for our family", "to stay side by side through every season", "to be friends for life"];
+/**
+ * The seven pheras, clockwise with the fire on their right. Most families let the bride lead the first four and the groom
+ * the last three. If your Pandit ji says 3 + 4 (he leads three, then she leads four), write { who: "groom", rounds: 3 }
+ * here and everything follows: who walks ahead, where they change places, and the words.
+ */
+export const firstLead = { who: "bride", rounds: 4 } as { who: "bride" | "groom"; rounds: number };
+export const leaderOf = (round: number) => (round <= firstLead.rounds ? firstLead.who : firstLead.who === "bride" ? "groom" : "bride");
+export type Vow = { name: string; theme: string; vow: string };
+export const vows: Vow[] = [
+  { name: "Anna", theme: "Nourishment", vow: "To always provide for each other and ensure the family never lacks food or basic necessities." },
+  { name: "Bala", theme: "Strength", vow: "To support each other in building physical, mental, and spiritual strength through all ups and downs." },
+  { name: "Dhan / Aishwarya", theme: "Prosperity", vow: "To earn wealth through honest means, manage finances together, and build a prosperous life." },
+  { name: "Sukha / Kutumb", theme: "Family & Harmony", vow: "To love, respect, and care for each other's families, bringing peace and happiness to the home." },
+  { name: "Praja / Santati", theme: "Progeny", vow: "To pray for and raise healthy, noble, and virtuous children." },
+  { name: "Arogya / Ritu", theme: "Health & Longevity", vow: "To take care of each other's health and well-being across all seasons and stages of life." },
+  { name: "Sakha / Maitri", theme: "Friendship", vow: "To remain lifelong best friends, loyal partners, and united in mind and soul forever." },
+];

@@ -19,7 +19,7 @@ export async function open({port,w=390,h=844,mobile=w<900,reduce=false,cpu=1,fre
   on("Runtime.exceptionThrown",e=>b.errors.push("EXC "+(e.exceptionDetails.exception?.description||e.exceptionDetails.text).slice(0,300)));
   on("Runtime.consoleAPICalled",e=>{if(e.type==="error"||e.type==="warning")b.errors.push(e.type+" "+e.args.map(a=>a.value??a.description??"").join(" ").slice(0,300))});
   on("Network.responseReceived",e=>{if(e.response.status>=400)b.errors.push("HTTP "+e.response.status+" "+e.response.url)});
-  await c("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile});
+  await c("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:+(process.env.DPR||1),mobile});
   if(mobile)await c("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
   if(reduce)await c("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   if(cpu>1)await c("Emulation.setCPUThrottlingRate",{rate:cpu});

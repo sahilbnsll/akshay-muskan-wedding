@@ -17,7 +17,10 @@ export type Puppet = {
   intro: boolean; visible: boolean; canvas: HTMLCanvasElement; /** Height of the canvas on the page. */ h: number; pointer: number; onFirstFrame: () => void; drawn: boolean;
   /** A walk the scene leads. */
   trip: Trip | null; /** Which part of the scene leads it. */ by?: string; ink?: CanvasRenderingContext2D; air?: number;
+  /** Set while their clothes are tied together: ahead says how far the partner is in front of them (0 to 1), the rest where the cloth leaves the body. */
+  tie?: Tie | null;
 };
+export type Tie = { ahead: number; /** On the page, as a share of the canvas. */ u: number; v: number; /** In units, from where they stand: over the floor of the scene and turned with them. */ x: number; y: number; z: number; /** On the side of the body the guest can see. */ near: boolean; heading: number; spot: { x: number; z: number }; eye: { far: number; tilt: number }; fresh: boolean };
 type Player = typeof import("./figure/player");
 const all = new Set<Puppet>(), known = new WeakMap<Element, Puppet>(); let player: Player | null = null, coming: Promise<Player | null> | null = null, able: boolean | undefined;
 const can = () => (able ??= typeof DecompressionStream === "function" && typeof createImageBitmap === "function" && typeof WebGL2RenderingContext === "function");
@@ -31,5 +34,7 @@ export function show(p: Puppet) { all.add(p); void wake().then((m) => m?.fetchLo
 export function preload(look: Look, who: Who) { if (player) player.fetchLook(look, who); }
 /** Whether an outfit is ready to be put on. Always, where only the still pictures are shown. */
 export const ready = (look: Look) => !player || player.dressed(look);
+/** The one drawn inside this box. */
+export const inside = (box: Element | null | undefined) => { const c = box?.querySelector(".character canvas"); return (c && known.get(c)) || null; };
 /** Leads one of them along a path (see figure/gait.ts), or lets go again. */
 export function lead(inside: Element | null | undefined, trip: Trip | null, by = "") { const c = inside?.querySelector(".character canvas"), p = c && known.get(c); if (!p) return; if (trip) { p.trip = trip; p.by = by; } else if (p.by === by) p.trip = null; }

@@ -191,7 +191,7 @@ vec2 map(vec3 p){
 #endif
 #endif
 #ifdef MALA
-  STRING(MALA_P,MALA_N,MALA_R,13.,15.,14.,4)
+  if(q.z>-.10){ STRING(MALA_P,MALA_N,MALA_R,13.,15.,14.,4) } // worn in front: over the shoulders and no further
 #endif
   arm(r,p,SL,EL,WL,DL,NL,1.,HP[0],24.); arm(r,p,SR,ER,WR,DR,NR,-1.,HP[1],25.);
 #ifdef THALI

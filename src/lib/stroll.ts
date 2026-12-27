@@ -20,9 +20,13 @@ export function between(box: HTMLElement | null, who: Who, a: number, b: number,
   if (!box) return a; const d = (b - a) / unit, key = `~${d.toFixed(2)}`; let had = paths.get(box); if (had?.key !== key) paths.set(box, (had = { key, path: line(0, 0, d, Math.abs(d) * 0.42, 0, 0) }));
   const { path } = had, l = leadOf(who, path.S), q = -l + (path.S + 2 * l) * Math.max(0, Math.min(1, p)); lead(box, p > 0 && p < 1 ? { path, q } : null, "on"); return a + (d ? bodyAt(who, path, q).x / d : 0) * (b - a);
 }
+const spots = new WeakMap<HTMLElement, { x: number; y: number; k: number }>(), HERE = { x: 0, y: 0, k: 1 };
+/** Where put() has moved this box: pixels to the right and down, and how much larger. */
+export const placed = (box: HTMLElement) => (box.style.transform ? spots.get(box) : null) ?? HERE;
 /** Puts them somewhere on the floor of the scene, further away or closer. */
 export function put(box: HTMLElement, who: Who, look: Look, at: { x: number; z: number }, u: number, far = FAR, tilt = TILT) {
   const r = rigOf(look, who), k = far / (far - Math.cos(tilt) * at.z); box.style.transformOrigin = `${((-r.x * 1e4) / r.w).toFixed(2)}% ${(100 + (r.y * 1e4) / r.h).toFixed(2)}%`;
+  spots.set(box, { x: at.x * k * u, y: Math.sin(tilt) * at.z * k * u, k });
   box.style.transform = at.x || at.z ? `translate3d(${(at.x * k * u).toFixed(2)}px,${(Math.sin(tilt) * at.z * k * u).toFixed(2)}px,0) scale(${k.toFixed(4)})` : "";
 }
 const ways = new Map<string, Path>();

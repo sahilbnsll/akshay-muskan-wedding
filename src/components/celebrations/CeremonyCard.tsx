@@ -5,6 +5,7 @@ import { eventDay, eventPlace, eventTime, placeOf, type WeddingEvent } from "@/c
 import { directionsTo, googleCalendar, icsFile, isDated } from "@/lib/calendar";
 import { PalaceAnchor } from "../palace/pieces";
 import { Emblem } from "./Emblem";
+import { SevenVows } from "./SevenVows";
 import { WORLDS } from "./worlds";
 
 /** The crown of the panel: shoulders that rise in cusps to a point, like the top of a jharokha. Stretched to the width of the panel. */
@@ -46,11 +47,12 @@ export const CeremonyCard = memo(function CeremonyCard({ event: ev }: { event: W
           {way && <PalaceAnchor look="line" href={way}><Navigation size={18} aria-hidden /> Directions</PalaceAnchor>}
           {dated && !way && <span className="cp-soon">Directions will follow</span>}
         </div>}
-        <p className="cp-note">
+        <div className={ev.id === "phera" ? "cp-note cp-two" : "cp-note"}>
+          {ev.id === "phera" && <SevenVows />}
           {dated && <button type="button" className="textlink" onClick={() => save(ev)}>Apple or Outlook calendar</button>}
           {!dated && !ev.tentative && <span>Its date will appear here once it is settled.</span>}
           {!dated && !way && <span>Directions will follow.</span>}
-        </p>
+        </div>
       </div>
     </div>
   );
