@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { first } from "@/lib/line";
 import sketches from "@/config/roomSketches.json";
 
 const A = "/assets/backgrounds/palace/";
@@ -8,7 +9,7 @@ export type SceneName = "hall" | "court" | "lake" | "resort" | "lagan" | "bhaat"
 const sketch = (name: SceneName, wide: 0 | 1) => { const s = sketches[name][wide]; return s ? `url(data:image/webp;base64,${s})` : "none"; };
 /** The room pictures of one shape, as the browser picks them in <Scenery>. Fetched one after the other, so they never crowd out what the guest is looking at. */
 export function fetchRooms(names: readonly SceneName[], /** Called as each one sets off, for whatever belongs with it. */ along?: (i: number) => void) {
-  let stop = false; const next = (i: number) => { if (stop || i >= names.length) return; along?.(i); const im = new Image(), wide = matchMedia("(min-aspect-ratio: 4/5)").matches, f = `${A}${names[i]}`; im.onload = im.onerror = () => next(i + 1); im.sizes = wide ? "112vw" : "90vw"; im.srcset = wide ? `${f}-wide-m.webp 1600w, ${f}-wide.webp 2560w` : `${f}-tall-m.webp 1080w, ${f}-tall.webp 1440w`; };
+  let stop = false; const next = (i: number) => { if (stop || i >= names.length) return; along?.(i); const im = new Image(), free = first(), wide = matchMedia("(min-aspect-ratio: 4/5)").matches, f = `${A}${names[i]}`; im.onload = im.onerror = () => { free(); next(i + 1); }; im.sizes = wide ? "112vw" : "90vw"; im.srcset = wide ? `${f}-wide-m.webp 1600w, ${f}-wide.webp 2560w` : `${f}-tall-m.webp 1080w, ${f}-tall.webp 1440w`; };
   next(0); return () => { stop = true; };
 }
 

@@ -62,4 +62,6 @@ A room takes four to eight minutes on this laptop, the whole walk several hours.
 2. The other ceremony rooms, one after the other, from about fourteen screens before the ceremonies (`fetchRooms` in `Room.tsx`).
 3. The scroll films and the moving figures (`priority: "low"`). A film the guest has walked past stops loading.
 
+The live server sends everything at once, whatever the browser calls urgent, so the page keeps its own queue (`src/lib/line.ts`): the moving figures wait while a room or the still clothes are on the way (at most twelve seconds each), then come four at a time, the newest first.
+
 Every room also has a tiny soft copy in `src/config/roomSketches.json`, so it is never empty. When a room is repainted, make its copy again. Pictures are kept by the browser for a day (`next.config.ts`), so a repainted picture under the same name can take a day to reach a guest who has already been here.

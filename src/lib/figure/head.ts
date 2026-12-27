@@ -1,3 +1,4 @@
+import { later } from "../line";
 import { program, type Prog, type Studio } from "./body";
 import { unzip } from "./unpack";
 import type { M34, V3 } from "./rig";
@@ -53,7 +54,7 @@ const DIR = "/assets/characters/figure/";
 export async function loadHead(st: Studio, who: string): Promise<Head> {
   const { gl } = st; if (!kits.has(gl)) kits.set(gl, { main: program(gl, VERT, FRAG), dark: program(gl, DARK, HEADER + "void main(){}") });
   const tex = async (f: string) => { const im = await createImageBitmap(await (await fetch(DIR + f, { priority: "low" })).blob(), { premultiplyAlpha: "none" }), t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); im.close(); return t; };
-  const [buf, face, round] = await Promise.all([unzip(`${DIR}${who}-head.bin`), tex(`${who}-face.webp`), tex(`${who}-round.webp`)]), [, n, ni, nd] = new Uint32Array(buf, 0, 4), vao = gl.createVertexArray()!; gl.bindVertexArray(vao);
+  const [buf, face, round] = await later(() => Promise.all([unzip(`${DIR}${who}-head.bin`), tex(`${who}-face.webp`), tex(`${who}-round.webp`)]), who === "bride" || who === "groom" ? 0 : 2), [, n, ni, nd] = new Uint32Array(buf, 0, 4), vao = gl.createVertexArray()!; gl.bindVertexArray(vao);
   const put = (i: number, a: ArrayBufferView, k: number, t: number, s: number) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, k, t, true, s, 0); }; put(0, new Int16Array(buf, 16, n * 4), 4, gl.SHORT, 8); put(1, new Int8Array(buf, 16 + n * 8, n * 4), 4, gl.BYTE, 4);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(buf, 16 + n * 12, ni + nd), gl.STATIC_DRAW); gl.bindVertexArray(null); return { who, vao, count: ni, dark: nd, face, round };
 }

@@ -30,6 +30,7 @@ import { PAINT_SECONDS } from "@/lib/figure/mehendi";
 import { SacredFire } from "../palace/SacredFire";
 import { Scenery, fetchRooms } from "../palace/Room";
 import { onScreen } from "@/lib/onScreen";
+import { first } from "@/lib/line";
 
 /** Who stands behind the two of them and claps along: always one from each family. */
 const GUESTS: Record<WeddingEvent["id"], [[Look, Who], [Look, Who]]> = { lagan: [["pawan", "groom"], ["anil", "groom"]], bhaat: [["nirmal", "bride"], ["ashu", "bride"]], haldi: [["sahil", "groom"], ["vishal", "groom"]], mehendi: [["komal", "bride"], ["prachi", "bride"]], phera: [["anil", "groom"], ["pawan", "groom"]], baraat: [["sahil", "groom"], ["saurabh", "groom"]], reception: [["avdesh", "groom"], ["apoorva", "bride"]] };
@@ -53,7 +54,7 @@ const restOf = (article: Element) => parseFloat(getComputedStyle(article, "::bef
 /** They sit for the turmeric, the henna and the sacred fire once the details are read, and stand and move the rest of the time. */
 /** The still pictures of the outfits: how many of the two have arrived. */
 const stills = new Map<Look, number>(), pictured = (l: Look) => (stills.get(l) ?? 0) >= 2;
-const stock = (l: Look, first: boolean) => { if (stills.has(l)) return; stills.set(l, 0); for (const w of ["groom", "bride"] as const) { const im = new Image(); im.fetchPriority = first ? "high" : "low"; im.onload = () => stills.set(l, (stills.get(l) ?? 0) + 1); im.onerror = () => stills.delete(l); im.src = imageOf(l, w); } };
+const stock = (l: Look, now: boolean) => { if (stills.has(l)) return; stills.set(l, 0); for (const w of ["groom", "bride"] as const) { const im = new Image(), free = first(); im.fetchPriority = now ? "high" : "low"; im.onload = () => { free(); stills.set(l, (stills.get(l) ?? 0) + 1); }; im.onerror = () => { free(); stills.delete(l); }; im.src = imageOf(l, w); } };
 const SITS = new Set(["haldi", "mehendi", "phera"]), dressed = (id: WeddingEvent["id"], seated: boolean): Look => (seated ? (`${id}-sit` as Look) : id);
 const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
