@@ -61,7 +61,7 @@
   .gate-seal { top: 36.4%; width: calc(var(--fh) * .105); margin-left: calc(var(--fh) * -.0525); }
   .gate-bride { top: 25.84%; width: 2.61%; height: 9.31%; } .gate-bride-in { --couple-h: calc(var(--fh) * .192); }
   .gate-groom { left: calc(50% - min(33cqw, 62cqh)); bottom: 2.5%; --couple-h: 47cqh; } }
-@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) { .gate-groom { left: calc(50% - min(50cqw - .3rem, 22rem)); --couple-h: min(40cqh, 58cqw); } }
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) { .gate-groom { left: calc(50% - min(50cqw - 1.1rem, 22rem)); --couple-h: min(38cqh, 52cqw); } }
 
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .gate-title { top: 6px; } .gate-hindi { font-size: 1.1rem; line-height: 1.25; } .gate-names { font-size: 9.6cqh; } .gate-date { font-size: 1.05rem; line-height: 1.2; } }
 

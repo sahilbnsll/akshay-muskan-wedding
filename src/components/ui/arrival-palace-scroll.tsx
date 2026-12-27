@@ -12,7 +12,7 @@ import { calm } from "@/lib/journey";
 import type { Who } from "@/lib/looks";
 import type { Mood } from "@/lib/puppet";
 import { between, comeFrom } from "@/lib/stroll";
-import { clamp, curve, gentle, runFilm, shotAt, span, TALL, writer, type Beat as Timing, type Frame } from "@/lib/scrollFilm";
+import { clamp, curve, gentle, project, runFilm, shotAt, span, TALL, writer, type Beat as Timing, type Frame } from "@/lib/scrollFilm";
 import { Character } from "../characters/Character";
 import { PalaceCountdown } from "../PalaceCountdown";
 import type { SceneName } from "../palace/Room";
@@ -39,20 +39,29 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
 
   useEffect(() => {
     const feel = (m: Mood) => { if (now.current !== m) { now.current = m; setMood(m); } };
+    // On a phone the couple stands in the part of the screen that is really visible: hair just under the words, shoes above the browser's own bar.
+    const words = frame.current!.querySelector<HTMLElement>(".film-opening")!, seen = frame.current!.querySelector<HTMLElement>(".film-seen")!, place = { z: 9.9, tall: 2.35, stale: true };
+    const settle = (f: Frame) => {
+      place.stale = false; const shot = shotAt("arrival", 0, true), foot = seen.offsetHeight * 0.975, top = words.offsetTop + words.offsetHeight + 4;
+      for (place.z = 9.9; place.z > 5; place.z -= 0.1) { const q = project(shot, [0, 0, place.z], f.w, f.h, f.ratio); if (q && q.y <= foot) { place.tall = clamp((q.y - top) / q.metre, 1.5, place.z > 9.8 ? 2.35 : 2.75); return; } }
+    };
+    const watch = new ResizeObserver(() => { place.stale = true; }); watch.observe(words); watch.observe(seen);
     const step = (f: Frame, write: ReturnType<typeof writer>) => {
+      if (f.tall && place.stale) settle(f);
       const door = throughDoor(f, DOOR, frame.current!, write), p = f.p;
       write(dusk.current, "opacity", (curve(DUSK, p) * (1 - clamp(f.through / 0.3))).toFixed(3));
       // They greet the guest on the path and step aside; later they are waiting at the palace door.
-      const late = p > 0.5, part = clamp(span(p, [0.03, 0.2])), meet = clamp(span(p, [0.75, 0.92])), z = late ? -8.2 : f.tall ? 9.9 : 6.7, tall = late ? 1.95 : f.tall ? 2.35 : 2.75, near = f.tall ? 0.42 : 0.62, x = (el: HTMLElement | null, who: Who, side: number) => (late ? between(el, who, side * 2.7, side * 0.72, tall / 10, meet) : between(el, who, side * near, side * (near + (f.tall ? 1.5 : 2.4)), tall / 10, part));
+      const late = p > 0.5, part = clamp(span(p, [0.03, 0.2])), meet = clamp(span(p, [0.75, 0.92])), z = late ? -8.2 : f.tall ? place.z : 6.7, tall = late ? 1.95 : f.tall ? place.tall : 2.75, near = f.tall ? place.tall * 0.18 : 0.62, x = (el: HTMLElement | null, who: Who, side: number) => (late ? between(el, who, side * 2.7, side * 0.72, tall / 10, meet) : between(el, who, side * near, side * (near + (f.tall ? 1.5 : 2.4)), tall / 10, part));
       const show = late ? clamp(span(p, [0.72, 0.78])) * (1 - clamp(f.through / 0.32)) : 1 - clamp(span(p, [0.16, 0.24]));
       stand(him.current, f, { x: x(him.current, "groom", -1), z, tall, show }, door, write); stand(her.current, f, { x: x(her.current, "bride", 1), z, tall: tall * 0.93, show }, door, write);
       feel(late ? (meet >= 0.98 ? "celebrate" : "idle") : part > 0 ? "idle" : "greet");
     };
     if (calm()) { // no scrubbing: the couple in front of the palace, and the words
       const write = writer(), tall = matchMedia(TALL), rest = () => { const el = frame.current!; step({ p: 0, through: 0, picture: 0, shot: shotAt("arrival", 0, tall.matches), w: el.clientWidth, h: el.clientHeight, ratio: tall.matches ? 0.4746 : 1.7778, tall: tall.matches }, write); };
-      const ro = new ResizeObserver(rest); ro.observe(frame.current!); return () => ro.disconnect();
+      const ro = new ResizeObserver(rest); ro.observe(frame.current!); ro.observe(words); return () => { ro.disconnect(); watch.disconnect(); };
     }
-    return runFilm({ name: "arrival", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y)), step });
+    const stop = runFilm({ name: "arrival", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y)), step });
+    return () => { stop(); watch.disconnect(); };
   }, []);
 
   useMotion(track, (q) => onOpened(() => {
@@ -66,6 +75,7 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
   return (
     <section ref={track} id="home" data-scene="arrival:first" data-out="arrival:last" data-pin data-through data-nav="home" className="film film-arrival tone-light" aria-labelledby="hero-title">
       <div ref={frame} className="film-frame">
+        <i className="film-seen" aria-hidden />
         <div className="film-scene">
           <div className="film-picture"><FilmStill name="arrival" still="first" /><canvas ref={canvas} className="film-canvas" role="img" aria-label="A slow walk through a palace courtyard, past a marble fountain and flower beds, to a tall carved door that stands open" /></div>
           <div ref={dusk} className="film-dusk" aria-hidden />

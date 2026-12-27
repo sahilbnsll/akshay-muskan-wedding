@@ -62,7 +62,7 @@
 .film-door { visibility: hidden; z-index: 2; } .film-door > .scenery { transform-origin: 50% 62%; }
 .film-rim path { stroke: #f3d590; stroke-width: 8; stroke-linejoin: round; } .film-rim path + path { stroke: #fff3d0; stroke-width: 2; }
 .film-person { position: absolute; left: 0; top: 0; z-index: 4; transform-origin: 50% 100%; pointer-events: none; --couple-h: min(52svh, 96vw, 520px); will-change: transform; }
-.film-beat { position: absolute; z-index: 6; }
+.film-beat { position: absolute; z-index: 6; } .film-seen { position: absolute; top: 0; width: 1px; height: 100svh; visibility: hidden; } /* as tall as the screen is while the browser's bars are showing */
 .film-row { display: block; overflow: hidden; padding: .05em .12em .14em; margin-block: -.05em -.1em; } .film-row > span { display: block; }
 .film-opening { left: 0; right: 0; top: calc(var(--safe-top) + clamp(.4rem, 2.6svh, 2rem)); padding-inline: 1rem; text-align: center; isolation: isolate; }
 .film-opening::before { content: ""; position: absolute; inset: -16% max(-4rem, calc(50% - 34rem)) -14%; z-index: -1; background: radial-gradient(closest-side, var(--glow) 40%, transparent); }
@@ -91,7 +91,9 @@
   .film-opening { right: 42vw; top: calc(var(--safe-top) + .3rem); } .film-title { right: 0; } .film-arrival .hero-name { font-size: clamp(2rem, 13svh, 3rem); } .film-hint { display: none; }
   .film-title h2 { font-size: 2.6rem; } .film-cta { bottom: 1rem; } .film-end { right: 45vw; } .room-body { padding-top: 60svh; }
 }
-@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .film-hint::after { display: none; } .film-hint { margin-top: .4rem; } .film-arrival .hero-date { font-size: 1.15rem; } }
+@media (max-width: 640px) { .film-arrival .hero-date { margin-top: .5rem; } }
+@media (max-height: 760px) and (max-aspect-ratio: 1/1) { .film-hint::after { display: none; } .film-hint { margin-top: .55rem; } .film-arrival .hero-date { font-size: 1.2rem; margin-top: .4rem; } }
+@media (max-height: 610px) and (max-aspect-ratio: 1/1) { .film-opening { top: calc(var(--safe-top) + .2rem); } .film-arrival .hero-name { font-size: 9.1vw; white-space: nowrap; } .film-hint { margin-top: .35rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   .film, .film-frame { height: 100svh; } .film-scene { opacity: 1; visibility: visible; } .film-beat:not([data-open]), .film-names, .film-canvas, .film-hint { display: none; } .film-resort .film-dusk { opacity: .34; }
