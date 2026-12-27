@@ -12,7 +12,7 @@ export const calmFace = (): Face => ({ blinkL: 0, blinkR: 0, squint: 0, open: 0,
 const ART: Record<string, FaceMap> = {
   ...FACES,
   // the baby (scripts/characters/family/child.mjs)
-  avyukt: { pivot: [0, 0], box: [-2.077, -4.05, 4.154, 7.165], low: -4, long: true, face: [0, -81], eyes: [[-48.8, -98, 25, 17], [48.1, -99.5, 25, 17]], brows: [[-59, -136, 36, 12], [56, -137, 36, 12]], mouth: [0, -39, 30, 26], bow: [4, 0] },
+  avyukt: { pivot: [0, 0], box: [-1.454, -4.192, 3.08, 6.758], low: -4, long: true, face: [-3, -82], eyes: [[-44.8, -84.5, 21, 15], [37, -94.8, 19.4, 14.6]], brows: [[-56, -116, 30, 10], [41.4, -129, 28, 9]], mouth: [2.6, -38.5, 28, 24], bow: [4, 0] },
   groom: { pivot: [163, 332], box: [-1.75, -0.35, 3.5, 3.75], low: -0.45, long: false, face: [158, 220], eyes: [[102, 204, 27, 19], [209, 198, 27, 19]], brows: [[99, 171, 36, 15], [207, 162, 38, 15]], mouth: [159, 269.5, 37, 48], bow: [8, -0.06] },
   bride: { pivot: [184, 280], box: [-1.95, -1.6, 3.9, 4.6], low: -1.65, long: true, face: [190, 172], eyes: [[148, 165, 31, 20], [246, 171, 28, 20]], brows: [[150, 131, 35, 14], [245, 134, 27, 12]], mouth: [197.5, 228.6, 32, 44], bow: [9.5, 0.055] },
 };
