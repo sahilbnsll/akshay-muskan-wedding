@@ -87,7 +87,7 @@ export function Rehearsal() {
       el.hidden = false;
       if (what[0] !== "#") { copy?.remove(); copy = null; setScene(what); n++; part = 0; shown(next); return; }
       setScene(null); const from = document.querySelector<HTMLElement>(what); if (!from) { n++; part = 0; next(); return; }
-      if (!copy) { copy = from.cloneNode(true) as HTMLElement; copy.removeAttribute("id"); copy.querySelectorAll("canvas, video, iframe, script, audio").forEach((e) => e.remove()); rest(copy); el.append(copy); }
+      if (!copy) { copy = from.cloneNode(true) as HTMLElement; copy.removeAttribute("id"); copy.querySelectorAll("canvas, video, iframe, script, audio").forEach((e) => e.remove()); for (const e of copy.querySelectorAll("[id], [name], [for]")) for (const a of ["id", "name", "for"]) e.removeAttribute(a); rest(copy); el.append(copy); }
       el.scrollTop = part * innerHeight; part++; if (part * innerHeight >= from.offsetHeight) shown(() => { copy?.remove(); copy = null; n++; part = 0; next(); }); else shown(next);
     };
     const begin = () => { id = window.setTimeout(next, 700); }; if (document.readyState === "complete") begin(); else addEventListener("load", begin, { once: true });

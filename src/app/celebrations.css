@@ -128,7 +128,11 @@
   .cs-panel { --crown: 104px; width: min(37vw, 29rem); transform-origin: 50% 50%; } .cp-head { padding-inline: 2rem; padding-bottom: 1.4rem; } .cstage .cs-panel h3 { font-size: clamp(2.3rem, 3.3vw, 3rem); }
   .cp-body { padding: 1.5rem 2rem .7rem; } .cp-facts { grid-template-columns: 1fr; gap: 0; } .cp-facts > div { display: grid; grid-template-columns: 8.9rem 1fr; gap: .8rem; padding: .55rem 0; align-items: baseline; } .cp-facts > div + div { border-top: 1px solid #b8862f55; } .cp-acts { margin-top: .9rem; }
 }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 760px) { .cstage { --bar: 96px; } .cs-panel { --crown: 76px; } .cp-head { padding-bottom: .9rem; } .cp-body { padding-top: 1.1rem; } .cp-facts > div { padding: .38rem 0; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 860px) { .cp-head { padding-inline: 1.2rem; } .cstage .cs-panel h3 { font-size: clamp(1.9rem, 2.7vw, 2.6rem); } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 780px) { .cstage { --bar: 98px; } .cs-bar button { padding-top: 6px; } .cb-seal { width: 40px; height: 40px; } .cb-seal .emblem { width: 25px; height: 25px; } .cs-bar li + li::before { top: 26px; } .cb-name { margin-top: 5px; line-height: 1.2; } .cb-day { margin-top: 1px; line-height: 1.2; } .cs-panel { --crown: 76px; } .cp-head { padding-bottom: .9rem; } .cp-body { padding-top: 1.1rem; } .cp-facts > div { padding: .38rem 0; } }
+/* a small laptop, with the browser's own bars taking their share: day and time next to each other */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 700px) { .cs-panel { --crown: 58px; width: min(40vw, 29rem); } .cp-head { padding-bottom: .55rem; } .cs-desc { font-size: 1.0625rem; line-height: 1.3; } .cp-body { padding: .8rem 1.5rem .3rem; } .cp-facts { grid-template-columns: auto 1fr; column-gap: 1.4rem; line-height: 1.3; } .cp-facts > div { grid-column: 1 / -1; grid-template-columns: 8.2rem 1fr; padding: .3rem 0; } .cp-facts > div:nth-child(-n + 2) { grid-column: auto; grid-template-columns: auto 1fr; gap: .6rem; } .cp-facts > div:nth-child(2) { border-top: 0; } .cp-acts { margin-top: .45rem; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 620px) { .cstage { --bar: 78px; } .cb-day { display: none; } .cs-panel { --crown: 46px; } .cstage .cp-acts .rbtn { min-height: 44px; padding-block: .3rem; } }
 
 /* ───────── small phones: the same invitation, folded tighter ───────── */
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) {

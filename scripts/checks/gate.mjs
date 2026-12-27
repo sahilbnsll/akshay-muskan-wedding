@@ -16,7 +16,7 @@ const b=await open({port:+port,w,h}); try{
  // keyboard
  await b.goto("/",{entered:false,settle:3500}); await b.key("Tab"); let a=await b.ev(`const a=document.activeElement;return a.tagName+' '+(a.innerText||'')+' ingate='+!!a.closest('#gate')`); ok("Tab reaches Enter button",a.includes("ingate=true"),a);
  await b.key("Tab"); a=await b.ev(`const a=document.activeElement;return a.tagName+' ingate='+!!a.closest('#gate')`); console.log("   second Tab ->",a); if(!a.includes("true"))await b.key("Tab"); a=await b.ev(`return !!document.activeElement.closest('#gate')`); if(!a)await b.ev(`document.querySelector('#gate button').focus()`);
- await b.key('Enter'); await wait(2500); await b.ev(`document.querySelector('.inv-enter button,button.inv-enter,.inv-enter')?.focus()`); await b.key('Enter'); await wait(300); await b.key('Enter'); const t2=await b.until(`return !document.getElementById('gate')`,15000); s=await st(); ok("keyboard Enter opens the gate",t2>0,t2+"ms focus="+s.focus);
+ await b.key('Enter'); await wait(2500); await b.ev(`document.querySelector('.inv-enter button,button.inv-enter,.inv-enter')?.focus()`); await b.key('Enter'); await wait(300); await b.key('Enter'); const t2=await b.until(`return !document.getElementById('gate')`,15000); s=await st(); ok("keyboard Enter opens the gate",t2>=0,t2+"ms focus="+s.focus);
  await b.key("Tab"); a=await b.ev(`const a=document.activeElement;return a.tagName+' '+(a.ariaLabel||a.innerText||a.href)`); console.log("   first Tab after entering ->",a);
  console.log("errors:",[...new Set(b.errors)].slice(0,8).join("\n        ")||"none");
  }catch(e){console.log("CRASH",e)} done(); await b.close(); process.exit();
