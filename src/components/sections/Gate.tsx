@@ -29,8 +29,8 @@ function holdPage(gate: HTMLElement, held: boolean) {
 }
 
 /**
- * The palace gate and the invitation behind it. He waits at the doors, she looks down from the balcony, and a gold
- * Ganesha watches over the lintel. The doors swing open, light spills out, and the invitation card comes forward to be
+ * The palace gate and the invitation behind it. The two of them wait at the doors, side by side and equally tall,
+ * and Ganesha sits in the balcony above. The doors swing open, light spills out, and the invitation card comes forward to be
  * read. "Enter the celebration" lifts the card away and leaves the guest in the courtyard.
  * Shown once per visit: coming back to the home page goes straight in.
  */

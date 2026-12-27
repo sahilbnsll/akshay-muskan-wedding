@@ -22,6 +22,8 @@ export type Puppet = {
   cone?: SVGElement | null;
   /** What they are doing at this moment and for how long, for a scene that waits for it. */
   doing?: string; since?: number;
+  /** Hidden by its scene just now. */
+  away?: boolean;
   /** Part of the palace gate. Everyone else waits until the doors are open. */
   intro: boolean; visible: boolean; canvas: HTMLCanvasElement; /** Height of the canvas on the page. */ h: number; pointer: number; onFirstFrame: () => void; drawn: boolean;
   /** A walk the scene leads. */

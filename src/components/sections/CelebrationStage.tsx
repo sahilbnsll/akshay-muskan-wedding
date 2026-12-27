@@ -25,6 +25,7 @@ import { CharacterScene } from "../characters/WeddingCharacters";
 import { PetalAnimation, shower, type Burst } from "../PetalAnimation";
 import { Heading, PalaceButton } from "../palace/pieces";
 import { Gathbandhan } from "../palace/Gathbandhan";
+import { writer } from "@/lib/scrollFilm";
 import { PAINT_SECONDS } from "@/lib/figure/mehendi";
 import { SacredFire } from "../palace/SacredFire";
 import { Scenery } from "../palace/Room";
@@ -123,7 +124,7 @@ export function CelebrationStage() {
 
     const world = (n: number) => el.querySelector<HTMLElement>(`.cw[data-world="${n}"]`), roomOf = (n: number) => sc.querySelector<HTMLElement>(`[data-room="${n}"]`);
     /** The silk crosses from right to left: u is 0 before it comes, 1 once it is gone. */
-    const silk = (n: number, u: number) => { for (const s of sc.querySelectorAll<HTMLElement>(".cs-silk")) { const on = s.dataset.silk === String(n) && u > 0 && u < 1; s.style.visibility = on ? "visible" : "hidden"; if (on) { const x = 1 - 2 * u, reach = (SW + s.clientWidth) / 2; s.style.transform = `translate3d(${(x * reach).toFixed(1)}px,${(Math.cos(x * Math.PI * 0.5) * -0.03 * SH + x * x * 0.05 * SH).toFixed(1)}px,0) rotate(${(x * 5).toFixed(2)}deg) skewX(${(Math.sin(x * 3) * 5).toFixed(2)}deg) scaleY(${(0.9 + 0.1 * Math.cos(x * 5)).toFixed(3)})`; } } };
+    const silk = (n: number, u: number) => { for (const s of all(sc, ".cs-silk")) { const on = s.dataset.silk === String(n) && u > 0 && u < 1; s.style.visibility = on ? "visible" : "hidden"; if (on) { const x = 1 - 2 * u, reach = (SW + s.clientWidth) / 2; s.style.transform = `translate3d(${(x * reach).toFixed(1)}px,${(Math.cos(x * Math.PI * 0.5) * -0.03 * SH + x * x * 0.05 * SH).toFixed(1)}px,0) rotate(${(x * 5).toFixed(2)}deg) skewX(${(Math.sin(x * 3) * 5).toFixed(2)}deg) scaleY(${(0.9 + 0.1 * Math.cos(x * 5)).toFixed(3)})`; } } };
 
     const wear = (n: number, seated: boolean, moved: boolean) => {
       const L = live.current, want = dressed(EV[n].id, seated); L.seated = seated; if (want === L.look) return;
@@ -135,9 +136,13 @@ export function CelebrationStage() {
       sweep.current = gsap.to(u, { v: 1, duration: 1.15, ease: "sine.inOut", onUpdate: () => { silk(n, u.v); if (!done && u.v >= 0.5) { done = true; const now = dressed(EV[L.at].id, L.seated); if (now !== L.look) { L.look = now; setLook(now); setLeft(L.left); } } }, onComplete: () => { sweep.current = null; seen = -1; wear(L.at, L.seated, false); } });
     };
 
+    const write = writer(), kept = new Map<Element, Map<string, HTMLElement[]>>();
+    /** What is on the stage, looked up once: update(true) runs whenever React has changed something there. */
+    const all = (box: Element, q: string) => { let m = kept.get(box); if (!m) kept.set(box, (m = new Map())); let l = m.get(q); if (!l) m.set(q, (l = [...box.querySelectorAll<HTMLElement>(q)])); return l; };
+
     const update = (force = false) => {
       const G = geo.current; if (!G.length || !scene.current) return; // before the first measurement, or while leaving the page
-      const y = scrollY, L = live.current; if (!force && y === seen) return; seen = y;
+      if (force) kept.clear(); const y = scrollY, L = live.current; if (!force && y === seen) return; seen = y;
       const v = view(y), { a, b, t, m, d } = v, n = t >= 0.5 ? b : a, g = G[v.of], moved = n !== L.at, intro = clamp((y - (G[0].top - 1.02 * H)) / (0.9 * H)), first = a === 0 && b === 0 && intro < 1;
 
       if (moved) { halt(); L.at = n; L.left = leaderOf(0); L.vam = false; setLeft(L.left); setVam(false); setAt(n); setDrawn(0); setRounds(0); setSmeared(false); if (brush.current.length) { brush.current.forEach(clearTimeout); brush.current = []; closer.current?.kill(); L.close = 0; setCone(null); setHers(hennaedRef.current); setHis(hennaedRef.current); } setMet((old) => { const s = new Set(old); for (const k of [n - 1, n, n + 1]) if (EV[k]) s.add(k); return s.size === old.size ? old : s; }); }
@@ -147,55 +152,55 @@ export function CelebrationStage() {
       // ── the camera: aside and closer on a wide screen, down to the details on a phone ──
       const zoom = !side && wide ? 1 + (ZOOM - 1) * m : 1;
       const c = L.close; if (c > 0) { // close to their hands: from the knees to the hair, in the middle of what can be seen
-        const u = unitOf(cp.querySelector<HTMLElement>(".couple-groom")!, L.look, "groom") * g.k0, top = bar.offsetHeight + 6, free = SH - top - 24, s = Math.min(2.1, SW / (5 * u), free / (5.9 * u)), eye = g.feet - 5.35 * u, oy = SH * 0.82, ty = top + free / 2 - (oy + (eye - oy) * s), x0 = wide ? -innerWidth * SHIFT * m : 0, y0 = wide || side ? 0 : g.y * m;
-        sc.style.transform = `translate3d(${(x0 * (1 - c)).toFixed(1)}px,${mix(y0, ty, c).toFixed(1)}px,0) scale(${mix(zoom, s, c).toFixed(4)})`;
-      } else sc.style.transform = side ? "" : wide ? `translate3d(${(-innerWidth * SHIFT * m).toFixed(1)}px,0,0) scale(${zoom.toFixed(4)})` : `translate3d(0,${(g.y * m).toFixed(1)}px,0)`;
+        const u = unitOf(all(cp, ".couple-groom")[0]!, L.look, "groom") * g.k0, top = bar.offsetHeight + 6, free = SH - top - 24, s = Math.min(2.1, SW / (5 * u), free / (5.9 * u)), eye = g.feet - 5.35 * u, oy = SH * 0.82, ty = top + free / 2 - (oy + (eye - oy) * s), x0 = wide ? -innerWidth * SHIFT * m : 0, y0 = wide || side ? 0 : g.y * m;
+        write(sc, "transform", `translate3d(${(x0 * (1 - c)).toFixed(1)}px,${mix(y0, ty, c).toFixed(1)}px,0) scale(${mix(zoom, s, c).toFixed(4)})`);
+      } else write(sc, "transform", side ? "" : wide ? `translate3d(${(-innerWidth * SHIFT * m).toFixed(1)}px,0,0) scale(${zoom.toFixed(4)})` : `translate3d(0,${(g.y * m).toFixed(1)}px,0)`);
       // the air belongs to the screen, not to the room: it stays where it is while the room makes way
-      const air = sc.querySelector<HTMLElement>(":scope > .petal-field"); if (air) air.style.transform = side || !m ? "" : wide ? `translate3d(${((innerWidth * SHIFT * m) / zoom).toFixed(1)}px,0,0)` : `translate3d(0,${(-g.y * m).toFixed(1)}px,0)`;
+      const air = all(sc, ":scope > .petal-field")[0]; if (air) write(air, "transform", side || !m ? "" : wide ? `translate3d(${((innerWidth * SHIFT * m) / zoom).toFixed(1)}px,0,0)` : `translate3d(0,${(-g.y * m).toFixed(1)}px,0)`);
 
       // ── the doorway into the next room ──
       const e2 = Math.pow(t, 1.55), floor = SH * (SILL - 0.005 + 0.46 * e2), full = Math.max(SW * 1.08, (floor / 0.975) * 1.04), door = SW * (SW > SH * 0.8 ? 0.135 : 0.36), w = mix(door, full, e2), drift = clamp(d / 1.28), key = `${a}|${b}`;
       if (key !== was) { was = key; const c = WORLDS[EV[b].id].spill; spill.current!.style.background = `radial-gradient(closest-side, ${c}, ${c}00)`; gate.current!.style.filter = WORLDS[EV[a].id].night ? "brightness(.7) saturate(1.2)" : ""; }
-      for (const r of sc.querySelectorAll<HTMLElement>(".cs-layer")) {
-        const k = +r.dataset.room!, isA = k === a, isB = k === b && t > 0; r.style.visibility = isA || isB ? "visible" : "hidden"; if (!isA && !isB) continue;
-        r.style.zIndex = isB ? "1" : "0"; const near = r.querySelector<HTMLElement>(".cw-back"), paint = r.firstElementChild as HTMLElement, dim = r.querySelector<HTMLElement>(".cs-dim")!;
-        if (still) { r.style.opacity = isB ? ease((t - 0.3) / 0.4).toFixed(3) : ""; continue; }
+      for (const r of all(sc, ".cs-layer")) {
+        const k = +r.dataset.room!, isA = k === a, isB = k === b && t > 0; write(r, "visibility", isA || isB ? "visible" : "hidden"); if (!isA && !isB) continue;
+        write(r, "z-index", isB ? "1" : "0"); const near = all(r, ".cw-back")[0], paint = r.firstElementChild as HTMLElement, dim = all(r, ".cs-dim")[0]!;
+        if (still) { write(r, "opacity", isB ? ease((t - 0.3) / 0.4).toFixed(3) : ""); continue; }
         const s = isB ? 1 + 0.2 * (1 - t) * (1 - t) : 1 + 0.05 * drift + 0.42 * e2, s2 = isB ? 1 + 0.42 * (1 - t) * (1 - t) : 1 + 0.1 * drift + 0.85 * e2;
-        paint.style.transform = `scale(${s.toFixed(4)})`; if (near) near.style.transform = `scale(${s2.toFixed(4)})`; dim.style.opacity = isB ? "0" : (0.62 * ease(t / 0.6)).toFixed(3);
-        r.style.clipPath = isB ? `path("${archPath(SW / 2, floor, w * 1.012, w * 1.561)}")` : ""; r.style.opacity = isB && t < 0.1 ? ease(t / 0.1).toFixed(3) : "";
+        write(paint, "transform", `scale(${s.toFixed(4)})`); if (near) write(near, "transform", `scale(${s2.toFixed(4)})`); write(dim, "opacity", isB ? "0" : (0.62 * ease(t / 0.6)).toFixed(3));
+        write(r, "clip-path", isB ? `path("${archPath(SW / 2, floor, w * 1.012, w * 1.561)}")` : ""); write(r, "opacity", isB && t < 0.1 ? ease(t / 0.1).toFixed(3) : "");
       }
       if (!still) {
         // the painted marble doorway: its picture is 4 half-openings wide and 4.7 high, and stands on the floor line
-        const on = t > 0, u = w / 2, door = gate.current!.style; door.visibility = on ? "visible" : "hidden"; door.opacity = ease(t / 0.1).toFixed(3); door.transform = `translate3d(${(SW / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`;
-        spill.current!.style.opacity = on ? (0.42 * ease(t / 0.16) * (1 - ease((t - 0.45) / 0.35))).toFixed(3) : "0"; spill.current!.style.transform = `translate3d(0,${(floor - w * 0.7).toFixed(1)}px,0) scale(${((w * 2.5) / 400).toFixed(3)})`;
+        const on = t > 0, u = w / 2; write(gate.current, "visibility", on ? "visible" : "hidden"); write(gate.current, "opacity", ease(t / 0.1).toFixed(3)); write(gate.current, "transform", `translate3d(${(SW / 2 - 2 * u).toFixed(2)}px,${(floor - 4.64 * u).toFixed(2)}px,0) scale(${((4 * u) / 1200).toFixed(5)})`);
+        write(spill.current!, "opacity", on ? (0.42 * ease(t / 0.16) * (1 - ease((t - 0.45) / 0.35))).toFixed(3) : "0"); write(spill.current!, "transform", `translate3d(0,${(floor - w * 0.7).toFixed(1)}px,0) scale(${((w * 2.5) / 400).toFixed(3)})`);
         if (!sweep.current || on) silk(b, on ? clamp((t - 0.2) / 0.6) : 0);
       }
 
       // ── the two of them: back to the doorway, past the silk, and forward again ──
-      const away = !first && t > 0 && t < 0.5, step = still ? 1 : first ? intro : t === 0 ? 1 : away ? t / 0.47 : (t - 0.53) / 0.47, him = cp.querySelector<HTMLElement>(".couple-groom"), her = cp.querySelector<HTMLElement>(".couple-bride"), walking = !still && (first || t > 0), back = walking ? through(him, "groom", away, step) : 0; if (walking) through(her, "bride", away, step); else if (!still) { through(him, "groom", false, 1); through(her, "bride", false, 1); }
+      const away = !first && t > 0 && t < 0.5, step = still ? 1 : first ? intro : t === 0 ? 1 : away ? t / 0.47 : (t - 0.53) / 0.47, him = all(cp, ".couple-groom")[0], her = all(cp, ".couple-bride")[0], walking = !still && (first || t > 0), back = walking ? through(him, "groom", away, step) : 0; if (walking) through(her, "bride", away, step); else if (!still) { through(him, "groom", false, 1); through(her, "bride", false, 1); }
       // as the eye sees it: the same steps look shorter and shorter towards the far door
       const deep = 1 / (1 + back * (1 / FAR - 1)), up = ((SH * SILL - G[n].feet) * (1 - deep)) / (1 - FAR), size = deep * (side ? 1 : mix(mix(G[a].k0, G[b].k0, t), g.k, m));
-      cp.style.transform = `translate3d(0,${up.toFixed(1)}px,0) scale(${size.toFixed(4)})`; cp.style.opacity = first ? ease((y - (G[0].top - 1.1 * H)) / (0.22 * H)).toFixed(3) : still && t > 0 ? ease(Math.abs(t - 0.5) / 0.3).toFixed(3) : "";
+      write(cp, "transform", `translate3d(0,${up.toFixed(1)}px,0) scale(${size.toFixed(4)})`); write(cp, "opacity", first ? ease((y - (G[0].top - 1.1 * H)) / (0.22 * H)).toFixed(3) : still && t > 0 ? ease(Math.abs(t - 0.5) / 0.3).toFixed(3) : "");
 
       // ── what hangs and lies in front of them, close to the guest, so it moves the most ──
-      for (const c of el.querySelectorAll<HTMLElement>(".cw")) {
-        const k = +c.dataset.world!, isA = k === a && t < 0.75, isB = k === b && t > 0.3; c.style.visibility = isA || isB ? "visible" : "hidden"; if (!isA && !isB) continue;
-        const come = ease((t - 0.42) / 0.56), gone = ease(t / 0.62), clear = isB ? ease((t - 0.42) / 0.24) * ease((w / SW - 0.8) / 0.26) : 0, shade = c.firstElementChild as HTMLElement; shade.style.opacity = (isB ? ease((t - 0.45) / 0.4) : (1 - ease((t - 0.2) / 0.4)) * (1 - 0.62 * m)).toFixed(3);
-        for (const p of c.querySelectorAll<HTMLElement>(".cw-p")) {
+      for (const c of all(el, ".cw")) {
+        const k = +c.dataset.world!, isA = k === a && t < 0.75, isB = k === b && t > 0.3; write(c, "visibility", isA || isB ? "visible" : "hidden"); if (!isA && !isB) continue;
+        const come = ease((t - 0.42) / 0.56), gone = ease(t / 0.62), clear = isB ? ease((t - 0.42) / 0.24) * ease((w / SW - 0.8) / 0.26) : 0, shade = c.firstElementChild as HTMLElement; write(shade, "opacity", (isB ? ease((t - 0.45) / 0.4) : (1 - ease((t - 0.2) / 0.4)) * (1 - 0.62 * m)).toFixed(3));
+        for (const p of all(c, ".cw-p")) {
           const z = +p.dataset.z!, low = p.dataset.low !== undefined;
-          if (still) { p.style.opacity = isB ? ease((t - 0.4) / 0.3).toFixed(3) : (1 - ease((t - 0.3) / 0.3)).toFixed(3); if (low && !wide && !side) p.style.transform = `translate3d(0,${(-Math.max(0, g.panel - 34) * m).toFixed(1)}px,0)`; continue; }
+          if (still) { write(p, "opacity", isB ? ease((t - 0.4) / 0.3).toFixed(3) : (1 - ease((t - 0.3) / 0.3)).toFixed(3)); if (low && !wide && !side) write(p, "transform", `translate3d(0,${(-Math.max(0, g.panel - 34) * m).toFixed(1)}px,0)`); continue; }
           const s = isB ? mix(0.84, 1, come) : (1 + 0.09 * drift * z) * (1 + 1.5 * gone * z), lift = low && !wide && !side ? Math.max(0, g.panel - 34) * m : 0;
-          p.style.transform = `translate3d(0,${(-(isB ? 0 : drift * z * 16) - (isB ? 0 : lift)).toFixed(1)}px,0) scale(${s.toFixed(4)})`; p.style.opacity = isB ? clear.toFixed(3) : (1 - ease((t - 0.12) / 0.42)).toFixed(3);
+          write(p, "transform", `translate3d(0,${(-(isB ? 0 : drift * z * 16) - (isB ? 0 : lift)).toFixed(1)}px,0) scale(${s.toFixed(4)})`); write(p, "opacity", isB ? clear.toFixed(3) : (1 - ease((t - 0.12) / 0.42)).toFixed(3));
         }
       }
 
       // ── words. Nothing but the room and the couple until the opening words have passed. ──
       const lead = clamp((y - G[0].top + H * 0.42) / (H * 0.34)), welcome = t > 0 ? (n === b ? ease((t - 0.74) / 0.24) : 0) : v.past ? 0 : 1 - clamp(m * 2.6), words = Math.min(lead, welcome) * (1 - L.close);
-      bar.style.opacity = String(lead); bar.style.visibility = lead < 0.02 ? "hidden" : "";
-      if (title.current) { title.current.style.opacity = words.toFixed(3); title.current.style.visibility = words < 0.02 ? "hidden" : ""; title.current.style.transform = still ? "" : `translate3d(0,${(t > 0 ? (1 - words) * 34 : (words - 1) * 26).toFixed(1)}px,0)`; }
-      for (const k of cp.parentElement!.querySelectorAll<HTMLElement>(".cs-kin")) { k.style.opacity = words.toFixed(3); k.style.visibility = words < 0.02 ? "hidden" : ""; }
-      acts.forEach((c, k) => { const o = k === n && !L.ride ? words : 0; c.style.opacity = o.toFixed(3); c.style.visibility = o < 0.02 ? "hidden" : ""; });
-      pans.forEach((c, k) => { const o = L.ride ? 0 : k === a ? v.card : k === b ? 1 : 0, out = k === a ? y - G[k].top - (G[k].h - H) : 0; c.style.opacity = o.toFixed(3); c.style.pointerEvents = o < 0.6 ? "none" : ""; c.style.transform = k === a && !still ? `translate3d(0,${(Math.max(0, out) + (1 - o) * 46).toFixed(1)}px,0) scale(${mix(0.95, 1, o).toFixed(3)})` : ""; });
+      write(bar, "opacity", String(lead)); write(bar, "visibility", lead < 0.02 ? "hidden" : "");
+      if (title.current) { write(title.current, "opacity", words.toFixed(3)); write(title.current, "visibility", words < 0.02 ? "hidden" : ""); write(title.current, "transform", still ? "" : `translate3d(0,${(t > 0 ? (1 - words) * 34 : (words - 1) * 26).toFixed(1)}px,0)`); }
+      for (const k of all(cp.parentElement!, ".cs-kin")) { write(k, "opacity", words.toFixed(3)); write(k, "visibility", words < 0.02 ? "hidden" : ""); }
+      acts.forEach((c, k) => { const o = k === n && !L.ride ? words : 0; write(c, "opacity", o.toFixed(3)); write(c, "visibility", o < 0.02 ? "hidden" : ""); });
+      pans.forEach((c, k) => { const o = L.ride ? 0 : k === a ? v.card : k === b ? 1 : 0, out = k === a ? y - G[k].top - (G[k].h - H) : 0; write(c, "opacity", o.toFixed(3)); write(c, "pointer-events", o < 0.6 ? "none" : ""); write(c, "transform", k === a && !still ? `translate3d(0,${(Math.max(0, out) + (1 - o) * 46).toFixed(1)}px,0) scale(${mix(0.95, 1, o).toFixed(3)})` : ""); });
 
       // ── how they feel about it ──
       const stepping = !still && ((t > 0 && t < 1) || (first && intro > 0));
@@ -302,6 +307,7 @@ export function CelebrationStage() {
     });
   }
 
+  const said = !cone ? "" : cone === "groom" ? `${NAMES.groom} draws on ${NAMES.bride}'s hand` : `And now ${NAMES.bride} draws on his`;
   const n = turn || rounds, verse = e.id !== "phera" || !n ? null : vam ? { over: "Seven pheras complete", name: "Vamangi", theme: "", text: `${NAMES.bride} now sits at ${NAMES.groom}'s left.` } : { over: `Phera ${n} of 7 · ${NAMES[leaderOf(n)]} leads`, name: vows[n - 1].name, theme: vows[n - 1].theme, text: vows[n - 1].vow };
   const shown = (i: number) => near && met.has(i) && (Math.abs(i - at) <= 1 || i === bound), tones = (ev: WeddingEvent) => ({ "--accent": ev.colors.accent, "--deep": ev.colors.deep, "--glow-c": ev.colors.glow }) as CSSProperties;
   return (
@@ -318,7 +324,7 @@ export function CelebrationStage() {
             {near && GUESTS[e.id].map(([l, w], i) => <div key={`${e.id}-${l}`} className={`cs-kin cs-kin-${i ? "r" : "l"}`} data-together><Character who={w} look={l} dir={i ? -1 : 1} mood={mood === "act" || mood === "celebrate" ? "celebrate" : mood === "greet" || mood === "wave" ? "greet" : "idle"} role="stage" decorative /></div>)}
             <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} drawing={e.id === "mehendi" ? { cone, his, hers, seconds: 4.6, zoom: cone ? 1.8 : 1 } : undefined} role={e.id !== "mehendi" ? undefined : cone ? (cone === "groom" ? "hisCone" : "herCone") : hennaed ? undefined : "unpainted"} herRight={e.id === "phera" && left === "bride"} followPointer decorative>{e.id === "phera" && <><SacredFire lamps={rounds} /><Gathbandhan /></>}</CharacterScene>}</div>
           </div></div>
-          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-silk={i} className="cs-silk"><Silk id={ev.id} world={WORLDS[ev.id]} /></div>)}
+          {EV.map((ev, i) => shown(i) && <div key={ev.id} data-silk={i} className="cs-silk"><Silk id={ev.id} /></div>)}
           <PetalAnimation air={WORLDS[e.id].air} live={near} className={WORLDS[e.id].air === "sparkle" ? "field-behind" : ""} />
         </div>
         {EV.map((ev, i) => shown(i) && (
@@ -329,7 +335,7 @@ export function CelebrationStage() {
             {([0, 1] as const).map((s) => <div key={`h${s}`} className="cw-p" data-half={s} data-z="1" data-low=""><div className="cw-side cw-low" data-right={s ? "" : undefined}><Heap id={ev.id} side={s} /></div></div>)}
           </div>
         ))}
-        {cone && <p key={cone} className="cs-says" role="status">{cone === "groom" ? "Akshay draws on Muskan's hand" : "And now Muskan draws on his"}</p>}
+        {cone && <p key={cone} className="cs-says" aria-hidden>{said}</p>}
         {/* the board of this ceremony: it hangs over the couple and says what, when and where */}
         <div ref={title} className="cs-title" aria-hidden><div className={WORLDS[e.id].night ? "board board-night" : "board"}>
           {near && <BoardFrame key={`f-${e.id}`} world={WORLDS[e.id]} />}
@@ -343,7 +349,7 @@ export function CelebrationStage() {
         </div></div>
       </div>
 
-      <p className="sr-only" role="status">{verse ? `${verse.over}. ${verse.name}${verse.theme ? `, ${verse.theme}` : ""}. ${verse.text}` : ""}</p>
+      <p className="sr-only" role="status">{said || (verse ? `${verse.over}. ${verse.name}${verse.theme ? `, ${verse.theme}` : ""}. ${verse.text}` : "")}</p>
       {/* The arch opens on the first room while this rises, and the menu of ceremonies follows it. */}
       <header className="cs-intro"><div data-rest><Heading id="cel-title" title="Seven celebrations, one palace"><p>Every ceremony has its own room, its own colours and its own clothes. Come along with us.</p></Heading></div></header>
       {EV.map((ev, i) => (

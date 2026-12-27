@@ -75,7 +75,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Turmeric, marigolds and mischief. Family and friends bless the couple, one golden handful at a time.",
     date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Yellow, and nothing you are too fond of",
     outfits: { groom: "a turmeric-yellow kurta with a marigold garland", bride: "a yellow lehenga with gota flowers and fresh-flower jewellery" },
-    colors: { accent: "#a35a00", deep: "#5a2f04", glow: "#ffe08a" }, ...assets("haldi"), floor: { tall: 13.5, wide: 13 },
+    colors: { accent: "#a35a00", deep: "#5a2f04", glow: "#ffe08a" }, ...assets("haldi"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "haldi", label: "Splash the haldi" }, petals: "marigold",
   },
   {
@@ -93,7 +93,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Under the mandap, around the sacred fire, two people become one family.",
     date: "2027-02-16", startTime: null, endTime: null, place: "resort", wear: "Your finest: maroon, ivory and gold",
     outfits: { groom: "an ivory achkan worked in gold, with a maroon stole and a marigold garland", bride: "a maroon and gold bridal lehenga, her dupatta drawn over one shoulder, with a marigold garland" },
-    colors: { accent: "#9b1f2e", deep: "#4a0a17", glow: "#ffb15c" }, ...assets("phera"), floor: { tall: 13.5, wide: 10 },
+    colors: { accent: "#9b1f2e", deep: "#4a0a17", glow: "#ffb15c" }, ...assets("phera"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "phera", label: "Walk a phera with them" }, petals: "marigold",
   },
   {

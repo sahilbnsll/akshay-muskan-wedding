@@ -110,7 +110,7 @@ export function Rehearsal() {
               <div className="js-layer js-dark" style={{ clipPath: `path("${archPath(180, 640, 330, 520)}")` }}><Scenery name={e.id} eager /><div className="js-veil" /></div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="cs-gate" src="/assets/palace/portal.webp" alt="" style={{ transform: "translate3d(20px,30px,0) scale(.61)", filter: world.night ? "brightness(.7) saturate(1.2)" : undefined }} />
-              <div className="cs-silk" style={{ transform: "translate3d(9px,4px,0) rotate(2.4deg) skewX(3deg) scaleY(.96)" }}><Silk id={e.id} world={world} /></div>
+              <div className="cs-silk" style={{ transform: "translate3d(9px,4px,0) rotate(2.4deg) skewX(3deg) scaleY(.96)" }}><Silk id={e.id} /></div>
             </div>
           ) : (
             <>

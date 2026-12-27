@@ -64,9 +64,12 @@ function frame(ms: number) {
   const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.12, gap / 1000), t = ms / 1000; let busy = 0; const jobs: Job[] = [];
   const { el, st } = engine;
   // Where a whole family stands together they take turns: each of them is drawn on every second or third picture, which nobody can see.
-  let crowd = 0, turn = 0; for (const p of everyone) if (p.visible && p.look !== "original") crowd++; const share = crowd > 8 ? 3 : crowd > 4 ? 2 : 1; round++;
+  let crowd = 0, turn = 0, side = 0; for (const p of everyone) if (p.visible && p.look !== "original") crowd++; const all = crowd > 8 ? 3 : crowd > 4 ? 2 : 1; round++;
   for (const p of everyone) {
     if (!p.visible || (!p.intro && !stage.opened) || p.h < 8 || p.look === "original") continue;
+    // Guests beside the couple take turns with each other, and while they are out of sight between two rooms they cost nothing.
+    const guest = p.role === "stage", share = guest ? Math.max(2, all) : all;
+    if (guest && p.drawn) { if ((round + side) % 6 === 0) p.away = !p.canvas.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }); side++; if (p.away) continue; }
     if (share > 1 && (turn++ + round) % share && p.drawn && !p.trip) continue;
     let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(headOf(p.look, p.who)); if (!f || !h || !headReady(st)) continue;
     const little = childOf(p.look), kid = little && head(little); if (little && !kid) continue;
