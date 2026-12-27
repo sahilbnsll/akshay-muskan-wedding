@@ -123,22 +123,34 @@ export const wedding = {
     { q: "Is everything in the same place?", a: "No. Lagun, Phere and Reception are at Krishna Resort in Bari. Haldi and Mehendi are at Skyzza, and Bhaat will most likely be there too." },
     { q: "What time should I come?", a: "Timings are still being settled. They will appear beside each ceremony on this page as soon as they are fixed." },
     { q: "What should I wear?", a: "Come as festive as you like. If you enjoy matching, the two of them will be in yellow for the Haldi, green for the Mehendi, and maroon and ivory for the Phere." },
-    { q: "How do I let you know I am coming?", a: "Fill in the letter at the end of this page. It takes less than a minute." },
+    { q: "Where can I leave a wish for you?", a: "In the letter at the end of this page. It takes less than a minute, and your wish then hangs on the wishing wall for everyone to read." },
   ],
 
   contact: {
     name: null as string | null,
     phone: null as string | null, // e.g. "+91 98765 43210"
-    /** Digits only with country code, e.g. "919876543210". Adds a "Reply on WhatsApp" link. */
+    /** Digits only with country code, e.g. "919876543210". Adds a "Write on WhatsApp" link. */
     whatsapp: null as string | null,
   },
 
-  rsvp: {
-    heading: "You Are Cordially Invited to Our Celebration",
-    text: "Tell us if you can make it, so we can save you a seat and a sweet.",
-    maxGuests: 10,
-    /** Where replies are saved is set in .env.local. See docs/RSVP_SETUP.md. */
-    endpoint: "/api/rsvp",
+  /** The letter guests write their wishes in, and the wall where all of them hang. */
+  wishes: {
+    heading: "Send Us Your Wishes",
+    text: "A blessing, a memory, a piece of advice or a terrible joke. We will read every single one.",
+    note: "Your name and your wish will hang on the wishing wall, where every guest can read them.",
+    thanks: "Your wish is safely with us, and it already hangs on the wishing wall.",
+    /** Longest wish, in characters. */
+    maxLength: 500,
+    /** Where wishes are saved is set in .env.local. See docs/WISHES_SETUP.md. */
+    endpoint: "/api/wishes",
+    wall: {
+      heading: "The Wishing Wall",
+      text: "Every wish you send us hangs here, the newest first.",
+      /** Wishes on one page of the wall. */
+      perPage: 6, perPageOnPhones: 4,
+      empty: { title: "The first pin is waiting", text: "No wishes yet. Yours could be the very first one on this wall." },
+      guide: "We read every one of these together. Some of them twice.",
+    },
   },
 
   finale: { title: "Your presence will make our celebration even more special.", signoff: "With love," },
@@ -175,5 +187,5 @@ export const PAGES = [
   { href: "/#venue", label: "Venue", room: "Krishna Resort" },
   { href: "/#gallery", label: "Gallery", room: "The Picture Pavilion" },
   { href: "/#guide", label: "Guest Guide", room: "Plan Your Visit" },
-  { href: "/#rsvp", label: "RSVP", room: "The Letter Kiosk" },
+  { href: "/#wishes", label: "Send Your Wishes", room: "The Wishing Wall" },
 ] as const;

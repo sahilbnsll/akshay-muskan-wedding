@@ -14,7 +14,7 @@ import { PalaceButton } from "../palace/pieces";
 import { Scenery } from "../palace/Room";
 
 /** What is painted ahead of time, in the order a guest will meet it: a ceremony, or the screens of one section. */
-const PROGRAMME = ["swatches", "bar 0", "bar 1", "bar 2", "#welcome", "#story", ...weddingEvents.flatMap((e) => [`${e.id} room`, `${e.id} words`]), "#look-around", "#find-us", "#gallery", "#guide", "#rsvp", "#farewell"];
+const PROGRAMME = ["swatches", "bar 0", "bar 1", "bar 2", "#welcome", "#story", ...weddingEvents.flatMap((e) => [`${e.id} room`, `${e.id} words`]), "#look-around", "#find-us", "#gallery", "#guide", "#wishes", "#wall", "#farewell"];
 type Net = { saveData?: boolean; effectiveType?: string };
 
 /**

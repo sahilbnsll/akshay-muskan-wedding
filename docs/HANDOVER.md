@@ -25,7 +25,8 @@ Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and c
 - No turban, veil or maang tikka on either character, in any outfit. Their original faces stay as they are.
 - Never invent times, addresses, phone numbers or family names. Missing details show a polite line until they are filled in.
 - Krishna Resort: only Lagun, Phere and Reception. Skyzza: Haldi and Mehendi on 15 February 2027, and most likely Bhaat (tentative). Phere and Reception are on 16 February 2027.
-- No stock photos shown as the couple, no copyrighted music, no RSVP "saved" message unless it really was saved.
+- No stock photos shown as the couple, no copyrighted music, no "thank you" for a wish unless it really was saved, and no made-up wishes on the wall.
+- No RSVP: guests send their wishes instead, and all of them hang on the wishing wall, page by page.
 - The quality bar: characters that move like living people (feet planted, weight, expressions; turning round the fire in the pheras), petals and garlands that look and move like real flowers, realistic models, perfectly smooth scrolling.
 - Work on one task at a time, without helper agents. Push every small working change to `master`.
 
@@ -41,10 +42,11 @@ Everything on the list is built and on `master`.
 | 4 | Six ceremonies on one stage, with their silk, gate, garland and lamp transitions | `sections/CelebrationStage.tsx`, `src/components/celebrations`, `src/app/celebrations.css` |
 | 5 | Garlands of real flowers and falling 3D petals | `src/lib/garland.ts`, `src/lib/petals.ts` |
 | 6 | The resort: turning 3D model and photographs | `palace/VenueModel.tsx`, `palace/VenuePhotos.tsx` |
-| 7 | Story, gallery, guest guide, RSVP letter, farewell | `src/components/sections`, `src/components/rooms` |
+| 7 | Story, gallery, guest guide, farewell | `src/components/sections`, `src/components/rooms` |
+| 7b | The letter for wishes and the wishing wall with its pages | `sections/WishLetter.tsx`, `sections/WishWall.tsx`, `src/lib/wishes.ts`, `src/lib/wishStore.ts`, `src/app/api/wishes` |
 | 8 | Rehearsal: a graphics chip needs a moment the first time it paints something new. While the doors are still shut, every kind of painting is practised once, out of sight, so scrolling never stops for it | `journey/Rehearsal.tsx` |
 
-What only the couple can add (times, Lagun's date, Skyzza's address, their story, photos, RSVP storage, hosting) is the checklist in `README.md`.
+What only the couple can add (times, Lagun's date, Skyzza's address, their story, photos, a place to keep the wishes, hosting) is the checklist in `README.md`.
 
 ### Good to know before changing something
 
@@ -59,7 +61,7 @@ Windows with Microsoft Edge. Each check opens its own hidden browser, so run the
 
 ```
 npx next build
-node scripts/checks/copy.mjs up                     # the finished build on port 3055 with a pretend RSVP sheet (then: down)
+node scripts/checks/copy.mjs up                     # the finished build on port 3055 with a pretend sheet of wishes (then: down)
 ```
 
 | Check | What it looks at |
@@ -71,7 +73,8 @@ node scripts/checks/copy.mjs up                     # the finished build on port
 | `gate.mjs`, `open.mjs` | The doors and the invitation card, with keyboard and touch |
 | `act.mjs`, `cel.mjs` | What the couple does in each ceremony, calendar files, directions |
 | `gal.mjs`, `music.mjs` | Picture viewer, music, countdown |
-| `rsvp0.mjs`, `rsvp1.mjs` | The reply form without and with storage. `rsvp0` needs port 3000, `rsvp1` port 3055 |
+| `wishes1.mjs`, `wall.mjs` | Sending a wish until it hangs on the wall, and turning the wall's pages. Port 3055 |
+| `wishes0.mjs` | The letter while nothing is connected. Port 3055 after `copy.mjs up bare` |
 | `calm.mjs`, `calm2.mjs` | Everything with reduced motion |
 | `smooth.mjs`, `recipes.mjs` | How even the scroll is, and what the rehearsal has missed |
 | `pages.mjs out 390x664 0.8 12 6 0.82` | Photographs the whole page as contact sheets |

@@ -43,12 +43,12 @@ export function PalaceNavigation() {
   return (
     <header ref={bar} className={`rnav ${solid ? "solid" : ""} ${open ? "is-open" : ""}`} onClick={(e) => { if (open && !(e.target as Element).closest("a, button")) { setOpen(false); toggle.current?.focus({ preventScroll: true }); } }}>
       <a href="/#home" className="rnav-mark" aria-label={`${g} and ${b}, back to the start`} onClick={() => setOpen(false)}><Monogram /></a>
-      <span className="rnav-place" aria-hidden>{place && !["/#home", "/#rsvp"].includes(place.href) && <b key={place.href}>{place.label}</b>}</span>
+      <span className="rnav-place" aria-hidden>{place && !["/#home", "/#wishes"].includes(place.href) && <b key={place.href}>{place.label}</b>}</span>
       <nav className="rnav-links" aria-label="Main">
         {PAGES.slice(1, -1).map((p) => <a key={p.href} href={p.href} aria-current={here(p.href)}>{p.label}<LotusIcon size={16} /></a>)}
       </nav>
       <div className="rnav-end">
-        <PalaceLink href="/#rsvp" look="maroon" className="rnav-rsvp" aria-current={here("/#rsvp")}>RSVP</PalaceLink>
+        <PalaceLink href="/#wishes" look="maroon" className="rnav-wish" aria-label="Send your wishes" aria-current={here("/#wishes")}><span className="rnav-long">Send your wishes</span><span className="rnav-short">Wishes</span></PalaceLink>
         <MusicMedallion className="music-bar" />
         <button ref={toggle} type="button" className="rnav-toggle" aria-expanded={open} aria-controls="palace-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}><span aria-hidden><i /><i /><i /></span></button>
       </div>

@@ -7,10 +7,11 @@ import { Farewell } from "@/components/sections/Farewell";
 import { Gate } from "@/components/sections/Gate";
 import { GuideRoom } from "@/components/sections/GuideRoom";
 import { PalaceGallery } from "@/components/sections/PalaceGallery";
-import { PalaceRSVPForm } from "@/components/sections/PalaceRSVPForm";
 import { Storybook } from "@/components/sections/Storybook";
 import { FindUs, LookAround } from "@/components/sections/VenueRooms";
 import { WelcomeRoom } from "@/components/sections/WelcomeRoom";
+import { WishLetter } from "@/components/sections/WishLetter";
+import { WishWall } from "@/components/sections/WishWall";
 
 /** The whole invitation is this one page: a single walk from the palace gate to the farewell. */
 export default function Home() {
@@ -27,7 +28,8 @@ export default function Home() {
         <FindUs />
         <PalaceGallery />
         <GuideRoom />
-        <PalaceRSVPForm />
+        <WishLetter />
+        <WishWall />
         <Farewell />
       </Journey>
       <Rehearsal />

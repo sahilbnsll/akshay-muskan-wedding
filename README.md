@@ -1,7 +1,7 @@
 # Akshay & Muskan: a wedding invitation set in a palace
 
 One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, six
-ceremonies, the resort, photos, guest information, RSVP and the farewell.
+ceremonies, the resort, photos, guest information, a letter for their wishes, the wall where all wishes hang, and the farewell.
 
 Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger, Lenis and Framer Motion.
 
@@ -33,12 +33,12 @@ Before you share the link:
 - [ ] Gallery photos (put files in `public/assets/gallery/`, then set `src`)
 - [ ] Travel, stay, parking and a contact name and phone
 - [ ] Your own music (the current file is a short piece made for this site)
-- [ ] RSVP storage: `docs/RSVP_SETUP.md`
+- [ ] A place to keep the wishes, such as a Google Sheet: `docs/WISHES_SETUP.md`
 - [ ] `NEXT_PUBLIC_SITE_URL` on your host, so link previews work
 
 ## Links to a part of the page
 
-`/#story` · `/#celebrations` · `/#lagun` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#rsvp`
+`/#story` · `/#celebrations` · `/#lagun` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
 
 ## How it is built
 
@@ -47,7 +47,7 @@ Before you share the link:
 - **Palace.** Every room is a picture of a 3D palace made for this site (`scripts/palace/`). It is imagined, not a copy of a real palace.
 - **Venue.** Krishna Resort is a separate 3D model (`scripts/palace/resort.glsl`) built from your photographs and the resort's own Instagram posts. Parts no photo shows clearly are a best guess.
 - **Camera flights.** The walk into the courtyard and the flight to the resort are rows of pictures tied to the scroll (`src/lib/scrollFilm.ts`), not videos.
-- **Hosting.** Needs a host that runs Next.js (such as Vercel), because the RSVP form uses a small server route.
+- **Hosting.** Needs a host that runs Next.js (such as Vercel), because sending and reading wishes uses a small server route.
 
 ## Painting the artwork again
 

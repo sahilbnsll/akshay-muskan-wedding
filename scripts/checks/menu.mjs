@@ -1,7 +1,7 @@
 import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844"]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h,mobile:true}); const st=()=>b.ev(`const d=document.getElementById('palace-menu'),a=document.activeElement;return {open:d.classList.contains('open')&&getComputedStyle(d).visibility==='visible',exp:document.querySelector('.rnav-toggle').getAttribute('aria-expanded'),focus:(a.closest('#palace-menu')?'menu:':'')+(a.innerText||a.ariaLabel||a.tagName).replace(/\\n/g,' ').slice(0,30),y:Math.round(scrollY),locked:document.documentElement.classList.contains('locked')}`);
 try{
- await b.goto("/#story",{settle:2000}); await b.ev(`scrollTo(0,900)`); await wait(600); const y0=(await st()).y;
+ await b.goto("/#story",{settle:2000}); await b.ev(`scrollBy(0,innerHeight*.5)`); await wait(600); const y0=(await st()).y;
  await b.press(".rnav-toggle",{scroll:false}); await wait(900); let s=await st(); ok("tap opens menu, focus moves in",s.open&&s.focus.startsWith("menu:")&&s.locked,JSON.stringify(s)); await b.shot(`menu-${w}`);
  const cur=await b.ev(`return [...document.querySelectorAll('#palace-menu a')].map(a=>[a.innerText.replace(/\\n/g,' / '),a.getAttribute('href'),a.getAttribute('aria-current'),Math.round(a.getBoundingClientRect().height)])`); ok("current page marked",cur.filter(c=>c[2]).length===1&&cur.find(c=>c[2])[1]==="/#story",JSON.stringify(cur));
  await b.drag(w/2,h*.85,w/2,h*.3,12); await wait(700); s=await st(); ok("page behind does not scroll (finger)",s.y===y0&&s.open,`${y0} -> ${s.y}`);

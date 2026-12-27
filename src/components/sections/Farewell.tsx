@@ -44,7 +44,7 @@ export function Farewell() {
     return () => root.current?.classList.remove("is-live");
   });
   return (
-    <Room id="farewell" nav="rsvp" scene="phera" tone="dark" label="bye-title" className="finale">
+    <Room id="farewell" nav="wishes" scene="phera" tone="dark" label="bye-title" className="finale">
       <div ref={root} className="bye">
         <div className="bye-frame">
           <div className="bye-hang" aria-hidden><div className="bye-toran"><Garland swags={10} drop={3} /></div><Lantern className="swing" /><Lantern className="swing" /></div>

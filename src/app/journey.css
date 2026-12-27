@@ -33,7 +33,7 @@
 .schedule b a { text-decoration: underline; text-decoration-color: #b8862f66; text-underline-offset: 5px; display: inline-block; padding: .15rem 0; }
 .call { display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem; align-items: center; margin-top: 1.2rem; } .call > svg { color: var(--terracotta); } .call .rbtn { grid-column: 1 / -1; }
 @media (min-width: 960px) { .guide-grid { grid-template-columns: 1.05fr 1fr; } }
-.rsvp > .room-body { padding-bottom: 20svh; } .rsvp-body { padding-top: 0; }
+.letter-room > .room-body { padding-bottom: 20svh; } .letter-body { padding-top: 0; }
 .finale > .room-body { padding-bottom: 0; }
 .lost { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; overflow: clip; --couple-h: min(46svh, 90vw); isolation: isolate; } .lost > .scenery { z-index: -1; } .lost-text { padding-top: calc(var(--nav-h) + 6svh); } .lost-text .rbtn { margin-top: 1rem; }
 
