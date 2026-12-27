@@ -2,8 +2,10 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, onOpened, ScrollTrigger, stage } from "@/lib/motion";
+import { keepPlace } from "@/lib/place";
 
 export function SmoothScroll() {
+  useEffect(keepPlace, []);
   useEffect(() => {
     void document.fonts?.ready.then(() => ScrollTrigger.refresh());
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

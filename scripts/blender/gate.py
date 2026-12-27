@@ -76,11 +76,11 @@ def passage_line():
 def passage():
     """The free-standing arch one walks through from scene to scene. The picture is 4 m wide and 4.704 m high, its floor .064 m above the lower edge."""
     line = passage_line(); st = stone("pst", "#f6dcb4", "#ecc596", .6, .3, 2.4); wh = stone("pwh", "#fff6e6", "#efdcc0", .5, .2, 2); fr = painted("pfr", "#f8e2ba", "#d79a2e", "frieze", "xz", (1.0, .25), (0, .3), gold=True, rough=.5); pl = painted("ppl", "#fdf0d8", "#c9574a", "plant", "xz", (.56, 1.12), (.5, 0), rough=.6, paint2="#e58f6f")
-    slab("wall", [(-1.56, 0), (1.56, 0), (1.56, 3.60), (-1.56, 3.60)], [line], .36, st); p = slab("panel", [(-1.40, 0), (1.40, 0), (1.40, 3.50), (-1.40, 3.50)], [[(x * 1.035, z * 1.012) for x, z in line]], .04, pl); p.location = (0, -.19, 0); rim(line, B, .030, -.21); rim([(x * 1.12, z * 1.03) for x, z in line], B, .011, -.22); rim([(-1.40, 0), (-1.40, 3.5), (1.40, 3.5), (1.40, 0)], B, .016, -.21)
+    slab("wall", [(-1.56, 0), *line, (1.56, 0), (1.56, 3.60), (-1.56, 3.60)], [], .36, st); p = slab("panel", [(-1.40, 0), *[(x * 1.035, z * 1.012) for x, z in line], (1.40, 0), (1.40, 3.50), (-1.40, 3.50)], [], .04, pl); p.location = (0, -.19, 0); rim(line, B, .030, -.21); rim([(x * 1.12, z * 1.03) for x, z in line], B, .011, -.22); rim([(-1.40, 0), (-1.40, 3.5), (1.40, 3.5), (1.40, 0)], B, .016, -.21)
     box(3.36, .62, .07, wh, (0, -.05, 3.60)); q = slab("fr", [(-1.60, 3.67), (1.60, 3.67), (1.60, 3.90), (-1.60, 3.90)], [], .44, fr); box(3.40, .64, .06, wh, (0, -.05, 3.90))
     for i in range(11): x = -1.05 + i * .21; o = slab("petal", [(x + .092 * math.sin(a), 3.95 + .13 - .15 * math.cos(a)) for a in [t / 16 * TAU for t in range(16)]], [], .08, wh, .015); o.location = (0, -.05, 0)
     for s in (-1, 1):
-        group(chhatri(.17, wh, wh, B, .30), (s * 1.42, -.05, 3.96)); group(pillar(3.55, .085, wh, B), (s * 1.52, -.28, .02)); box(.34, .34, .06, wh, (s * 1.52, -.26, 0))
+        group(chhatri(.17, wh, wh, B, .30), (s * 1.42, -.05, 3.96), 0, .78); group(pillar(3.55, .085, wh, B), (s * 1.52, -.28, .02)); box(.34, .34, .06, wh, (s * 1.52, -.26, 0))
         bunch((s * 1.06, -.34, 2.72), .25, ["coral", "blush", "ivory", "genda", "rose"], .135, 44, (s * .1, -1, .15), 14)
         for i, (dx, l) in enumerate(((-.12, .62), (0, 1.02), (.12, .80), (.22, .50))): hang((s * (1.10 + dx), -.32, 2.60), l, [["genda", "gold"], ["ivory", "coral"], ["coral", "blush"], ["genda", "gold"]][i], .078)
         along([(s * (1.36 * t / 14), -.34, 3.56 - .17 * math.sin(PI * t / 14)) for t in range(15)], ["genda", "gold", "coral"], .10, .55, .02, 4); hang((s * 1.36, -.36, 3.56), .58, ["genda", "ivory"], .09); lantern((s * 1.52, -.55, 1.78), .20, 3); diya((s * 1.24, -.42, .0), .07, .8); samai((s * 1.24, -.30, 0), .78, 0)

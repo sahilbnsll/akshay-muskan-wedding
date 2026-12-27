@@ -6,7 +6,7 @@ import { gsap } from "@/lib/motion";
 import { inside, type Tie } from "@/lib/puppet";
 import { placed } from "@/lib/stroll";
 
-const tie = (): Tie => ({ ahead: 1, side: 0, u: 0, v: 0, x: 0, y: 0, z: 0, near: false, heading: 0, spot: { x: 0, z: 0 }, eye: { far: 30, tilt: 0.1 }, fresh: false });
+const tie = (side: number): Tie => ({ ahead: 1, side, u: 0, v: 0, x: 0, y: 0, z: 0, near: false, heading: 0, spot: { x: 0, z: 0 }, eye: { far: 30, tilt: 0.1 }, fresh: false });
 const ORDER = ["groom", "bride"] as const, clamp = (n: number) => Math.max(0, Math.min(1, n)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 /**
@@ -22,11 +22,11 @@ export function Gathbandhan() {
       const now = performance.now(), dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016), look = pair.dataset.look as "phera" | "phera-sit", W = pair.offsetWidth, H = pair.offsetHeight; if (!W || !H) return;
       const shown = pup.some((p) => p?.visible) || still; if (!shown) { last = 0; return; }
       const rigs = ORDER.map((w) => rigOf(look, w)), u = (box[0].offsetHeight / rigs[0].h) * 100, slot = box.map((b, i) => b!.offsetLeft + b!.offsetWidth * (-(rigs[i].x * 100) / rigs[i].w)), floor = box.map((b, i) => b!.offsetTop + b!.offsetHeight * (1 + (rigs[i].y * 100) / rigs[i].h)), mid = (slot[0] + slot[1]) / 2, base = (floor[0] + floor[1]) / 2;
-      const T = pup.map((p) => (p && !still ? (p.tie ??= tie()) : null)), living = T.every((t) => t?.fresh) && pup.every((p) => p?.drawn);
+      const T = pup.map((p, i) => (p && !still ? (p.tie ??= tie(slot[1 - i] > slot[i] ? 1 : -1)) : null)), living = T.every((t) => t?.fresh) && pup.every((p) => p?.drawn);
       if (living && !late) { late = true; gsap.ticker.remove(step); gsap.ticker.add(step); return; } // always after the figures: cloth and shoulder belong to the same moment
       const key = `${W}|${H}|${look}|${slot[0] < slot[1]}`; if (!living && done === key) return; done = living ? "" : key;
       const world = ORDER.map((w, i): Held => { const t = living ? T[i]! : null, a = t ? [t.x, t.y, t.z] : leaves(w, null, rigs[i].seated ? 2.56 : 0, 1, slot[1 - i] > slot[i] ? 1 : -1); return { x: (slot[i] - mid) / u + a[0], y: a[1], z: a[2] }; });
-      if (living) ORDER.forEach((_, i) => { const me = T[i]!, o = T[1 - i]!, dx = slot[1 - i] / u + o.spot.x - slot[i] / u - me.spot.x, dz = o.spot.z - me.spot.z, l = Math.hypot(dx, dz) || 1, want = soft(-0.62, -0.08, (dx * Math.sin(me.heading) + dz * Math.cos(me.heading)) / l), side = Math.max(-1, Math.min(1, ((dx * Math.cos(me.heading) - dz * Math.sin(me.heading)) / l) * 2.2)); if (!me.side) me.side = side || 1; me.ahead += (want - me.ahead) * (1 - Math.exp(-dt * 5)); me.side += (side - me.side) * (1 - Math.exp(-dt * 4)); });
+      if (living) ORDER.forEach((_, i) => { const me = T[i]!, o = T[1 - i]!, dx = slot[1 - i] / u + o.spot.x - slot[i] / u - me.spot.x, dz = o.spot.z - me.spot.z, l = Math.hypot(dx, dz) || 1, want = soft(-0.62, -0.08, (dx * Math.sin(me.heading) + dz * Math.cos(me.heading)) / l), side = Math.max(-1, Math.min(1, ((dx * Math.cos(me.heading) - dz * Math.sin(me.heading)) / l) * 2.2)); me.ahead += (want - me.ahead) * (1 - Math.exp(-dt * 5)); me.side += (side - me.side) * (1 - Math.exp(-dt * 4)); });
       { const X = ORDER.map((_, i) => (slot[i] - mid) / u + (living ? T[i]!.spot.x : 0)), Z = ORDER.map((_, i) => (living ? T[i]!.spot.z : 0)), dx = X[1] - X[0], dz = Z[1] - Z[0], l = Math.hypot(dx, dz) || 1, off = (i: number) => ((world[i].x - X[i]) * dx + (world[i].z - Z[i]) * dz) / l, want = Math.max(-0.26, Math.min(0.26, (-off(0) - off(1)) * 0.17)); longer.v += (want - longer.v) * (living ? 1 - Math.exp(-dt * 4) : 1); }
       if (living && alive && last) swingCloth(c, world[0], world[1], dt, longer.v); else { alive = living; // it already hangs at rest when it is first seen, and when the living figures take over
         c.ready = false; swingCloth(c, world[0], world[1], 0.016, longer.v); for (let k = 0; k < 60; k++) swingCloth(c, world[0], world[1], 0.03, longer.v); } last = now;
