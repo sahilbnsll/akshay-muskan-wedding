@@ -80,7 +80,7 @@ export function WishLetter() {
                 <h2 id="wishes-title" ref={thanks} tabIndex={-1} className="script">Thank you, {state.name}</h2>
                 <p>{wishes.thanks}</p>
                 <p className="done-names">{couple.groom.name} &amp; {couple.bride.name}</p>
-                <div className="btn-row"><PalaceLink look="maroon" href="#wall">See it on the wall</PalaceLink><PalaceButton look="line" onClick={() => { setState({ kind: "idle" }); setAgain(true); }}>Send another wish</PalaceButton></div>
+                <div className="btn-row"><PalaceLink look="maroon" href="#pinned">See it on the wall</PalaceLink><PalaceButton look="line" onClick={() => { setState({ kind: "idle" }); setAgain(true); }}>Send another wish</PalaceButton></div>
               </div>
             ) : (
               <>

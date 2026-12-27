@@ -71,7 +71,7 @@ export function WishWall() {
     const turn = turning.current; turning.current = false; if (calm()) return;
     const swing = () => gsap.fromTo(ul.children, { y: 26, opacity: 0, rotate: (i) => (i % 2 ? -5 : 5) }, { y: 0, opacity: 1, rotate: 0, duration: 0.95, stagger: 0.07, ease: "back.out(1.7)", transformOrigin: "50% 0%", clearProps: "transform,opacity" });
     if (turn) { swing(); return; }
-    gsap.set(ul.children, { opacity: 0 }); const seen = onScreen((e) => { if (e.isIntersecting) { seen.disconnect(); swing(); } }, { rootMargin: "0px 0px -18% 0px" }); seen.observe(ul);
+    gsap.set(ul.children, { opacity: 0 }); const seen = onScreen((e) => { if (e.isIntersecting) { seen.disconnect(); swing(); } }, { rootMargin: "0px 0px -6% 0px" }); seen.observe(ul);
     return () => { seen.disconnect(); gsap.set(ul.children, { clearProps: "opacity" }); };
   }, [data]);
 
@@ -87,7 +87,7 @@ export function WishWall() {
     <Room id="wall" nav="wishes" scene="lake" tone="dark" label="wall-title">
       <div className="wrap">
         <div className="center"><Heading id="wall-title" title={wall.heading}><p>{wall.text}</p></Heading></div>
-        <div ref={root} className={`wall ${busy ? "is-busy" : ""}`} aria-busy={busy}>
+        <div ref={root} id="pinned" className={`wall ${busy ? "is-busy" : ""}`} aria-busy={busy}>
           <Garland swags={5} drop={3} className="wall-garland" />
           {shown.length > 0 && <p className="wall-count" role="status">{pages > 1 ? `Page ${at} of ${pages}, ` : ""}{total} {total === 1 ? "wish" : "wishes"} so far</p>}
           {!data && !failed && <ul className="wishes" aria-hidden>{[0, 1, 2].map((i) => <li key={i} className="wish is-blank"><span className="wish-paper"><i /><i /><i /></span></li>)}</ul>}
@@ -104,7 +104,7 @@ export function WishWall() {
           )}
         </div>
         <div className="center wall-add"><PalaceLink href="#wishes">{shown.length ? "Add your wishes" : "Send your wishes"}</PalaceLink></div>
-        <CharacterGuide who="groom" look="mehendi" side="left" mood="talk">{wall.guide}</CharacterGuide>
+        <CharacterGuide who="groom" look="mehendi" side="left" mood="talk">{shown.length ? wall.guide : wall.empty.guide}</CharacterGuide>
       </div>
     </Room>
   );

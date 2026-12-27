@@ -148,7 +148,7 @@ export const wedding = {
       text: "Every wish you send us hangs here, the newest first.",
       /** Wishes on one page of the wall. */
       perPage: 6, perPageOnPhones: 4,
-      empty: { title: "The first pin is waiting", text: "No wishes yet. Yours could be the very first one on this wall." },
+      empty: { title: "The first pin is waiting", text: "No wishes yet. Yours could be the very first one on this wall.", guide: "Go on, be the first. We cannot wait to read it." },
       guide: "We read every one of these together. Some of them twice.",
     },
   },
