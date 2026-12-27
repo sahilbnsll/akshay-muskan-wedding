@@ -107,4 +107,4 @@ On 27 December 2026, on the branch `redesign`.
 
 New since the start: `switch`, `boards`, `knot`, `turn` and, for looking, `look`. They are described in [HANDOVER.md](HANDOVER.md).
 
-The full round and the speed tests on the finished build are still to be run. Results go here.
+The results are in [test-report.md](test-report.md).

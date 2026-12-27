@@ -6,7 +6,7 @@ try{
   let f=await b.find(sel,{scroll:false}); ok(id+" activity button reachable",f?.ok,`${f?.text} ${Math.round(f?.w)}x${Math.round(f?.h)} top=${f?.top}`);
   await b.tap(f.x,f.y); await wait(250); let busy=await b.ev(`return document.querySelector(arg).disabled`,sel); await wait(300); await b.shot(`act-${w}-${id}`);
   if(id==="mehendi"){ const says=()=>b.ev(`const e=document.querySelector('.cs-says'),r=e?.getBoundingClientRect();return (document.querySelector('.cs-couple .couple')?.dataset.cone||'nobody')+': '+(e?e.innerText+(r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight?'':' OFF SCREEN'):'')`);
-   await wait(1000); let l=await says(); ok("he draws on her hand",l==="groom: Akshay draws on Muskan's hand",l); await wait(2600); await b.shot(`act-${w}-mehendi-his-turn`);
+   await b.until(`return !!document.querySelector(".cs-couple .couple[data-cone]")`,12000); await wait(900); let l=await says(); ok("he draws on her hand",l==="groom: Akshay draws on Muskan's hand",l); await wait(2600); await b.shot(`act-${w}-mehendi-his-turn`);
    const t=await b.until(`return document.querySelector('.cs-couple .couple')?.dataset.cone==='bride'`,20000); await wait(1400); l=await says(); ok("then she draws on his",t>0&&l==="bride: And now Muskan draws on his",l); await wait(2600); await b.shot(`act-${w}-mehendi-her-turn`);
    await b.until(`return !document.querySelector('.cs-says')`,20000); l=await says(); ok("then both hands are free again",l==="nobody: ",l); }
   const back=await b.until(`return !document.querySelector(arg).disabled`,14000,sel); ok(id+" reacts, then is ready again",busy&&back,`busy=${busy} ready after ${back}ms`);

@@ -7,7 +7,7 @@ Last updated: 27 December 2026. This is about the branch `redesign`; `master` ke
 - **The journey.** One long page: palace doors, Ganesha blessing and invitation card, the walk into the courtyard, the story in four chapters, both families, everyone together, seven ceremonies, the resort, gallery, guest guide, the letter for wishes, the wishing wall and the farewell.
 - **Akshay and Muskan** as living 3D figures with their own faces: outfits for every ceremony, about sixty movements cast for each section, walking, dancing on the beat, answers to each other. No garland on their backs, better side views.
 - **Seven ceremonies.** Lagan, Bhaat, Haldi, Mehendi, Phere, Baraat and Reception, each with its own room, flowers, outfits and activity. In the Phere, Muskan leads four rounds and Akshay three, their clothes are tied, each round has its name and vow, and at the end she sits at his left.
-- **Draw the mehendi**, first version. The two of them draw it on each other's hands: first he on hers, then she on his. Then they hold up their palms, and the mehendi stays on. The panel with two large hands is gone.
+- **Draw the mehendi.** The two of them draw it on each other's hands: first he on hers, then she on his. Then they hold up their palms, and the mehendi stays on. The panel with two large hands is gone.
 - **Our Families** (`/#family`). Eleven relatives with their own faces, wedding outfits and movements, in six arches. Tap an arch and they dance. Komal stands beside Avdesh with Avyukt on the hip, posed like the couple's photo: cheek to cheek, his arm round her neck, her hands meeting under his legs.
 - **Everyone together** (`/#together`). Both families close together on the palace steps around Akshay and Muskan, in three evenly spaced rows: Sahil, Vishal and Prachi at the top, the four husbands in the middle. They fold their hands, open their arms and wave; tap and they all dance.
 - **Smoother drawing.** All figures are painted on one sheet and copied out together. With thirteen figures on screen this laptop went from 117 to 17 milliseconds a picture.
@@ -15,7 +15,7 @@ Last updated: 27 December 2026. This is about the branch `redesign`; `master` ke
 
 ### New in the redesign
 
-- **Rooms.** The upright pictures (phones) of all seven ceremony rooms, and the palace front and its doors in both shapes, modelled in Blender.
+- **Rooms.** All seven ceremony rooms, hall, courtyard and lake, the palace front, its doors and the passage arch, modelled in Blender, upright and wide.
 - **Flowers.** Garlands, boards and petals use flowers modelled petal by petal.
 - **At the doors** Akshay and Muskan stand together, equally tall. The invitation speaks for both families.
 - **Hindi and English, day and evening**, with switches on the doors and in the header.
@@ -30,26 +30,18 @@ Last updated: 27 December 2026. This is about the branch `redesign`; `master` ke
 
 ## Next, in this order
 
-### 1. Pictures still to come
+### 1. Before the link goes out
 
-- New pictures of the hall, the courtyard and the lake, and the repainted walk into the courtyard, are being painted. The site shows the earlier ones until then.
-- The wide pictures (computers, tablets on their side) of the seven ceremony rooms are still the earlier ones.
-- The new passage arch is modelled (`gate.py`, `portal`), but `palace/portal.webp` is still the earlier one.
+- **Public or not:** relatives' names and faces, the baby's included, are public with this repo. Search engines may also list the site; say so if they should not (one line in `layout.tsx`).
+- **Real phones.** Open the site on a few phones of the family, an older one among them.
 
-### 2. The full round of checks, before the link goes out
+### 2. Nice to have
 
-The findings that were open (the round button at the end of the resort flight, the picture viewer, "Day and place" in Haldi, the Phere's round counter and calendar file) were checked again one by one on the finished build. None was a fault in the site: the laptop had been overloaded, and three tests were looking at the wrong element. Those tests are corrected.
+- The flight to the resort is still made with the older painter, after the real building. Ask the couple whether it should stay.
+- Leftovers that no page uses: `Text.tsx`, `utils.ts`, `OrnamentalCard` with its styles, `field-chosen.svg`, `frame-gold.svg`, `frame-champagne.svg`. They cost guests nothing.
+- Wishes appear at once. An approval column in the sheet would let the family read them first.
 
-The full round on every screen size has not been run since the families were added, so not on the redesign either. Once the pictures are in: `bash scripts/checks/round.sh` on the finished build, on a quiet computer, and the speed tests. Write the results into [redesign.md](redesign.md).
-
-### 3. Polish
-
-- Done: the Reception's light circles are behind the couple.
-- Finish the drawing of the mehendi. Look at it with `look-mehendi.mjs` (below).
-- Look through the couple's movements in the seated Haldi, Mehendi and Phere, the story, the guides and the farewell. Lagan, Bhaat, Mehendi, Baraat, Reception and the letter have been looked at.
-- The flight to the resort still shows the 3D model of Krishna Resort. Ask the couple whether it should stay.
-
-### 4. Only the couple and their families can do
+### 3. Only the couple and their families can do
 
 The checklist is in [README.md](../README.md): Lagan's date, all timings, the place for the Baraat, Skyzza's address, whether Bhaat is certain, their story, photos, music, a contact, a place to keep the wishes ([WISHES_SETUP.md](WISHES_SETUP.md)) and hosting. Please also:
 

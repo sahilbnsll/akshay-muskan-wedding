@@ -1,0 +1,52 @@
+# Test report
+
+Tested on 27 December 2026 on the finished build (`next build`, `next start`) of the branch `redesign`, with Microsoft Edge on one Windows laptop at phone, tablet and computer sizes. **No real phone or tablet was used**: please open the site on two or three phones of the family, an older one among them, before the link goes out.
+
+## Lighthouse, phone
+
+| | Result | Aim |
+| --- | --- | --- |
+| Accessibility | 100 | 95 |
+| Best practices | 96; the one finding (pictures a hair off their shape) was corrected afterwards | 95 |
+| SEO | 100 | 95 |
+| Performance score | not measured, the tool used here does not give it | 90 |
+
+Loading, simulated phone with a processor four times slower on fast 4G: the main picture is there after 2.2 seconds (under 2.5 is good), nothing jumps while loading.
+
+## Scrolling
+
+Every frame timed while the whole page scrolls at 1500 pixels a second. Share of frames below 30 a second:
+
+| | Before | After |
+| --- | --- | --- |
+| Phone size | 14% | 2% |
+| Tablet size | 4% | 2% |
+| Phere on a phone | 64% | 3% |
+
+What made the difference: the silk between two rooms is one finished picture, relatives out of sight are not drawn, the stage writes only what changes. A simulation of a very weak phone stayed slow even with all pictures and figures removed, so it says little; `lib/lite.ts` halves the pace of everything decorative on devices that cannot keep up, without proof yet that it helps on a real one.
+
+## The checks
+
+| What | Sizes | Result |
+| --- | --- | --- |
+| Whole page: nothing cut off, too small or running over | 360x560, 390x664, 430x740, 768x1024, 820x1180, 1180x820 | pass |
+| Doors, invitation card, keyboard | 360x560, 390x844, 820x1180 | pass |
+| Menu, links, gallery | phone, tablet, 1366x700 | pass |
+| Activity, calendar and details of all seven ceremonies | 390x664; Mehendi and Phere also 820x1180, Lagan and Phere also 1180x820 | pass |
+| Mehendi: he draws, she draws, stopping halfway | phone, tablet | pass |
+| Seven pheras and beginning again | phone | pass |
+| Gathbandhan hangs steadily, both fathers there | phone, tablet | pass |
+| Both relatives in sight in every ceremony | 390x844 and wide | pass |
+| Flowers round every board; turning a tablet; changing the language | phone, tablet | pass |
+| Hindi: nothing left in English, every line fits, English comes back | phone, tablet | pass. The strip of ceremonies runs over the edge on purpose, it can be swiped |
+| Wishes: refused, sending, saved, on the wall once | phone, tablet | pass |
+| Reduced motion | 390x664 | pass |
+| Music | 390x664 | plays, stops, plays again. On a busy computer the test may look too early |
+
+Not tested: Safari and iPhones, the real Google Sheet for wishes, the site at its final address.
+
+## The audit
+
+Seven reviews (code, safety, loading, content, movement, React, design) with the installed skills that fit this site. Corrected: the button that stayed locked after "Begin again", the mehendi camera that could stay close, timers of one ceremony reaching into the next, a tap lost while another jump was under way, a damaged link that broke the page, no page for errors, contrast and focus rings, announcements for screen readers, a stricter wishes form, link previews without an address, abrupt jumps, wording in both languages.
+
+Open, for the couple to decide: see [NEXT_STEPS.md](NEXT_STEPS.md).

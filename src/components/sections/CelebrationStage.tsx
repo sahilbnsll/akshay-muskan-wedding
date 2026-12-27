@@ -254,7 +254,7 @@ export function CelebrationStage() {
   const after = (ms: number, f: () => void) => { later.current.push(window.setTimeout(f, ms)); };
   /** Runs once both of them are really there. Without living figures (an old device), or if they take too long, `without` runs instead. */
   const together = (then: () => void, without: () => void) => {
-    const p0 = performance.now(), look = () => { brush.current = []; if (ORDER.every((w) => inside(couple.current?.querySelector(`.couple-${w}`) ?? null)?.drawn)) then(); else if (performance.now() - p0 > 6000) without(); else brush.current = [window.setTimeout(look, 80)]; }; setBusy(true); look();
+    const p0 = performance.now(), look = () => { brush.current = []; if (ORDER.every((w) => inside(couple.current?.querySelector(`.couple-${w}`) ?? null)?.drawn)) then(); else if (performance.now() - p0 > 10000) without(); else brush.current = [window.setTimeout(look, 80)]; }; setBusy(true); look();
   };
 
   function act() {
