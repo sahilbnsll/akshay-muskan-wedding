@@ -6,6 +6,7 @@
  * the set at once, where a video has to decode its way to each new moment, and the set can arrive in passes:
  * every eighth picture first, then the ones between, so scrolling works long before everything has loaded.
  */
+import { onOpened } from "./motion";
 import { onScreen } from "./onScreen";
 import flights from "@/config/flights.json";
 
@@ -66,8 +67,10 @@ export class Film {
     if (this.started) return; this.started = true;
     const order: number[] = [], taken = new Set<number>(), last = this.count - 1, finest = this.finest();
     for (const step of [8, 4, 2, 1]) { if (step < finest) break; for (let i = 0; i < this.count; i += step) if (!taken.has(i)) { taken.add(i); order.push(i); } if (!taken.has(last)) { taken.add(last); order.push(last); } }
+    // While the doors are still shut only the coarse passes come: enough to walk with, and the first screen has the line to itself.
+    const coarse = order.filter((i) => i % 4 === 0 || i === last).length, open = new Promise<void>((go) => { onOpened(() => setTimeout(go, 600)); }); let taken2 = 0;
     const next = async (): Promise<void> => {
-      const i = order.shift(); if (i === undefined || this.stop.signal.aborted) return;
+      if (++taken2 > coarse) await open; const i = order.shift(); if (i === undefined || this.stop.signal.aborted) return;
       try { const r = await fetch(`/assets/films/${this.name}/${this.tall ? "tall" : "wide"}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal }); if (r.ok) { this.blobs[i] = await r.blob(); this.draw(this.want); } } catch { /* offline, or the page has moved on: the nearest picture stands in */ }
       return next();
     };

@@ -204,7 +204,7 @@ export function CelebrationStage() {
 
       // ── how they feel about it ──
       const stepping = !still && ((t > 0 && t < 1) || (first && intro > 0));
-      if (stepping && brush.current.length && EV[n].id === "mehendi") { // the guest scrolls on while they draw: the eye goes back out, and they can begin again later
+      if ((stepping || m > 0.25) && brush.current.length && EV[n].id === "mehendi") { // the guest scrolls on while they draw: the eye goes back out, and they can begin again later
         brush.current.forEach(clearTimeout); brush.current = []; setBusy(false); setCone(null); setHers(hennaedRef.current); setHis(hennaedRef.current); closer.current?.kill(); closer.current = gsap.to(L, { close: 0, duration: 0.6, ease: "power2.out", onUpdate: () => sync.current() });
       }
       if (stepping) { clearTimeout(acting.current); setMood("idle"); }

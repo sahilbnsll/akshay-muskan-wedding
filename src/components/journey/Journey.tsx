@@ -124,7 +124,7 @@ export function Journey({ children, first }: { children: ReactNode; first: Backd
       <div ref={set} className="journey-stage" aria-hidden>
         {layers.map((l, i) => <div key={l.name} data-layer={l.name} className={`js-layer ${l.dark ? "js-dark" : ""}`} style={{ visibility: i ? "hidden" : "visible" }}><Picture name={l.name} /><div className="js-veil" /><i className="js-dim" /></div>)}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={gate} className="js-gate" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} style={{ visibility: "hidden" }} />
+        <img ref={gate} className="js-gate" fetchPriority="low" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} style={{ visibility: "hidden" }} />
         <PetalAnimation petals={16} dust={26} mix={mix} />
       </div>
       {children}
