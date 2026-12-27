@@ -112,7 +112,7 @@
 .garland-clip { position: absolute; inset: 0; overflow: hidden; } .garland-clip i { position: absolute; inset: 0; background: url(/assets/ui/garland.webp) 0 0 / var(--sw) 16px repeat-x; }
 .garland-bead { position: absolute; inset: 0; } .garland-bead::after { content: ""; position: absolute; right: -4px; top: -2.5px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e2ad4c 45%, #8a5f16); box-shadow: 0 0 0 1.5px #5d1420, 0 0 9px 2px #ffd98acc; }
 @media (max-width: 411px) { .rnav-place { padding-left: .5rem; } .rnav-place b { font-size: 1.0625rem; } .rnav-wish { padding-inline: .9rem; } }
-@media (max-width: 379px) { .rnav-place { padding-left: .4rem; } .rnav-place b { font-size: 1rem; } .rnav-wish { padding-inline: .72rem; } .rnav-end { gap: 0; } }
+@media (max-width: 379px) { .rnav-place { padding-left: .4rem; } .rnav-place b { font-size: 1rem; } .rnav-wish { padding-inline: .72rem; } .rnav-end { gap: 0; } .rnav { --safe-l: .7rem; --safe-r: .7rem; } .rnav .mono { width: 44px; height: 44px; } }
 @media (min-width: 1000px) {
   .rnav :is(.rnav-place, .rnav-toggle, .drawer, .music-bar) { display: none; }
   .mono { width: 56px; height: 56px; }

@@ -1,5 +1,5 @@
 /* ───────── the two switches ───────── */
-.sw-lang, .sw-tone { flex: none; display: grid; place-items: center; min-width: 40px; height: 44px; color: inherit; -webkit-tap-highlight-color: transparent; transition: scale .25s; } .sw-lang:active, .sw-tone:active { scale: .92; }
+.sw-lang, .sw-tone { flex: none; display: grid; place-items: center; min-width: 44px; height: 46px; color: inherit; -webkit-tap-highlight-color: transparent; transition: scale .25s; } .sw-lang:active, .sw-tone:active { scale: .92; }
 .sw-lang { padding-inline: .3rem; font-family: var(--f-anek), var(--f-sans), "Nirmala UI", sans-serif; font-weight: 700; font-size: 1.06rem; line-height: 1; } .sw-lang[lang=hi] { padding-top: .12em; }
 .sw-tone svg { width: 26px; height: 26px; overflow: visible; } .sw-tone :is(.sw-disc, .sw-rays, .sw-bite) { transform-origin: 16px 16px; transition: transform .7s var(--ease), opacity .4s; } .sw-bite { transform: translate(14px, -14px); }
 [data-tone=evening] .sw-disc { transform: scale(1.42); } [data-tone=evening] .sw-bite { transform: none; } [data-tone=evening] .sw-rays { transform: rotate(70deg) scale(.3); opacity: 0; }

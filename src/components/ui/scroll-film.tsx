@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ArrowDown } from "lucide-react";
 import { archPath, doorPath } from "@/lib/journey";
+import { useLang } from "@/lib/speak";
 import { clamp, project, type Frame, type writer } from "@/lib/scrollFilm";
 import { Scenery, type SceneName } from "../palace/Room";
 
@@ -14,10 +15,10 @@ export const Rows = ({ rows }: { rows: readonly string[] }) => <>{rows.map((r) =
 
 /** The round gold button with its words turning slowly around it. */
 export function RingLink({ href, ring, label }: { href: string; ring: string; label: string }) {
-  const id = `ring-${href.replace(/\W/g, "")}`;
+  const id = `ring-${href.replace(/\W/g, "")}`, hindi = useLang() === "hi"; // the letters of a Hindi word hang from one line: they are never pulled apart
   return (
     <a href={href} className="ring" aria-label={label}>
-      <svg viewBox="0 0 132 132" aria-hidden><defs><path id={id} d="M66 13a53 53 0 1 1-.1 0" fill="none" /></defs><text><textPath href={`#${id}`} textLength="330" lengthAdjust="spacing">{`${ring} ✦ ${ring} ✦ `}</textPath></text></svg>
+      <svg viewBox="0 0 132 132" aria-hidden><defs><path id={id} d="M66 13a53 53 0 1 1-.1 0" fill="none" /></defs><text><textPath href={`#${id}`} textLength={hindi ? undefined : 330} lengthAdjust="spacing">{`${ring} ✦ ${ring} ✦ `}</textPath></text></svg>
       <ArrowDown aria-hidden size={26} strokeWidth={1.6} />
     </a>
   );

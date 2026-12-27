@@ -13,11 +13,33 @@ def lattice(name, c, power):
 
 DAY = dict(look="Khronos PBR Neutral", exposure=-.55, contrast="None"); NIGHT = dict(look="Khronos PBR Neutral", exposure=.1, contrast="None")
 
+def gate_of(y, k, night):
+    """Two carved doors, standing open on a lamplit hall."""
+    wood = painted("door" + str(y), "#7a3d1a", "#e2ae4c", "silk", "xz", (.42 * k, .42 * k), gold=True, rough=.45); inner = painted("hall" + str(y), "#6b2a1c" if night else "#d9a06c", "#d79a48" if night else "#fff0cf", "plant", "xz", (.9 * k, 1.9 * k), (.5, 0), gold=night); box(3.2 * k, .1, 4 * k, inner, (0, y + 4.2, 0)); box(3.2 * k, 4, .02, painted("halld" + str(y), "#a5283a", "#e8bd66", "silk", "xy", (.6, .6), gold=True), (0, y + 2.3, .005))
+    for s in (-1, 1):
+        d = box(.94 * k, .09, 2.75 * k, wood, (0, 0, 0)); d.rotation_euler = (0, 0, s * 1.12); d.location = (s * .93 * k + s * .02 - s * .20 * k, y + .62, 0)
+        for z in (.55, 1.25, 1.95): o = lathe([(0, 0), (.13 * k, .01), (.15 * k, .03), (.08 * k, .05), (.03 * k, .09), (0, .10)], kit.BRASS, 24, sub=0); o.rotation_euler = (PI / 2, 0, s * 1.12); o.location = (s * .60 * k, y + .47, z * k)
+    chandelier((0, y + 2.4, 2.35 * k), .42 * k, 2, 0); lamp("POINT", (0, y + 2.0, 2.0 * k), 90 if night else 170, "#ffb066" if night else "#ffe2b8", .3)
+
+def front(y, k, white, wall, lit):
+    """What makes a palace front rich: a balcony on brackets over the gate, niches with little arches, cornices that throw a shadow."""
+    b = kit.BRASS; g = plain("shade" + str(y), "#4a2216", .8)
+    for z in (3.02, 5.08): q = slab("cornice", [(-1.92 * k, z * k), (1.92 * k, z * k), (2.0 * k, (z + .07) * k), (2.0 * k, (z + .11) * k), (-2.0 * k, (z + .11) * k), (-2.0 * k, (z + .07) * k)], [], .8, white); q.location = (0, y - .04, 0)
+    box(1.72 * k, .62 * k, .09 * k, white, (0, y - .48 * k, 3.18 * k))
+    for i in range(5): o = lathe([(.02 * k, 0), (.06 * k, .06 * k), (.05 * k, .16 * k), (.10 * k, .28 * k)], white, 12, sub=0); o.location = (-.68 * k + .34 * k * i, y - .34 * k, 2.90 * k)
+    for s in (-1, 1):
+        for d in (0, 1): lathe([(.055 * k, 0), (.045 * k, .1 * k), (.035 * k, .75 * k), (.06 * k, .98 * k)], white, 16, sub=0).location = (s * .70 * k, y - (.70 - .44 * d) * k, 3.27 * k)
+        for i in range(4): lathe([(.028 * k, 0), (.04 * k, .10 * k), (.022 * k, .22 * k), (.03 * k, .26 * k)], white, 10, sub=0).location = (s * (.12 + .18 * i) * k, y - .74 * k, 3.27 * k) if i < 3 else (s * .70 * k, y - .52 * k, 3.27 * k)
+    box(1.56 * k, .05 * k, .05 * k, white, (0, y - .74 * k, 3.53 * k)); c = wall_arch(1.5 * k, 1.06 * k, 1.16 * k, .52 * k, .34 * k, white, .06, 7); c.location = (0, y - .70 * k, 3.27 * k); d = dome(.62 * k, white, b, 16, .72); [setattr(o, "location", (0, y - .48 * k, 4.42 * k)) for o in d]; box(1.66 * k, .74 * k, .08 * k, white, (0, y - .48 * k, 4.33 * k)); box(1.1 * k, .05, .95 * k, lit, (0, y - .30 * k, 3.27 * k))
+    for s in (-1, 1):
+        for z, h in ((3.30, 1.30), (.62, 1.35)):
+            line = [(a + s * 1.36 * k, q + z * k) for a, q in arch_line(.50 * k, h * .52 * k, .26 * k, 5)]; n = slab("niche", line, [], .02, lit if z > 1 else g); n.location = (0, y - .275, 0); rim(line, white, .026 * k, y - .28); box(.66 * k, .16 * k, .05 * k, white, (s * 1.36 * k, y - .30, (z - .06) * k))
+
 def palace(y, wallc, paint, trim, white, gold, lit=0., win="#ff9a3a", scale=1.):
     """A palace front across the back: a great gate, windows, balconies and domes."""
-    st = painted("front" + str(y), wallc, paint, "plant", "xz", (1.05 * scale, 2.1 * scale), (.5, 0), rough=.6); fr = painted("band" + str(y), wallc, trim, "frieze", "xz", (1.6 * scale, .4 * scale), gold=True, rough=.5); wh = stone("white" + str(y), white, None, .5); parts = []
+    st = stone("front" + str(y), wallc, None, .6, .3, 2.2); fr = painted("band" + str(y), wallc, trim, "frieze", "xz", (1.6 * scale, .4 * scale), gold=True, rough=.5); wh = stone("white" + str(y), white, None, .5); parts = []
     w = lattice("window", win, lit) if lit else plain("dark", "#3a1a12", .7); k = scale
-    c = wall_arch(3.6 * k, 5.2 * k, 1.9 * k, 1.75 * k, 1.0 * k, st, .5); c.location = (0, y, 0); q = slab("top", [(-1.9 * k, 5.15 * k), (1.9 * k, 5.15 * k), (1.9 * k, 5.55 * k), (-1.9 * k, 5.55 * k)], [], .62, fr); q.location = (0, y, 0); rm = rim(arch_line(1.9 * k, 1.75 * k, 1.0 * k), B, .03 * k, y - .27); box(2.6 * k, .1, 4 * k, painted("hall" + str(y), "#5a2418" if lit else "#c9835a", "#c98a3c" if lit else "#ecc98a", "plant", "xz", (.9 * k, 1.9 * k), (.5, 0), gold=bool(lit)), (0, y + 2.2, 0)); lamp("POINT", (0, y + 1.1, 2.1 * k), 55 if lit else 130, "#ffb066" if lit else "#ffdcae", .25)
+    c = wall_arch(3.6 * k, 5.2 * k, 1.9 * k, 1.75 * k, 1.0 * k, st, .5); c.location = (0, y, 0); q = slab("top", [(-1.9 * k, 5.15 * k), (1.9 * k, 5.15 * k), (1.9 * k, 5.55 * k), (-1.9 * k, 5.55 * k)], [], .62, fr); q.location = (0, y, 0); rm = rim(arch_line(1.9 * k, 1.75 * k, 1.0 * k), B, .03 * k, y - .27); gate_of(y, k, bool(lit)); front(y, k, wh, st, w)
     for s in (-1, 1):
         for i in range(5 if WIDE else 3):
             x = s * (1.8 + 1.15 + i * 2.3) * k; o = wall_arch(2.3 * k, 2.5 * k, 1.1 * k, 1.05 * k, .6 * k, st, .4, 7); o.location = (x, y + .1, 0); rim([(a + x, b) for a, b in arch_line(1.1 * k, 1.05 * k, .6 * k, 7)], B, .02 * k, y - .12); box(1.3 * k, .1, 1.9 * k, w, (x, y + .45, 0)); z = slab("fr", [(x - 1.15 * k, 2.48 * k), (x + 1.15 * k, 2.48 * k), (x + 1.15 * k, 2.86 * k), (x - 1.15 * k, 2.86 * k)], [], .5, fr); z.location = (0, y + .1, 0)
