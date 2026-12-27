@@ -3,6 +3,7 @@ import { ResortScrollHero } from "@/components/ui/resort-scroll-hero";
 import { Journey } from "@/components/journey/Journey";
 import { Rehearsal } from "@/components/journey/Rehearsal";
 import { CelebrationStage } from "@/components/sections/CelebrationStage";
+import { Families } from "@/components/sections/Families";
 import { Farewell } from "@/components/sections/Farewell";
 import { Gate } from "@/components/sections/Gate";
 import { GuideRoom } from "@/components/sections/GuideRoom";
@@ -22,6 +23,7 @@ export default function Home() {
         <ArrivalPalaceScroll next="hall" />
         <WelcomeRoom />
         <Storybook />
+        <Families />
         <CelebrationStage />
         <ResortScrollHero next="court" />
         <FindUs />

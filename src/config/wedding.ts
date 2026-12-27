@@ -20,6 +20,9 @@ export type PlaceId = "resort" | "skyzza";
 /** mapsQuery: what Google Maps should look for, or null until there is an exact address. Directions appear once it is set. */
 export type Place = { name: string; short: string; full: string; mapsQuery: string | null };
 
+export type FamilyGroup = { scene: string; people: { name: string; relation: string; look?: string; body?: "groom" | "bride" }[] };
+export type FamilySide = { title: string; hindi: string; groups: FamilyGroup[] };
+
 export const wedding = {
   couple: {
     groom: { name: "Akshay", hindi: "अक्षय", image: "/assets/characters/couture/groom.webp" },
@@ -91,6 +94,26 @@ export const wedding = {
     { title: "The Beginning of Forever", text: "And then, without any fuss at all, it was forever." },
     { title: "Our Celebration", text: "Now the lamps are lit and the next chapter begins, with all of you in it." },
   ],
+
+  /**
+   * The families, as they stand under their arches. `look` names a figure's outfit in public/assets/characters/family; a child on
+   * somebody's lap has none of their own. `scene` is the painted room behind them.
+   */
+  family: {
+    text: "Two families, and very soon only one. Tap an arch and they will dance for you.",
+    sides: [
+      { title: "Akshay’s Family", hindi: "वर पक्ष", groups: [
+        { scene: "hall", people: [{ name: "Pawan Bansal", relation: "Akshay’s father", look: "pawan", body: "groom" }, { name: "Nirmal Bansal", relation: "Akshay’s mother", look: "nirmal", body: "bride" }] },
+        { scene: "mehendi", people: [{ name: "Avdesh Goyal", relation: "Akshay’s jijaji", look: "avdesh", body: "groom" }, { name: "Komal Goyal", relation: "Akshay’s sister", look: "komal-sit", body: "bride" }, { name: "Avyukt Goyal", relation: "Akshay’s bhanja" }] },
+        { scene: "baraat", people: [{ name: "Sahil Bansal", relation: "Akshay’s brother", look: "sahil", body: "groom" }] },
+      ] },
+      { title: "Muskan’s Family", hindi: "वधू पक्ष", groups: [
+        { scene: "lagan", people: [{ name: "Anil Singhal", relation: "Muskan’s father", look: "anil", body: "groom" }, { name: "Ashu Singhal", relation: "Muskan’s mother", look: "ashu", body: "bride" }] },
+        { scene: "reception", people: [{ name: "Saurabh Bansal", relation: "Muskan’s jijaji", look: "saurabh", body: "groom" }, { name: "Apoorva Bansal", relation: "Muskan’s sister", look: "apoorva", body: "bride" }] },
+        { scene: "haldi", people: [{ name: "Vishal Singhal", relation: "Muskan’s brother", look: "vishal", body: "groom" }, { name: "Prachi Singhal", relation: "Muskan’s bhabhi", look: "prachi", body: "bride" }] },
+      ] },
+    ] as FamilySide[],
+  },
 
   gallery: [
     { category: "Couple", src: null, alt: "Akshay and Muskan together", shape: "tall" },
@@ -172,12 +195,16 @@ export const wedding = {
   },
 };
 
+/** The relative an outfit belongs to. */
+export const kinOf = (look: string) => wedding.family.sides.flatMap((s) => s.groups).flatMap((g) => g.people).find((p) => p.look === look);
+
 export const isPlaceholder = (s?: string | null) => !!s && /^\[.*\]$/.test(s.trim());
 
 /** Every part of the journey, in the order guests walk through it. The links lead to places on the one long page. */
 export const PAGES = [
   { href: "/#home", label: "Home", room: "The Palace Gate" },
   { href: "/#story", label: "Our Story", room: "The Lake Palace" },
+  { href: "/#family", label: "Families", room: "Bansal and Singhal" },
   { href: "/#celebrations", label: "Celebrations", room: "Seven Ceremonies" },
   { href: "/#venue", label: "Venue", room: "Krishna Resort" },
   { href: "/#gallery", label: "Gallery", room: "The Picture Pavilion" },

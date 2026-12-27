@@ -1,7 +1,7 @@
 "use client";
 import { onScreen } from "@/lib/onScreen";
 import { useEffect, useRef, useState } from "react";
-import { wedding } from "@/config/wedding";
+import { kinOf, wedding } from "@/config/wedding";
 import { eventById } from "@/config/weddingEvents";
 import { imageOf, PAD, rigOf, UNIT, type Look, type Who } from "@/lib/looks";
 import { enrol, isLive, preload, show, type Mood, type Puppet, type Role } from "@/lib/puppet";
@@ -54,7 +54,7 @@ export function Character({ who, look = "couture", mood = "idle", role, dir = wh
   return (
     <div className={`character ${rig.seated ? "seated" : ""} ${className}`} style={{ height: `calc(var(--couple-h) * ${(rig.h / UNIT).toFixed(4)})`, aspectRatio: `${rig.w} / ${rig.h}` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={imageOf(look, who)} width={Math.round(rig.w)} height={Math.round(rig.h)} alt={decorative ? "" : `${wedding.couple[who].name}${outfit ? `, wearing ${outfit}` : ", illustrated in wedding clothes"}`} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} draggable={false} style={{ opacity: live ? 0 : 1 }} />
+      <img src={imageOf(look, who)} width={Math.round(rig.w)} height={Math.round(rig.h)} alt={decorative ? "" : `${kinOf(look)?.name ?? wedding.couple[who].name}${outfit ? `, wearing ${outfit}` : ", illustrated in wedding clothes"}`} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} draggable={false} style={{ opacity: live ? 0 : 1 }} />
       <canvas ref={canvas} aria-hidden style={{ opacity: live ? 1 : 0, left: pct(-PAD.side / rig.w), width: pct(1 + (2 * PAD.side) / rig.w), top: pct(-PAD.top / rig.h), height: pct(1 + (PAD.top + PAD.foot) / rig.h) }} />
     </div>
   );
