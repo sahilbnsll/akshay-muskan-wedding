@@ -6,7 +6,7 @@ try{
  const cur=await b.ev(`return [...document.querySelectorAll('#palace-menu a')].map(a=>[a.innerText.replace(/\\n/g,' / '),a.getAttribute('href'),a.getAttribute('aria-current'),Math.round(a.getBoundingClientRect().height)])`); ok("current page marked",cur.filter(c=>c[2]).length===1&&cur.find(c=>c[2])[1]==="/#story",JSON.stringify(cur));
  await b.drag(w/2,h*.85,w/2,h*.3,12); await wait(700); s=await st(); ok("page behind does not scroll (finger)",s.y===y0&&s.open,`${y0} -> ${s.y}`);
  await b.wheel(w/2,h/2,500); await wait(500); s=await st(); ok("page behind does not scroll (wheel)",s.y===y0,`${s.y}`);
- const seq=[]; for(let i=0;i<9;i++){await b.key("Tab");seq.push((await st()).focus)} ok("Tab stays inside",seq.every(x=>x.startsWith("menu:")||/^(Close menu|Play music|A M)/.test(x)),seq.join(" > ")); await b.key("Tab",8); console.log("   shift+Tab ->",(await st()).focus);
+ const seq=[]; for(let i=0;i<9;i++){await b.key("Tab");seq.push((await st()).focus)} ok("Tab stays inside",seq.every(x=>x.startsWith("menu:")||/^(Close menu|Play music|A M|हिंदी|Eng|Switch to)/.test(x)),seq.join(" > ")); await b.key("Tab",8); console.log("   shift+Tab ->",(await st()).focus);
  await b.key("Escape"); await wait(800); s=await st(); ok("Escape closes, focus returns",!s.open&&s.focus==="Open menu"&&!s.locked,JSON.stringify(s));
  await b.press(".rnav-toggle",{scroll:false}); await wait(900); await b.press(".rnav-toggle",{scroll:false}); await wait(800); s=await st(); ok("X closes, focus on toggle",!s.open&&s.focus==="Open menu"&&!s.locked,JSON.stringify(s));
  await b.press(".rnav-toggle",{scroll:false}); await wait(900); await b.tap(w*.42,30); await wait(800); s=await st(); ok("tap on the bar beside the links closes",!s.open&&!s.locked,JSON.stringify(s));

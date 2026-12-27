@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useId, useEffect } from "react";
 import { ScrollTrigger } from "@/lib/motion";
 import { firstLang, setLang, useLang } from "@/lib/speak";
 import { setTone, useTone } from "@/lib/mood";
@@ -21,10 +21,10 @@ export function LangSwitch({ long }: { long?: boolean }) {
 
 /** The sun sets behind the moon, and the other way round. */
 export function ToneSwitch() {
-  const tone = useTone(), evening = tone === "evening", label = evening ? "Switch to daylight" : "Switch to evening";
+  const bite = useId(), tone = useTone(), evening = tone === "evening", label = evening ? "Switch to daylight" : "Switch to evening";
   return (
     <button type="button" role="switch" aria-checked={evening} className="sw-tone" aria-label={label} title={label} onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setTone(evening ? "day" : "evening", r.left + r.width / 2, r.top + r.height / 2); }}>
-      <svg viewBox="0 0 32 32" aria-hidden><mask id="sw-bite"><rect width="32" height="32" fill="#fff" /><circle className="sw-bite" cx="22" cy="11" r="8" fill="#000" /></mask><circle className="sw-disc" cx="16" cy="16" r="6.4" fill="currentColor" mask="url(#sw-bite)" /><g className="sw-rays" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path key={a} d="M16 6.2V3.4" transform={`rotate(${a} 16 16)`} />)}</g></svg>
+      <svg viewBox="0 0 32 32" aria-hidden><mask id={bite}><rect width="32" height="32" fill="#fff" /><circle className="sw-bite" cx="22" cy="11" r="8" fill="#000" /></mask><circle className="sw-disc" cx="16" cy="16" r="6.4" fill="currentColor" mask={`url(#${bite})`} /><g className="sw-rays" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path key={a} d="M16 6.2V3.4" transform={`rotate(${a} 16 16)`} />)}</g></svg>
     </button>
   );
 }
