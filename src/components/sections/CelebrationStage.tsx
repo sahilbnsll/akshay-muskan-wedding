@@ -9,7 +9,7 @@ import { playDhol } from "@/lib/dhol";
 import { archPath } from "@/lib/journey";
 import { imageOf, rigOf, UNIT, type Look, type Who } from "@/lib/looks";
 import { gsap, ScrollTrigger, stage, useIsoLayoutEffect } from "@/lib/motion";
-import { lead, ready, type Mood } from "@/lib/puppet";
+import { inside, lead, ready, type Mood } from "@/lib/puppet";
 import { circle, pass } from "@/lib/figure/gait";
 import { around, through, unitOf } from "@/lib/stroll";
 import { Backdrop } from "../celebrations/Backdrop";
@@ -259,9 +259,11 @@ export function CelebrationStage() {
   /** He takes her hand and draws, then she draws on his. The eye goes in to their hands meanwhile, and comes back when they show them. */
   function drawForEachOther() {
     if (calm()) { painted(); return; }
-    const L = live.current, look = (v: number, seconds: number) => { closer.current?.kill(); closer.current = gsap.to(L, { close: v, duration: seconds, ease: "power2.inOut", onUpdate: () => sync.current() }); }, S = PAINT_SECONDS * 1000, later = (f: () => void, ms: number) => brush.current.push(window.setTimeout(f, ms));
-    clearTimeout(acting.current); clearTimeout(resting.current); brush.current.forEach(clearTimeout); brush.current = []; setBusy(true); setHers(false); setHis(false); setCone("groom"); setMood("act"); look(1, 1.6);
-    later(() => setHers(true), 1100); later(() => setCone("bride"), S - 60); later(() => setHis(true), S + 1100); later(() => { look(0, 1.5); painted(); }, 2 * S - 60);
+    const L = live.current, look = (v: number, seconds: number) => { closer.current?.kill(); closer.current = gsap.to(L, { close: v, duration: seconds, ease: "power2.inOut", onUpdate: () => sync.current() }); }, S = PAINT_SECONDS;
+    /** Waits for the movement itself, not for a clock: a slow phone draws at its own pace. */
+    const when = (who: Who, name: string, t: number, then: () => void) => { const p0 = performance.now(), check = () => { const p = inside(couple.current?.querySelector(`.couple-${who}`) ?? null); if ((p?.doing === name && (p.since ?? 0) >= t) || performance.now() - p0 > 13000) then(); else brush.current = [window.setTimeout(check, 70)]; }; check(); };
+    clearTimeout(acting.current); clearTimeout(resting.current); brush.current.forEach(clearTimeout); setBusy(true); setHers(false); setHis(false); setCone("groom"); setMood("act"); look(1, 1.6);
+    when("groom", "paintsHers", 0.9, () => { setHers(true); when("groom", "paintsHers", S * 0.86, () => { setCone("bride"); when("bride", "herPaints", 0.9, () => { setHis(true); when("bride", "herPaints", S * 0.86, () => { look(0, 1.5); painted(); }); }); }); });
   }
 
   /** Runs a walk they do by themselves. put gets 0 to 1 and places both; afterwards everything stands where the page puts it. */

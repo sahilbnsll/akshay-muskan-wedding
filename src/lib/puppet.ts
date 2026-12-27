@@ -20,6 +20,8 @@ export type Puppet = {
   zoom?: number;
   /** They hold a henna cone: it is laid over the picture, where the fingers are. */
   cone?: SVGElement | null;
+  /** What they are doing at this moment and for how long, for a scene that waits for it. */
+  doing?: string; since?: number;
   /** Part of the palace gate. Everyone else waits until the doors are open. */
   intro: boolean; visible: boolean; canvas: HTMLCanvasElement; /** Height of the canvas on the page. */ h: number; pointer: number; onFirstFrame: () => void; drawn: boolean;
   /** A walk the scene leads. */

@@ -26,7 +26,7 @@ export function Programme() {
       {programme().map((d) => (
         <section key={d.key} className={`prog-day prog-${d.place ?? "open"}`}>
           <DayTab day={d} />
-          <ul>
+          <ul role="list">
             {d.events.map((e) => (
               <li key={e.id} style={{ "--accent": e.colors.accent } as React.CSSProperties}>
                 <a href={`#${e.id}`}>

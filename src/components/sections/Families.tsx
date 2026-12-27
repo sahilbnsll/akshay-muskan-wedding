@@ -44,14 +44,15 @@ export function Families() {
   const root = useRef<HTMLDivElement>(null);
   useMotion(root, (q) => {
     q(".heading").forEach((h) => enter(h.children, h));
+    q(".kin-title").forEach((t) => enter(t.children, t, { y: 26 }));
     (q(".kin") as HTMLElement[]).forEach((el) => {
       const find = (s: string) => el.querySelector(s), range = { trigger: el, start: "top 96%", end: "top 38%", scrub: 0.5 };
       gsap.fromTo(find(".rpaint"), { yPercent: -4, scale: 1.2 }, { yPercent: 2, scale: 1.08, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
       gsap.fromTo(find(".swag"), { yPercent: -40 }, { yPercent: 0, ease: "none", scrollTrigger: range });
       gsap.fromTo(el, { y: 46 }, { y: 0, ease: "none", scrollTrigger: range });
       const him = find(".couple-groom"), her = find(".couple-bride");
-      if (him) gsap.fromTo(him, { xPercent: her ? -34 : 0 }, { xPercent: 0, ease: "none", scrollTrigger: range });
-      if (her) gsap.fromTo(her, { xPercent: 26 }, { xPercent: 0, ease: "none", scrollTrigger: range });
+      if (him) gsap.fromTo(him, { xPercent: her ? -30 : 0 }, { xPercent: 0, ease: "none", scrollTrigger: range });
+      if (her) gsap.fromTo(her, { xPercent: him ? 30 : 0 }, { xPercent: 0, ease: "none", scrollTrigger: range });
     });
   });
   return (

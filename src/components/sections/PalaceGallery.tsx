@@ -59,7 +59,7 @@ export function PalaceGallery() {
         <div className="center"><Heading id="photos-title" title="Our Memories" hindi="हमारी यादें"><p>{painted ? "Every palace has its wall of portraits. Ours is painted, for now." : "Every palace has its wall of portraits. This one is ours."}</p></Heading></div>
         {cats.length > 2 && <div className="chips" role="group" aria-label="Show">{cats.map((c) => <button key={c} type="button" className="chip" aria-pressed={c === cat} onClick={() => choose(c)}>{c}</button>)}</div>}
         <div className="salon">
-          <ul ref={grid} className={painted ? "salon-hang" : "salon-photos"}>
+          <ul ref={grid} role="list" className={painted ? "salon-hang" : "salon-photos"}>
             {items.map((h, i) => (
               <li key={h.key} className={`hung ${"portrait" in h ? `hung-${i + 1}` : `hung-${h.photo.shape}`}`}>
                 <button type="button" onClick={(e) => { opener.current = e.currentTarget; setAt(i); }} aria-label={"portrait" in h ? `Open the painted portrait: ${h.label}` : `Open ${h.label} photo, ${i + 1} of ${items.length}`}>
@@ -82,10 +82,12 @@ export function PalaceGallery() {
         onPointerDown={(e) => { swipe.current = [e.clientX, e.clientY]; dragged.current = false; }} onPointerUp={(e) => { if (!swipe.current) return; const dx = e.clientX - swipe.current[0], dy = e.clientY - swipe.current[1]; swipe.current = null; dragged.current = Math.hypot(dx, dy) > 10; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1); }}>
         {open && at !== null && (
           <>
-            <figure key={at} style={{ "--from": `${dir * 40}px` } as React.CSSProperties}><div className={`lb-photo lb-${"portrait" in open ? "painted" : open.photo.shape}`}><FrameContent item={open} sizes="95vw" contain /></div><figcaption aria-live="polite">{open.label} <span>{`${painted ? "Painted portrait" : "Photo"} ${at + 1} of ${items.length}`}</span></figcaption></figure>
-            <button type="button" className="lb-btn prev" onClick={() => step(-1)} aria-label={`Previous ${noun}`}><ChevronLeft /></button>
-            <button type="button" className="lb-btn next" onClick={() => step(1)} aria-label={`Next ${noun}`}><ChevronRight /></button>
-            <button type="button" className="lb-btn close" onClick={() => setAt(null)} aria-label="Close"><X /></button>
+            <figure key={at} style={{ "--from": `${dir * 40}px` } as React.CSSProperties}><div className={`lb-photo lb-${"portrait" in open ? "painted" : open.photo.shape}`}><FrameContent item={open} sizes="95vw" contain /></div><figcaption>{open.label} <span>{`${painted ? "Painted portrait" : "Photo"} ${at + 1} of ${items.length}`}</span></figcaption></figure>
+            {/* the figure is new for every picture, so the change is told from here */}
+            <p className="sr-only" aria-live="polite" aria-atomic>{open.label} <span>{`${painted ? "Painted portrait" : "Photo"} ${at + 1} of ${items.length}`}</span></p>
+            {items.length > 1 && <button type="button" className="lb-btn prev" onClick={() => step(-1)} aria-label={`Previous ${noun}`}><ChevronLeft aria-hidden /></button>}
+            {items.length > 1 && <button type="button" className="lb-btn next" onClick={() => step(1)} aria-label={`Next ${noun}`}><ChevronRight aria-hidden /></button>}
+            <button type="button" className="lb-btn close" onClick={() => setAt(null)} aria-label="Close"><X aria-hidden /></button>
           </>
         )}
       </dialog>

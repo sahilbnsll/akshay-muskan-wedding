@@ -55,7 +55,7 @@ export function Farewell() {
             <div className="bye-names">
               <p className="script">{finale.signoff}</p>
               <p className="bye-both">{couple.groom.name} <i>&amp;</i> {couple.bride.name}</p>
-              <ul className="bye-days">{DAYS.map((d) => <li key={d.key}><b>{d.day}</b><span>{d.where}</span></li>)}</ul>
+              <ul role="list" className="bye-days">{DAYS.map((d) => <li key={d.key}><b>{d.day}</b><span>{d.where}</span></li>)}</ul>
             </div>
           </div>
           <div className="bye-couple"><CharacterScene clip="farewell" mood={met ? "greet" : "idle"} role="farewell" /></div>

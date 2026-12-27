@@ -16,7 +16,7 @@ function Stub({ of }: { of: string }) { return <span className="ticket-stub" ari
 export function Tickets() {
   const extra = [["Parking", wedding.parking], ["Pickup", wedding.pickup]].filter((x): x is [string, string] => !!x[1]);
   return (
-    <ul className="tickets">
+    <ul role="list" className="tickets">
       {wedding.travel.map((t) => (
         <li key={t.id} className={`ticket ticket-${t.mode}`}><a href={planLink(t.mode)} target="_blank" rel="noopener noreferrer">
           <Stub of={t.mode} />

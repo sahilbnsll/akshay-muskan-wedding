@@ -10,7 +10,7 @@ Started on 27 December 2026 on the branch `redesign`. `master` keeps the finishe
 | Faces | Everybody keeps their own face and likeness. Bodies, hands, hair, clothes, jewellery, light and movement are redone |
 | Who | All characters: Akshay, Muskan and every relative, Avyukt included. More movements for all of them |
 | Where | Every working step is pushed to `redesign`, not to `master` |
-| Unchanged | The other rules in [HANDOVER.md](HANDOVER.md): one long page, wishes instead of RSVP, no invented details, no helper agents, the wording rule |
+| Unchanged | The other rules in [HANDOVER.md](HANDOVER.md): one long page, wishes instead of RSVP, no invented details, the wording rule. Helper agents are allowed again |
 
 ## The two invitations it is measured against
 
@@ -25,13 +25,15 @@ What makes the second one work, and what we take from it:
 | --- | --- |
 | Day, time and place stand on a board inside the picture, framed in flowers | A board hangs in every ceremony (`celebrations/Board.tsx`) |
 | The couple acts in front of it: they dance, they are smeared with haldi, they hold hands at the fire | Movements belong to the ceremony; the two of them touch and answer each other |
-| Guests stand and clap behind them, out of focus | Relatives in the background of the larger ceremonies |
+| Guests stand and clap behind them, out of focus | One relative from each family beside the couple in every ceremony, both fathers in the Phere |
 | Lanterns, diyas and flowers close to the camera, blurred | A layer of its own in front, modelled in Blender |
 | One light idea in each room: morning gold, garden green, diyas at night | One light idea per room |
 | The camera moves in slowly the whole time | A slow push in while a room is resting |
 | Bodies about six heads tall, soft skin light, cloth with real folds and weight | The target for the new bodies, under the faces we keep |
 
-## What is there today
+## What was there at the start
+
+This is the audit from before the work began. What has changed since is under "Where it stands".
 
 Next.js 16, React 19, TypeScript, Tailwind 4, GSAP with ScrollTrigger, Lenis. No Three.js: figures, petals and garlands are drawn by WebGL code written for this site. Rooms are still pictures; the two camera flights are rows of pictures tied to the scroll.
 
@@ -56,8 +58,8 @@ Next.js 16, React 19, TypeScript, Tailwind 4, GSAP with ScrollTrigger, Lenis. No
 
 ### Findings to correct on the way
 
-- `README.md` says the site uses Framer Motion. It is not installed.
-- The Reception's soft light circles float in front of the couple.
+- Done: `README.md` said the site uses Framer Motion, which is not installed.
+- Done: the Reception's soft light circles floated in front of the couple. They are behind them now.
 - Open results of the full round of checks are listed under "Checks" below once it is finished.
 
 ## Technical direction
@@ -71,18 +73,38 @@ Next.js 16, React 19, TypeScript, Tailwind 4, GSAP with ScrollTrigger, Lenis. No
 
 Blender 5.3.1, Node 26. Blender paints on the processor (no usable graphics chip was found for Cycles), so full-size rooms take time. Windows blocks Blender's Draco library; models are exported without it and compressed afterwards. Do not switch the Windows protection off for this.
 
+## Where it stands
+
+On 27 December 2026, on the branch `redesign`.
+
+| Part | Now | Still open |
+| --- | --- | --- |
+| Opening | New palace front and doors, modelled in Blender. Akshay and Muskan stand together, equally tall | |
+| Ceremony rooms | All seven new in the upright shape, for phones | The wide shape. The passage arch is modelled, its picture is not in the site yet |
+| Hall, courtyard, lake, walk into the courtyard | Modelled (`rooms.py`, `walk.py`) | Being painted |
+| Flowers | Modelled petal by petal, in garlands, boards and petals | |
+| Ceremonies | A flower-framed board with name, day and place; one relative from each family beside the couple; a slow push in | |
+| Gathbandhan | A cloth with weight, over the nearer shoulders | |
+| Mehendi | The two of them draw it on each other's hands, in place of the panel with two large hands | First version, being refined |
+| Figures | Taller, smaller hands, tailored bodies, deeper folds, 26 new movements. Faces kept | |
+| Language and light | Hindi and English, day and evening, switched on the doors and in the header | A family member should read the Hindi |
+| Finding the way | Map and directions use the resort's full address | Skyzza's address |
+| Turning the device, changing the language | The guest's place is kept | |
+
 ## Road map
 
 1. Audit and checks of the present site
-2. Research: at least 60 live sites, in `docs/design-research.md`
+2. Research: done, 81 live sites in [design-research.md](design-research.md)
 3. Visual direction and design system
 4. Characters: one finished pair first, judged beside the present one, then everybody
 5. More movements for everyone
 6. Rooms, flowers and garlands
 7. The opening, then every section in page order
 8. Tests on every screen size, speed, accessibility
-9. Final polish, `docs/architecture.md`, `docs/assets.md`, test report
+9. Final polish and test report. [architecture.md](architecture.md) and [assets.md](assets.md) are written
 
 ## Checks
 
-To be filled in when the full round is finished.
+New since the start: `switch`, `boards`, `knot`, `turn` and, for looking, `look`. They are described in [HANDOVER.md](HANDOVER.md).
+
+The full round and the speed tests on the finished build are still to be run. Results go here.

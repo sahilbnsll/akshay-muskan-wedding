@@ -64,7 +64,9 @@ export function WishLetter() {
     } catch { setState({ kind: "error", text: "You seem to be offline, so your wish was not sent. Please check your connection and try again." }); }
   }
   const err = (k: keyof WishErrors) => (errors[k] ? <p className="field-error" id={`err-${k}`}>{errors[k]}</p> : null);
-  const aria = (k: keyof WishErrors) => ({ "aria-invalid": errors[k] ? true : undefined, "aria-describedby": errors[k] ? `err-${k}` : undefined });
+  const aria = (k: keyof WishErrors) => ({ "aria-invalid": errors[k] ? true : undefined, "aria-describedby": [errors[k] && `err-${k}`, k === "text" && left <= 100 && "w-left"].filter(Boolean).join(" ") || undefined });
+  /** A message goes as soon as the guest starts to put it right. */
+  const mend = (k: keyof WishErrors) => { if (errors[k]) setErrors({ ...errors, [k]: undefined }); };
   const wa = contact.whatsapp && `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`Our wishes for ${couple.groom.name} & ${couple.bride.name}: `)}`;
 
   return (
@@ -88,8 +90,8 @@ export function WishLetter() {
                 <Flourish />
                 <p className="letter-lead">{wishes.text}</p>
                 <form ref={form} onSubmit={submit} noValidate>
-                  <div className="field"><label htmlFor="w-name">Your name</label><input id="w-name" name="name" autoComplete="name" maxLength={60} required {...aria("name")} />{err("name")}</div>
-                  <div className="field"><label htmlFor="w-text">Your wish</label><textarea id="w-text" name="text" rows={5} maxLength={wishes.maxLength} required onInput={(e) => setLength(e.currentTarget.value.length)} {...aria("text")} />{err("text")}{left <= 100 && <p className="field-left">{`${left} ${left === 1 ? "character" : "characters"} left`}</p>}</div>
+                  <div className="field"><label htmlFor="w-name">Your name</label><input id="w-name" name="name" autoComplete="name" maxLength={60} required onInput={() => mend("name")} {...aria("name")} />{err("name")}</div>
+                  <div className="field"><label htmlFor="w-text">Your wish</label><textarea id="w-text" name="text" rows={5} maxLength={wishes.maxLength} required onInput={(e) => { setLength(e.currentTarget.value.length); mend("text"); }} {...aria("text")} />{err("text")}{left <= 100 && <p className="field-left" id="w-left">{`${left} ${left === 1 ? "character" : "characters"} left`}</p>}</div>
                   <fieldset className="field">
                     <legend>Pin it with a flower</legend>
                     <div className="flower-row">
@@ -99,6 +101,7 @@ export function WishLetter() {
                   </fieldset>
                   <div className="hp" aria-hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
                   {state.kind === "error" && <p className="form-error" role="alert">{state.text}</p>}
+                  <p className="sr-only" role="status">{state.kind === "sending" ? "Sending your wish…" : ""}</p>
                   <PalaceButton type="submit" look="maroon" disabled={state.kind === "sending"}>{state.kind === "sending" ? "Sending your wish…" : "Send your wishes"}</PalaceButton>
                   <p className="letter-note">{wishes.note}</p>
                 </form>

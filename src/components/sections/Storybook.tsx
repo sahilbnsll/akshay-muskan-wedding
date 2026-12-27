@@ -54,7 +54,8 @@ export function Storybook() {
       if (i === n - 1) return;
       // the next leaf covers this one: it sinks a little, and rests while it cannot be seen
       gsap.timeline({ scrollTrigger: { start: when(i + 1, 1), end: down(i + 1), scrub: true, invalidateOnRefresh: true } }).to(find(".folio-in"), { scale: 0.955, ease: "none" }, 0).fromTo(find(".folio-dim"), { opacity: 0 }, { opacity: 0.6, ease: "none" }, 0);
-      ScrollTrigger.create({ start: down(i + 1), end: "max", onToggle: (s) => el.classList.toggle("is-covered", s.isActive) });
+      // a moment late, because the leaf above settles a little behind the scroll
+      ScrollTrigger.create({ start: () => down(i + 1)() + innerHeight * 0.1, end: "max", onToggle: (s) => el.classList.toggle("is-covered", s.isActive) });
     });
   });
   return (

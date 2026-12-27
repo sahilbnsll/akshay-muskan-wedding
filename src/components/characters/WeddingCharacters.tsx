@@ -24,9 +24,9 @@ export function WeddingCharacters({ event = "couture", herRight, drawing: d, chi
   const e = herRight ? -1 : 1;
   return (
     <div className={`couple look-${event} ${herRight ? "her-right" : ""} ${className}`} data-look={event} data-cone={d?.cone ?? undefined}>
-      <div className="couple-groom"><Character who="groom" look={event} dir={e} {...rest} {...(d && { henna: d.his, dries: d.seconds, cone: d.cone === "groom", zoom: d.zoom })} /></div>
+      <div className="couple-groom"><Character who="groom" look={event} dir={e} {...rest} {...(d && { henna: d.his, dries: d.seconds, cone: !!d.cone, zoom: d.zoom })} /></div>
       {children}
-      <div className="couple-bride"><Character who="bride" look={event} dir={e === 1 ? -1 : 1} {...rest} {...(d && { henna: d.hers, dries: d.seconds, cone: d.cone === "bride", zoom: d.zoom })} /></div>
+      <div className="couple-bride"><Character who="bride" look={event} dir={e === 1 ? -1 : 1} {...rest} {...(d && { henna: d.hers, dries: d.seconds, cone: !!d.cone, zoom: d.zoom })} /></div>
     </div>
   );
 }

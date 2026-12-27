@@ -25,7 +25,7 @@ const paints = (g: boolean): Act => ({
   dur: LONG, into: 0.95, hold: true, free: true,
   pose: (t, _B, e) => {
     const s = stroke(t), stop = ss(LONG - 1.1, LONG - 0.4, t), y = g ? 0 : 0.04, breath = 0.012 * sin(t * 1.7);
-    return { ...toward(e, { hip: [g ? 0.12 : 0.2, -0.05, 0.02], che: [g ? 0.26 : 0.4, -0.06 + breath, 0.08], lean: 0.12, roll: 0.05, hyaw: 0.34, yaw: g ? 0.6 : 0.66 },
+    return { ...toward(e, { hip: [g ? 0.12 : 0.2, -0.05, 0.02], che: [g ? 0.26 : 0.4, -0.06 + breath, 0.08], lean: 0.12, roll: 0.05, hyaw: 0.34, yaw: g ? 0.6 : 0.5 },
       { w: [PALM[0] - 0.52, PALM[1] - 0.36, PALM[2] - 0.16], d: [0.95, 0.16, 0.2], n: [-0.1, 1, 0.12], p: [-0.2, -1, -0.3], c: [0.3, 0.2, 0.15] },
       { w: [PALM[0] - 0.50 + s[0], PALM[1] + 0.62 + s[1] + y + 0.28 * stop, PALM[2] + 0.30 + s[2]], d: [0.66, -0.7, -0.12], n: [0.3, -0.35, -0.9], p: [-0.7, -0.7, 0.2], c: [0.42, 0.05, 0.95] }),
       head: { yaw: 0.34 * e, pitch: 0.26 - 0.2 * stop, roll: 0.10 * e + 0.02 * sin(t * 1.3) } };

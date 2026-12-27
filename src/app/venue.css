@@ -38,4 +38,8 @@
   .ticket-stub { border-right: 0; border-bottom: 2px dashed #fbedd0; padding-top: 22px; } .ticket-stub::before { border-radius: 38px 38px 3px 3px; } .ticket-stub::after { content: ""; position: absolute; top: 14px; left: 50%; width: 18px; height: 18px; translate: -50% 0; border-radius: 50%; background: #2a0d14; box-shadow: 0 0 0 4px #d6a045, 0 0 0 5px #7d5210; } .ticket-stub svg { width: 76px; height: 76px; }
   .ticket-body { text-align: center; justify-items: center; padding: 1.5rem 1.5rem 1.7rem; align-content: start; } .ticket-body::before { inset: 10px 7px 7px; } }
 
+/* The ticket is cut out with a mask, which would also cut off its focus ring: the ring goes around the holder. */
+.ticket a:focus-visible { outline: none; } .ticket:has(a:focus-visible) { outline: 3px solid #8b2130; outline-offset: 3px; border-radius: 5px; box-shadow: 0 0 0 3px #fff6e4; }
+[data-tone=evening] .ticket-body :is(b, em) { color: #ffdf9f; }
+html[lang=hi] :is(.ticket-body b, .place-rites b) { line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .ticket, .ticket:nth-child(n) { rotate: 0deg; } }

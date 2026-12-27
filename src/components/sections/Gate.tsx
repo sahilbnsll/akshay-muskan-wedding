@@ -58,7 +58,7 @@ export function Gate() {
         .from(el.querySelector(".gate-groom > *"), { x: -90, autoAlpha: 0, duration: 1.3 }, 0.5)
         .from(el.querySelector(".gate-bride > *"), { x: 90, autoAlpha: 0, duration: 1.3 }, 0.5)
         .from(el.querySelector(".gate-seal"), { scale: 0.7, autoAlpha: 0, duration: 1.2 }, 0.9)
-        .from(el.querySelector(".gate-cta"), { y: 20, opacity: 0, duration: 0.8 }, 1.1); // opacity only: it can be tapped from the start
+        .fromTo(el.querySelector(".gate-cta"), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 1.1); // opacity only: it can be tapped from the start. Both ends are given: in Hindi it is still hidden by the style sheet at this moment
     }, el);
     return () => { clearTimeout(ready); mm.revert(); show.current?.kill(); holdPage(el, false); document.documentElement.classList.remove("locked"); if (!stage.opened) { stage.opened = true; stage.lenis?.start(); } };
   }, []);
@@ -83,32 +83,38 @@ export function Gate() {
     // the doors, and the light behind them
     tl.set(q(".inv-card, .inv-covers"), { visibility: "visible" }, 0)
       .set(q(".inv-words, .inv-paper, .toran"), { visibility: "hidden" }, 0)
-      .fromTo(q(".inv-card"), { y: down, scale: small, opacity: 0 }, { y: down * 0.86, scale: small * 1.12, opacity: 1, duration: 0.9, ease: "power1.out" }, 1.1)
+      .fromTo(q(".inv-card"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 1.1)
+      // one movement from the doorway to the reader's hands, without a stop on the way
+      .fromTo(q(".inv-card"), { y: down, scale: small }, { y: 0, scale: 1, duration: 2, ease: "power3.inOut" }, 1.1)
       .set(seal, { y: toMiddle, scale: 1.55 }, 0)
-      .to(q(".gate-title, .gate-cta"), { autoAlpha: 0, y: -18, duration: 0.45, ease: "power2.in" }, 0)
+      .to(q(".gate-title, .gate-cta"), { autoAlpha: 0, y: -18, duration: 0.5, ease: "power1.inOut" }, 0)
+      // a tap may come while everybody is still arriving: the medallion finishes, and the two of them make way together, each a small step to their own side
+      .to(q(".gate-seal"), { autoAlpha: 1, scale: 1, duration: 0.6 }, 0)
+      .to(q(".gate-groom > *"), { x: 0, xPercent: -24, duration: 1.7, ease: "sine.inOut" }, 0.15)
+      .to(q(".gate-bride > *"), { x: 0, xPercent: 24, duration: 1.7, ease: "sine.inOut" }, 0.15)
+      .to(q(".gate-one > *"), { autoAlpha: 0, duration: 0.75, ease: "sine.inOut" }, 1.1)
       .fromTo(q(".gate-door-l"), { rotateY: -ajar }, { rotateY: -106, duration: 1.5, ease: "power1.inOut" }, 0.05)
       .fromTo(q(".gate-door-r"), { rotateY: ajar }, { rotateY: 106, duration: 1.5, ease: "power1.inOut" }, 0.05)
-      .fromTo(q(".gate-burst"), { autoAlpha: 0, scale: 0.16 }, { autoAlpha: 1, scale: 0.3, duration: 0.8, ease: "power1.out" }, 0.3).to(q(".gate-burst"), { scale: 1, duration: 0.95, ease: "power2.in" }, 1.1)
-      .to(q(".gate-scene"), { scale: Math.min(6, Math.max(3.4, (innerWidth * 1.1) / b.width)), duration: 1.6, ease: "power2.in" }, 0.85)
-      .to(q(".gate-scene"), { autoAlpha: 0, duration: 0.75, ease: "none" }, 1.65)
+      .fromTo(q(".gate-burst"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: "power1.out" }, 0.3).fromTo(q(".gate-burst"), { scale: 0.16 }, { scale: 1, duration: 1.75, ease: "power2.in" }, 0.3)
+      .to(q(".gate-scene"), { scale: Math.min(6, Math.max(3.4, (innerWidth * 1.1) / b.width)), duration: 2.05, ease: "power2.in" }, 0.4)
+      .to(q(".gate-scene"), { autoAlpha: 0, duration: 0.8, ease: "sine.inOut" }, 1.65)
       // the courtyard they lead to, and the invitation walking out of it
-      .fromTo(q(".inv-court"), { autoAlpha: 0, scale: 1.16 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: "power2.out" }, 1.7)
-      .to(q(".inv-card"), { y: 0, scale: 1, duration: 1.2, ease: "power3.inOut" }, 1.75)
-      .to(q(".gate-burst"), { autoAlpha: 0, scale: 1.35, duration: 1.1, ease: "power1.out" }, 2.1)
+      .fromTo(q(".inv-court"), { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: "power2.out" }, 1.7)
+      .to(q(".gate-burst"), { autoAlpha: 0, scale: 1.35, duration: 1.1, ease: "power2.out" }, 2.05)
       .fromTo(q(".inv-rays"), { opacity: 0 }, { opacity: 1, duration: 1.4 }, 2.1)
       // the covers fold back and the seal rises to its place
       .set(q(".inv-paper, .toran"), { visibility: "visible" }, 2.75)
       .from(q(".toran"), { y: -16, opacity: 0, duration: 0.9 }, 3.2)
       .to(q(".inv-cover-l"), { rotateY: -118, duration: 1.05, ease: "power2.inOut" }, 2.8)
       .to(q(".inv-cover-r"), { rotateY: 118, duration: 1.05, ease: "power2.inOut" }, 2.8)
-      .to(q(".inv-cover"), { opacity: 0, duration: 0.35, ease: "none" }, 3.5)
-      .set(q(".inv-covers"), { visibility: "hidden" }, 3.86)
+      .to(q(".inv-cover"), { opacity: 0, duration: 0.5, ease: "sine.inOut" }, 3.4)
+      .set(q(".inv-covers"), { visibility: "hidden" }, 3.92)
       .to(seal, { y: 0, scale: 1, duration: 1.05, ease: "power3.inOut" }, 2.85)
       // the words, one calm line after another
       .set(q(".inv-words"), { visibility: "visible" }, 3.2)
       .from(q(".inv-line"), { y: 14, opacity: 0, duration: 0.85, stagger: 0.19 }, 3.65)
       .from(q(".inv-him"), { xPercent: -60, opacity: 0, duration: 1.3 }, 3.5)
-      .from(q(".inv-her"), { xPercent: 60, opacity: 0, duration: 1.3 }, 3.6)
+      .from(q(".inv-her"), { xPercent: 60, opacity: 0, duration: 1.3 }, 3.5)
       // opacity only: the Tab key can reach it from the start, but a finger cannot press what it does not see yet
       .set(q(".inv-enter"), { pointerEvents: "none" }, 0).from(q(".inv-enter"), { y: 14, opacity: 0, duration: 0.7 }, 5).set(q(".inv-enter"), { pointerEvents: "auto" }, 5.2);
   }
@@ -153,9 +159,11 @@ export function Gate() {
             <img className="gate-wall" src={`${WALL}tall-m.webp`} srcSet={`${WALL}tall-m.webp 1080w, ${WALL}tall.webp 1440w`} sizes="90vw" alt="" fetchPriority="high" />
           </picture>
           <Seal className="gate-seal" decorative={false} />
-          <div className="gate-one gate-bride"><Character who="bride" look="lagan" role="gate" eager mood="glance" dir={-1} /></div>
-          <div className="gate-one gate-groom"><Character who="groom" look="lagan" role="gate" eager mood="glance" dir={1} /></div>
+          <div className="gate-one gate-bride"><Character who="bride" look="lagan" role="gate" eager mood={isOpen ? "greet" : "glance"} dir={-1} /></div>
+          <div className="gate-one gate-groom"><Character who="groom" look="lagan" role="gate" eager mood={isOpen ? "greet" : "glance"} dir={1} /></div>
         </div>
+        {/* the same frame once more, above the evening shade: the light of every lamp and window (evening.css) */}
+        <div className="gate-frame gate-lamps" aria-hidden />
       </div>
       <div className="gate-switches"><LangSwitch long /><ToneSwitch /></div>
       <div className="gate-burst" aria-hidden />

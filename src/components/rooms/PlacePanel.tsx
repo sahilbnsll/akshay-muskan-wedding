@@ -25,7 +25,7 @@ export function PlacePanel({ id }: { id: PlaceId }) {
     <article className={`place place-${id}`} aria-labelledby={`place-${id}`}>
       <Garland swags={5} drop={3} />
       <header><h3 id={`place-${id}`}>{place.name}</h3>{day && <p>{day}</p>}</header>
-      <ul className="place-rites">
+      <ul role="list" className="place-rites">
         {rites.map((e) => <li key={e.id}><a href={`#${e.id}`}><ArchWindow scene={e.id} at="50% 70%" /><b>{e.name}</b>{e.tentative ? <span>most likely</span> : !e.date && <span>day to be announced</span>}</a></li>)}
       </ul>
       {go ? (

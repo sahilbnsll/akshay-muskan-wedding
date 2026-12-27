@@ -64,7 +64,7 @@ export function Character({ who, look = "couture", mood = "idle", role, dir = wh
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={imageOf(look, who)} width={Math.round(rig.w)} height={Math.round(rig.h)} alt={decorative ? "" : `${kinOf(look)?.name ?? wedding.couple[who].name}${outfit ? `, wearing ${outfit}` : ", illustrated in wedding clothes"}`} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} draggable={false} style={{ opacity: live ? 0 : 1 }} />
       <canvas ref={canvas} aria-hidden style={{ opacity: live ? 1 : 0, left: pct(-PAD.side / rig.w), width: pct(1 + (2 * PAD.side) / rig.w), top: pct(-PAD.top / rig.h), height: pct(1 + (PAD.top + PAD.foot) / rig.h) }} />
-      {cone !== undefined && <svg ref={tube} className="henna-cone" aria-hidden style={{ opacity: live && cone ? 1 : 0, left: pct(-PAD.side / rig.w), width: pct(1 + (2 * PAD.side) / rig.w), top: pct(-PAD.top / rig.h), height: pct(1 + (PAD.top + PAD.foot) / rig.h) }}><g>
+      {cone !== undefined && <svg ref={tube} className="henna-cone" aria-hidden style={{ visibility: live && cone ? "visible" : "hidden", left: pct(-PAD.side / rig.w), width: pct(1 + (2 * PAD.side) / rig.w), top: pct(-PAD.top / rig.h), height: pct(1 + (PAD.top + PAD.foot) / rig.h) }}><g>
         {/* drawn along x: the tip at 0, the folded end at 1 */}
         <path d="M0-.006L.1-.03.86-.135Q.9-.14.9-.1V.1Q.9.14.86.135L.1.03 0 .006Z" fill="#b3224e" /><path d="M.1-.03.86-.135Q.9-.14.9-.1V-.02L.1-.004Z" fill="#ea6a8e" /><path d="M.3-.057.36-.065V.065L.3.057ZM.52-.087.58-.095V.095L.52.087Z" fill="#f3cf7a" /><path d="M.88-.12Q1.02-.1 1-.0 1.02.1.88.12Z" fill="#e6b954" /><path d="M0-.006L.1-.03V.03L0 .006Z" fill="#3b140a" />
       </g></svg>}

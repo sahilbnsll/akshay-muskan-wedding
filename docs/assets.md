@@ -13,7 +13,7 @@ Nothing on this site was bought, copied from another site or taken from a stock 
 | Bodies, clothes, jewellery | `characters/figure/*.bin` | `scripts/characters/studio`, `scripts/characters/figure` | The couple's |
 | Faces of Akshay and Muskan | `characters/figure`, `couple/` | From the artwork the couple sent | The couple's |
 | Faces of the relatives | `characters/family`, `characters/figure` | From the pictures the family sent. Sahil's portrait was brightened (`family/grade.mjs`) at his wish; the original is in `family/pristine` | The family's. They are public with this repo and the site |
-| Mehendi hands and pattern | `celebrations/` | `scripts/make-hands.mjs`, `src/lib/mehndi.ts` | The couple's |
+| Henna cone | drawn in code, `characters/Character.tsx`; the pattern on the hands is part of the outfits | Drawn for this site | The couple's |
 | Ornaments, borders, icons for the ceremonies | `ui/`, `rooms/`, `opening/`, code | Drawn for this site | The couple's |
 | Music | `audio/placeholder-music.wav` | Composed for this site as a placeholder | The couple's. Replace it only with music you may use |
 | Small icons | npm `lucide-react` | Lucide | ISC licence |

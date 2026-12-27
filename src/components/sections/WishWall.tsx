@@ -28,11 +28,11 @@ function Note({ w, i, fresh }: { w: Wish; i: number; fresh: boolean }) {
   }, []);
   return (
     <li className={`wish ${fresh ? "is-fresh" : ""}`} style={{ "--tilt": `${[-1.1, 0.8, -0.5, 1.2, -0.9, 0.6][i % 6]}deg` } as CSSProperties}>
-      <article className="wish-paper">
+      <article className="wish-paper" aria-labelledby={`by-${w.id}`}>
         <FlowerPicture kind={w.flower} view={i % 3} className="wish-pin" />
         <p ref={words} id={`wish-${w.id}`} className={`wish-text ${open ? "is-open" : ""} ${w.text.length < 70 ? "is-short" : ""}`} dir="auto">{w.text}</p>
-        {long && <button type="button" className="wish-more" aria-expanded={open} aria-controls={`wish-${w.id}`} onClick={() => setOpen(!open)}>{open ? "Fold it again" : "Read it all"}</button>}
-        <footer><b dir="auto" data-raw>{w.name}</b>{(fresh || w.at) && <span>{fresh ? "Just now" : day(w.at)}</span>}</footer>
+        {long && <button type="button" className="wish-more" aria-expanded={open} aria-controls={`wish-${w.id}`} aria-describedby={`by-${w.id}`} onClick={() => setOpen(!open)}>{open ? "Fold it again" : "Read it all"}</button>}
+        <footer><b id={`by-${w.id}`} dir="auto" data-raw>{w.name}</b>{(fresh || w.at) && <span>{fresh ? "Just now" : day(w.at)}</span>}</footer>
       </article>
     </li>
   );
@@ -66,6 +66,8 @@ export function WishWall() {
 
   // The new notes swing in from their pins. The wall keeps the height of its fullest page, so the buttons below do not jump about.
   useLayoutEffect(() => {
+    // On the first and last page the arrow that was pressed is switched off: the other one takes the keyboard focus.
+    if (document.activeElement?.matches(".pager-go:disabled")) root.current!.querySelector<HTMLElement>(".pager-go:not(:disabled)")?.focus({ preventScroll: true });
     const ul = list.current; if (!ul || !data) return;
     ul.style.minHeight = ""; tallest.current = Math.max(tallest.current, ul.offsetHeight); if (data.pages > 1) ul.style.minHeight = `${tallest.current}px`;
     const turn = turning.current; turning.current = false; if (calm()) return;
@@ -87,13 +89,13 @@ export function WishWall() {
     <Room id="wall" nav="wishes" scene="lake" tone="dark" label="wall-title">
       <div className="wrap">
         <div className="center"><Heading id="wall-title" title={wall.heading}><p>{wall.text}</p></Heading></div>
-        <div ref={root} id="pinned" className={`wall ${busy ? "is-busy" : ""}`} aria-busy={busy}>
+        <div ref={root} id="pinned" tabIndex={-1} className={`wall ${busy ? "is-busy" : ""}`} aria-busy={busy}>
           <Garland swags={5} drop={3} className="wall-garland" />
           {shown.length > 0 && <p className="wall-count" role="status">{`${pages > 1 ? `Page ${at} of ${pages}, ` : ""}${total} ${total === 1 ? "wish" : "wishes"} so far`}</p>}
           {!data && !failed && <ul className="wishes" aria-hidden>{[0, 1, 2].map((i) => <li key={i} className="wish is-blank"><span className="wish-paper"><i /><i /><i /></span></li>)}</ul>}
-          {shown.length > 0 && <ul ref={list} className="wishes" aria-label="Wishes from guests">{shown.map((w, i) => <Note key={w.id} w={w} i={i} fresh={mine.some((m) => m.id === w.id)} />)}</ul>}
+          {shown.length > 0 && <ul ref={list} role="list" className="wishes" aria-label="Wishes from guests">{shown.map((w, i) => <Note key={w.id} w={w} i={i} fresh={mine.some((m) => m.id === w.id)} />)}</ul>}
           {data && !shown.length && <div className="wall-empty"><FlowerPicture kind="marigold" /><FlowerPicture kind="rose" /><FlowerPicture kind="jasmine" /><h3>{wall.empty.title}</h3><p>{wall.empty.text}</p></div>}
-          {failed && <div className="wall-empty" role="alert"><p>The wishes could not be brought in just now.</p><PalaceButton look="gold" onClick={() => void load(want.current)}>Try again</PalaceButton></div>}
+          {failed && <div className="wall-empty" role="alert"><p>The wishes could not be brought in just now.</p><PalaceButton look="gold" onClick={() => { root.current!.focus({ preventScroll: true }); void load(want.current); }}>Try again</PalaceButton></div>}
           {pages > 1 && (
             <nav className="pager" aria-label="Pages of wishes">
               <button type="button" className="pager-go" aria-label="Newer wishes" disabled={at <= 1} onClick={() => turnTo(at - 1)}><ChevronLeft aria-hidden /></button>

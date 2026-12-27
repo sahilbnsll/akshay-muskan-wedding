@@ -61,7 +61,7 @@ function sheet({ el, st }: Engine, jobs: Job[]) {
 }
 function frame(ms: number) {
   if (!engine) return;
-  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.05, gap / 1000), t = ms / 1000; let busy = 0; const jobs: Job[] = [];
+  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.12, gap / 1000), t = ms / 1000; let busy = 0; const jobs: Job[] = [];
   const { el, st } = engine;
   // Where a whole family stands together they take turns: each of them is drawn on every second or third picture, which nobody can see.
   let crowd = 0, turn = 0; for (const p of everyone) if (p.visible && p.look !== "original") crowd++; const share = crowd > 8 ? 3 : crowd > 4 ? 2 : 1; round++;
@@ -71,7 +71,8 @@ function frame(ms: number) {
     let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(headOf(p.look, p.who)); if (!f || !h || !headReady(st)) continue;
     const little = childOf(p.look), kid = little && head(little); if (little && !kid) continue;
     if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; me.heat = old.heat; me.breath = old.breath; me.last = old.last; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
-    const trip = p.trip, now = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, Math.min(0.05, dt * share)), v = { ...now, hem: now.hem.slice(), face: { ...now.face }, sway: [...now.sway] as [number, number, number] }; // kept until the sheet is painted
+    const trip = p.trip, now = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, Math.min(0.12, dt * share)), v = { ...now, hem: now.hem.slice(), face: { ...now.face }, sway: [...now.sway] as [number, number, number] }; // kept until the sheet is painted
+    p.doing = me.now.name; p.since = me.now.t;
     if (p.henna === undefined) grown.delete(p); else { const g = grown.get(p) ?? p.henna; grown.set(p, g + Math.max(-1, Math.min((dt * share) / (p.henna > g ? p.dries ?? 1.8 : 0.5), p.henna - g))); }
     // the canvas is a window around the feet, with room for raised arms and a turning skirt
     const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min((small ? 940 : 1400) * Math.min(1.6, p.zoom ?? 1), p.h * (p.zoom ?? 1) * Math.min(2, dpr < 1.5 && !small && share === 1 ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
@@ -84,6 +85,7 @@ function frame(ms: number) {
     }
     if (p.cone) { // between thumb and forefinger of the hand that is not towards the partner
       const s = p.dir > 0 ? 0 : 1, w = v.built.wrists[s], e = p.dir, grip = [w[0] + e * 0.36, w[1] - 0.42, w[2] - 0.02], { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), at = (q: number[]) => { const k = (i: number) => VP[i] * q[0] + VP[4 + i] * q[1] + VP[8 + i] * q[2] + VP[12 + i], o = k(3); return [((k(0) / o) * 0.5 + 0.5) * uw, (0.5 - (k(1) / o) * 0.5) * uh]; };
+      const draws = /[pP]aints/.test(life.get(p)?.now.name ?? "") && life.get(p)!.now.t > 0.35; p.cone.style.opacity = draws ? "1" : "0"; // it appears in the hand that really draws
       const tip = at([grip[0] + e * 0.14, grip[1] - 0.22, grip[2] - 0.12]), back = at([grip[0] - e * 0.40, grip[1] + 0.62, grip[2] + 0.30]); p.cone.setAttribute("viewBox", `0 0 ${uw} ${uh}`); p.cone.firstElementChild!.setAttribute("transform", `translate(${tip[0].toFixed(3)} ${tip[1].toFixed(3)}) rotate(${((Math.atan2(back[1] - tip[1], back[0] - tip[0]) * 180) / Math.PI).toFixed(1)}) scale(${Math.hypot(back[0] - tip[0], back[1] - tip[1]).toFixed(3)})`);
     }
     const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; p.canvas.parentElement?.style.setProperty("--air", String(air)); }

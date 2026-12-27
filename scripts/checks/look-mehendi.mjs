@@ -1,0 +1,7 @@
+// node look-mehendi.mjs <out.jpg> <port> <WxH> [ms,ms…]   the two of them drawing on each other's hands, at these moments after the tap
+import sharp from "sharp"; import {open,wait} from "./lib.mjs"; const [,,out,port="9881",wh="390x844",when="600,2000,4000,5800,7600,9500,11500,14500"]=process.argv,[w,h]=wh.split("x").map(Number),b=await open({port:+port,w,h});
+try{ await b.goto("/#mehendi",{settle:7000}); const f=await b.find("#mehendi .cs-act .rbtn",{scroll:false}); await b.tap(f.x,f.y); const t0=Date.now(),row=[];
+ for(const ms of when.split(",").map(Number)){ await wait(Math.max(0,t0+ms-Date.now())); const r=await b.c("Page.captureScreenshot",{format:"jpeg",quality:88}); row.push(await sharp(Buffer.from(r.data,"base64")).extract({left:0,top:Math.round(h*(+process.env.CUT||0)*(+process.env.DPR||1)),width:w*(+process.env.DPR||1),height:Math.round(h*(1-(+process.env.CUT||0)*1.6)*(+process.env.DPR||1))}).resize({width:560}).toBuffer()); }
+ const m=await sharp(row[0]).metadata(),n=Math.ceil(row.length/2); await sharp({create:{width:n*(m.width+6),height:2*m.height+12,channels:3,background:"#111"}}).composite(row.map((input,i)=>({input,left:(i%n)*(m.width+6),top:Math.floor(i/n)*(m.height+6)}))).jpeg({quality:85}).toFile(out);
+ console.log("errors:",[...new Set(b.errors)].filter(e=>!/favicon|hmr/i.test(e)).slice(0,4).join(" | ")||"none");
+}catch(e){console.log("CRASH",e)} await b.close(); process.exit();

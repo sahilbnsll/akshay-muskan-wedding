@@ -29,8 +29,11 @@ const Lotus = () => (
 export function DayBanners() {
   const ref = useRef<HTMLOListElement>(null);
   useMotion(ref, (q) => {
-    // each one is let down from its rod and swings to rest; opacity only for hiding, so links can always be reached
-    q(".ban").forEach((b, i) => gsap.from(b, { rotationX: -82, opacity: 0, transformOrigin: "50% 0%", duration: 1.7, delay: innerWidth < 860 ? 0 : i * 0.16, ease: "elastic.out(1, 0.62)", scrollTrigger: { trigger: b, start: "top 88%" } }));
+    // each one is let down from its rod and swings to rest like a pendulum, slowing at every turn; opacity only for hiding, so links can always be reached
+    q(".ban").forEach((b, i) => {
+      const t = gsap.timeline({ defaults: { ease: "sine.inOut" }, delay: innerWidth < 860 ? 0 : i * 0.16, scrollTrigger: { trigger: b, start: "top 88%" } });
+      t.from(b, { opacity: 0, duration: 0.55 }, 0).fromTo(b, { rotationX: -72, transformOrigin: "50% 0%" }, { rotationX: 11, duration: 0.85 }, 0).to(b, { rotationX: -5, duration: 0.6 }).to(b, { rotationX: 2, duration: 0.55 }).to(b, { rotationX: 0, duration: 0.55 });
+    });
   });
   return (
     <ol ref={ref} className="banners">
