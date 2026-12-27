@@ -6,7 +6,7 @@ import type { Studio } from "./body";
  * The little one on her lap. He goes wherever she rocks him, but he is his own person: looks about, up at his mother, at the
  * guest, blinks when he likes and wriggles a bit when everybody laughs.
  */
-const { sin, max, min, exp } = Math, SIZE = 0.44, LAP = { x: 0.16, y: 2.02, z: 1.28 };
+const { sin, max, min, exp } = Math, SIZE = 0.44, LAP = { x: 0.14, y: 1.9, z: 1.3 };
 const scale = (k: number): M34 => Float64Array.of(k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0);
 /** Slow and never quite the same: three waves that do not fit together. */
 const drift = (t: number, s: number) => 0.5 * sin(t * 0.41 + s) + 0.3 * sin(t * 0.73 + s * 2.3) + 0.2 * sin(t * 1.27 + s * 4.1);

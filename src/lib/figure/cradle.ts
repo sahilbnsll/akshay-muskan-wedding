@@ -1,7 +1,7 @@
 import { blend, bump, F, hand, mirror, shift, ss, type Act } from "./kit";
 /** Komal, sitting with Avyukt on her lap. One arm is always round him; whatever else she does, she does with the other. */
 const { sin } = Math;
-const UNDER = hand([0.86, 4.02, 1.5], [1, -0.5, -0.4], [-0.95, -0.12, 0.3], [-0.3, 0.75, -0.6], [0.3, 0.12, 0]), ROUND = hand([0.5, 4.3, 1.74], [1, -0.4, -0.3], [-0.94, -0.16, 0.18], [0.1, 0.1, -1], [0.26, 0.12, 0]);
+const UNDER = hand([0.84, 3.78, 1.6], [1, -0.5, -0.4], [-0.95, -0.12, 0.3], [-0.3, 0.75, -0.6], [0.3, 0.12, 0]), ROUND = hand([0.5, 3.84, 1.86], [1, -0.4, -0.3], [-0.94, -0.16, 0.18], [0.1, 0.1, -1], [0.26, 0.12, 0]);
 const hold = (dy = 0) => ({ L: mirror(shift(ROUND, 0, dy, 0)), R: shift(UNDER, 0, dy, 0) });
 export const CRADLE = {
   /** Side to side, the way one rocks a baby without thinking about it. */
@@ -15,5 +15,5 @@ export const CRADLE = {
   /** Turns a little, so that his father can see him laugh. */
   herShowBoth: { dur: 4, into: 0.7, hold: true, pose: (t, _B, e) => { const k = ss(0.1, 0.8, t) * (1 - ss(3.2, 4, t)); return { ...hold(0.03 * sin(t * 3)), yaw: 0.2 * e * k, che: [0.08 * e * k, -0.01, 0.02], roll: 0.04 * e * k, head: { yaw: 0.3 * e * k, roll: 0.07 * e * k, pitch: 0.03 } }; }, face: (t) => ({ smile: 0.9, near: 0.8, open: 3 * bump(1, 2.4, t) }) },
   /** A finger for him to look at, up and down and round. */
-  herPlay: { dur: 4.4, into: 0.6, pose: (t) => { const k = ss(0.1, 0.6, t) * (1 - ss(3.6, 4.4, t)), c = sin(t * 4.2), d = Math.cos(t * 4.2); return { ...hold(), R: blend(UNDER, shift(F.say, -0.12 + 0.12 * c, 0.02 + 0.1 * d, 0.62, { d: [-0.35, 0.75, 0.3], n: [-0.4, 0, -0.9], c: [0.6, 0.12, 0] }), k), head: { pitch: 0.17 * k, yaw: 0.12 * k, roll: 0.06 * c * k } }; }, face: (t) => ({ smile: 1, open: 6 * bump(0.8, 3.4, t), look: 2.5, brow: 3 * bump(0.4, 1.4, t) }) },
+  herPlay: { dur: 4.4, into: 0.6, pose: (t) => { const k = ss(0.1, 0.6, t) * (1 - ss(3.6, 4.4, t)), c = sin(t * 4.2), d = Math.cos(t * 4.2); return { ...hold(), R: blend(UNDER, shift(F.say, 0.34 + 0.1 * c, 0.1 + 0.1 * d, 0.5, { d: [-0.35, 0.75, 0.3], n: [-0.4, 0, -0.9], c: [0.6, 0.12, 0] }), k), head: { pitch: 0.17 * k, yaw: 0.12 * k, roll: 0.06 * c * k } }; }, face: (t) => ({ smile: 1, open: 6 * bump(0.8, 3.4, t), look: 2.5, brow: 3 * bump(0.4, 1.4, t) }) },
 } satisfies Record<string, Act>;
