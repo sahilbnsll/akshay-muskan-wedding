@@ -4,7 +4,7 @@ const SHEET = { jaal: 0, buti: 1, kali: 2, border: 3, bandhani: 4, yoke: 5, mehn
 /** Flowers at even steps along a hanging loop. Mirrored left to right by the studio. */
 const strung = (n, w, y0, l, step) => { const at = (t) => [w * Math.cos(t) ** 0.8, y0 - l * Math.sin(t)], pts = [at(Math.PI / 2)]; for (let t = Math.PI / 2; t > 0; t -= 0.002) { const q = at(t), z = pts.at(-1); if (Math.hypot(q[0] - z[0], q[1] - z[1]) >= step) pts.push(q); } for (let y = y0 + step * 0.6; y < y0 + 0.2; y += step) pts.push([w, y]); return { [n + "_N"]: pts.length, [n + "_P"]: `vec2[${pts.length}](${pts.map(([x, y]) => `vec2(${x.toFixed(3)},${y.toFixed(3)})`).join(",")})` }; };
 const mala = (l) => ({ MALA: 1, MALA_R: ".150", _mala: l }), S = 2.56;
-const g = { MAIN_S: SHEET.jaal, MAIN_K: ".62", HEM: "1.95", FRONTZ: ".62", SHAWL_S: SHEET.buti }, b = { HEM: ".13", SKW: "1.98", KALI: "22.", BORDER: ".80", SKIRT_S: SHEET.kali, SKIRT_K: "1.", CHOLI_S: SHEET.jaal, CHOLI_K: "1.1", SLV: ".62", BANGLES: 1, FRONTZ: ".42", SHAWL_S: SHEET.buti };
+const g = { MAIN_S: SHEET.jaal, MAIN_K: ".62", HEM: "1.95", FRONTZ: ".62", SHAWL_S: SHEET.buti }, b = { HEM: ".46", SKW: "1.98", KALI: "22.", BORDER: ".80", SKIRT_S: SHEET.kali, SKIRT_K: "1.", CHOLI_S: SHEET.jaal, CHOLI_K: "1.1", SLV: ".62", BANGLES: 1, FRONTZ: ".42", SHAWL_S: SHEET.buti };
 const seat = { SIT: S.toFixed(2), CUSH: ".40", CUSH_TOP: ".40", CUSHW: "1.70" };
 const GOLD = "#e6b04e";
 

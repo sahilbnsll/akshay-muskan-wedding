@@ -36,7 +36,12 @@ float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fra
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
 float n3(vec3 p){ return (vn(p.xy+p.z*1.7)+vn(p.zy+p.x*1.3+7.)+vn(p.xz+p.y*1.1+3.))/3.; }
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+#ifdef MESH
+uniform float ONLY; // the baker asks for one material at a time
+void U(inout vec2 a,float d,float m){ if(ONLY>.5&&abs(m-ONLY)>.5)return; if(ONLY>.5&&abs(m-11.)<.5)d-=.017; if(d<a.x)a=vec2(d,m); }
+#else
 void U(inout vec2 a,float d,float m){ if(d<a.x)a=vec2(d,m); }
+#endif
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float smax(float a,float b,float k){ return -smin(-a,-b,k); }
 float seg(vec3 p,vec3 a,vec3 b,float r1,float r2){ vec3 pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-mix(r1,r2,h); }
@@ -100,9 +105,15 @@ float folds(vec3 p,float a){ float y=p.y,low=smoothstep(4.3,2.3,y); return low*(
 void legs(inout vec2 r,vec3 p){ for(int i=0;i<2;i++){ vec3 h=J[10+i*3],k=J[11+i*3],a=J[12+i*3]; vec4 f=HP[2+i]; vec3 d=normalize(a-k); float l=smin(seg(p,h,k,.40,.285),smin(seg(p,k,mix(k,a,.42)-vec3(0,0,.03),.275,.268),seg(p,mix(k,a,.42),a,.255,.178),.08),.10);
     float s=dot(p-a,-d); { float an=atan(p.x-a.x,p.z-a.z); l+=(.0075*sin(s*31.+2.2*sin(an+s*2.)+f.x*9.)+.004*sin(s*53.+3.*sin(an*2.+1.)))*smoothstep(.95,.15,s)*smoothstep(-.1,.1,s)*(.6+.4*sin(an*1.+2.)); } U(r,l*.86,4.);
     vec3 q=p-a; q.xz=rot(f.x)*q.xz; q.yz=rot(-f.y)*q.yz; q=q/1.14; q.y+=.352; float b=ell(q-vec3(0,.155,.17),vec3(.205,.175,.47)); b=smin(b,seg(q,vec3(0,.13,.52),vec3(0,.20,.70),.115,.05),.10); b=smin(b,seg(q,vec3(0,.20,.70),vec3(0,.335,.665),.045,.022),.04); b=smin(b,ell(q-vec3(0,.21,-.12),vec3(.185,.17,.20)),.08); b=smax(b,.012-q.y,.03); U(r,b*.9,5.);
-    U(r,length(vec2(length((q-vec3(0,.33,-.03)).xz*vec2(1.,.72))-.175,q.y-.315-.25*q.z*q.z))-.020,6.); U(r,rbox(q-vec3(0,.018,.10),vec3(.185,.02,.50),.02),21.); } }
+    U(r,length(vec2(length((q-vec3(0,.33,-.03)).xz*vec2(1.,.72))-.175,q.y-.315-.25*q.z*q.z))-.020,6.); U(r,ell(q-vec3(0,.022,.16),vec3(.185,.030,.47)),21.); } }
 #else
 // ───────────────────────────── Muskan
+#ifndef SIT
+// bare ankles, payal and embroidered jutis under the lehenga
+void legs(inout vec2 r,vec3 p){ for(int i=0;i<2;i++){ vec3 k=J[11+i*3],a=J[12+i*3]; vec4 f=HP[2+i]; float l=seg(p,k,a,.21,.118); U(r,l,1.);
+    vec3 q=p-a; q.xz=rot(f.x)*q.xz; q.yz=rot(-f.y)*q.yz; U(r,length(vec2(length(q.xz)-.150,q.y-.10-.18*q.z))-.024,6.); { vec2 c=pol(vec2(q.x,q.z),16.); U(r,length(vec3(c.x-.160,q.y-.055-.18*q.z,c.y))-.021,7.); } q.y+=.40; q=q/.90; float b=ell(q-vec3(0,.155,.17),vec3(.190,.165,.45)); b=smin(b,seg(q,vec3(0,.13,.50),vec3(0,.19,.67),.105,.045),.10); b=smin(b,seg(q,vec3(0,.19,.67),vec3(0,.32,.64),.042,.020),.04); b=smin(b,ell(q-vec3(0,.20,-.12),vec3(.170,.16,.19)),.08); b=smax(b,.012-q.y,.03); b=smax(b,q.y-.27+.35*q.z,.03); U(r,b*.9,5.);
+    U(r,ell(q-vec3(0,.022,.15),vec3(.172,.030,.45)),21.); } }
+#endif
 float trunk(vec3 p){ float y=p.y; float w=mix(.435,.545,smoothstep(4.75,5.45,y)); w=mix(w,.50,smoothstep(5.6,6.0,y)); float z=mix(.36,.375,smoothstep(4.75,5.4,y)); z=mix(z,.29,smoothstep(5.55,6.0,y)); w+=BREATH*.007; z+=BREATH*.012;
   vec2 q=p.xz/vec2(w,z); float d=(length(q)-1.)*z; vec3 k=vec3(abs(p.x),p.yz); d=smax(d,y-5.98,.12); d=smin(d,ell(k-vec3(.205,5.42,.175),vec3(.285,.27,.265+BREATH*.01)),.20); d=smin(d,seg(k,vec3(.10,5.90,-.02),vec3(.46,5.83,0),.175,.176),.17); return smin(d,seg(p,vec3(0,5.92,-.04),vec3(0,6.8,-.06),.212,.198),.20); }
 float skirt(vec3 p,out vec2 uv){ float y=p.y;
@@ -153,7 +164,11 @@ vec2 map(vec3 p){
 #endif
 #else
   { vec3 k=q-vec3(.05,6.22,-.40); U(r,(ell(k,vec3(.70,.66,.20))+.010*sin(k.x*34.+2.*sin(k.y*3.)))*.9,31.); }
-  { float s0=1e3; vec2 uv; s0=skirt(g,uv); if(q.y>4.70)U(r,smax(b,4.72-q.y,.03)*.92,2.); U(r,s0,3.); sf=smin(b,s0,.12);
+  { 
+#ifndef SIT
+    legs(r,p);
+#endif
+    float s0=1e3; vec2 uv; s0=skirt(g,uv); if(q.y>4.70)U(r,smax(b,4.72-q.y,.03)*.92,2.); U(r,s0,3.); sf=smin(b,s0,.12);
     float y=q.y-4.82; float wb=length(q.xz/vec2(.455,.385)); U(r,smax(abs(wb-1.02)*.38-.020,abs(y)-.085,.03)-.008,12.); if(q.z>0.){ float an=atan(q.x/.455,q.z/.385); float k=clamp(round(an/.21),-6.,6.); vec2 e=vec2((an-k*.21)*.43,y); float z=(wb-1.06)*.38; U(r,ell(vec3(e,z),vec3(.062,.070,.035)),6.); U(r,length(vec3(e,z-.024))-.030,mod(k+12.,2.)<.5?8.:9.); U(r,length(vec3(e+vec2(0,.115),z-.02))-.026,7.); } }
 #ifndef FLORAL
   if(q.z>-.05){ // kundan choker, then a long rani haar
@@ -311,6 +326,22 @@ Mat paint(float id,vec3 p,vec3 n){
   return Mat(GOLDC,.30,.85,.1,0.);
 }
 vec3 env(vec3 d,float r){ vec3 c=mix(vec3(.24,.14,.085),vec3(1.0,.93,.84),smoothstep(-.55,.75,d.y))*.62; float w=.42*r; c+=vec3(3.6,3.1,2.5)*smoothstep(.62-w,.93+.3*w,dot(d,normalize(vec3(-.58,.52,.62))))*(1.-.55*r); c+=vec3(2.5,1.8,1.15)*smoothstep(.70-w,.95+.3*w,dot(d,normalize(vec3(.88,.28,-.15))))*(1.-.5*r); c+=vec3(1.2,1.1,1.)*smoothstep(.82-w,.97,dot(d,normalize(vec3(.35,.25,.9))))*(1.-.6*r); return c; }
+#ifdef MESH
+uniform sampler2D PTS; uniform float EPS;
+vec3 slope(vec3 p,float e){ vec2 k=vec2(1,-1); return (k.xyy*map(p+k.xyy*e).x+k.yyx*map(p+k.yyx*e).x+k.yxy*map(p+k.yxy*e).x+k.xxx*map(p+k.xxx*e).x)/(4.*e); }
+void main(){ vec4 q=texelFetch(PTS,ivec2(gl_FragCoord.xy),0); vec3 p=q.xyz; oA=vec4(0); oB=vec4(0); if(q.w<.5)return;
+  if(PASS==0){ oA=vec4(map(p).x,0,0,1); return; }
+#if WHO==1
+#ifndef SIT
+  if(PASS==2){ vec2 uv; float c=.5-.5*cos(p.x*KALI+.55*sin(p.x*3.+1.)+.45*sin(p.x*5.+2.4)+.12*sin(HEM*1.6+p.x*4.)); float y=mix(4.86,HEM+.035*c+.02*sin(p.x*4.),p.y); vec3 d=vec3(sin(p.x),0,cos(p.x)); float yy=clamp(y,HEM+.06,4.85); p=d*(3.-skirt(d*3.+vec3(0,yy,0),uv)/.82); p.y=y; }
+#endif
+#endif
+  if(PASS==1)for(int i=0;i<6;i++){ float d=map(p).x; vec3 g=slope(p,.004); p-=clamp(d/max(dot(g,g),.05),-EPS,EPS)*g; }
+  vec3 n=normalize(slope(p,PASS==2?.012:min(EPS*.5,.012))); oA=vec4(p,1); oB=vec4(n,1); }
+#elif defined(MESHAO)
+uniform sampler2D PTS,NRM;
+void main(){ vec4 q=texelFetch(PTS,ivec2(gl_FragCoord.xy),0); vec3 n=texelFetch(NRM,ivec2(gl_FragCoord.xy),0).xyz,p=q.xyz; oA=vec4(0); oB=vec4(0); if(q.w<.5)return; float inside=map(p).x; HEAD=1; float o=occ(p+n*.03,n); oA=vec4(o,inside,map(p+n*.05).x,1); }
+#else
 void main(){
   vec3 rd=normalize(vec3(0,-.075,-1)); if(PASS==0){ vec3 o=vec3(gl_FragCoord.xy*8.*V.z+V.xy,0)-rd*9.; float c=5.8*V.z,t=4.5; for(int i=0;i<70;i++){ float d=map(o+rd*t).x-c; if(d<.004)break; t+=d; if(t>13.)break; } oA=vec4(t>13.?99.:t-.02); return; }
   if(PASS==2&&texelFetch(EDG,ivec2(gl_FragCoord.xy),0).r<.5)discard;
@@ -324,3 +355,4 @@ void main(){
   vec3 col=m.c*(1.-m.me)*L*.60+sp; col+=m.c*m.sh*pow(1.-nv,2.6)*(vec3(1.3,1.15,1.)*(.4+.6*sh)+.3)*aoc*.9; if(h.y>17.5&&h.y<18.5)col=m.c;
   oA=vec4(col,1.); if((h.y>23.5&&h.y<28.5||h.y==1.||h.y==12.||h.y==6.||h.y==21.||h.y==17.)&&p.z>FRONTZ&&p.y+SEAT>4.4&&(length(p-WL)<1.3||length(p-WR)<1.3))oB=vec4(col,1.);
 }
+#endif
