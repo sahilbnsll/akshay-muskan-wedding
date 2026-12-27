@@ -1,10 +1,11 @@
-// How soon each ceremony's room and clothes are there on mobile data: BASE=… node rooms-load.mjs <port> [KB per second] [ms to stay in each room]
+// How soon each ceremony's room and clothes are there on mobile data: BASE=… node rooms-load.mjs <port> [KB per second] [ms to stay in each room] [light|dark]
 // Walks down the page the way a guest does, so everything that queues ahead of the rooms is on the line too.
-import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9790",kb="400",stay="2500"]=process.argv;
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9790",kb="400",stay="2500",tone]=process.argv;
 const b=await open({port:+port,w:390,h:760}); const at={},kind={}; let t0=Date.now();
 b.on("Network.requestWillBeSent",e=>at[e.requestId]={u:new URL(e.request.url).pathname.replace("/assets/",""),s:Date.now()-t0,p:e.request.initialPriority}); b.on("Network.loadingFinished",e=>{const r=at[e.requestId];if(r){r.e=Date.now()-t0;r.b=e.encodedDataLength}});
 await b.c("Network.setCacheDisabled",{cacheDisabled:false}); await b.c("Network.emulateNetworkConditions",{offline:false,latency:120,downloadThroughput:+kb*1024,uploadThroughput:90*1024});
 await b.goto("/",{settle:1500});
+if(tone){await b.ev(`localStorage.setItem("palace:tone",arg)`,tone);await b.goto("/",{settle:1500});console.log("tone:",await b.ev("return JSON.stringify(document.documentElement.dataset)+' '+document.documentElement.className.slice(-60)"))}
 const [top,high]=await b.ev(`const r=document.querySelector('#celebrations').getBoundingClientRect();return [r.top+scrollY,r.height]`);
 for(let y=0;y<top;y+=top/14){await b.ev(`scrollTo(0,${y})`);await wait(700)}
 const step=high/7, blank=[],bare=[],IDS=['lagan','bhaat','haldi','mehendi','phera','baraat','reception']; const from=Date.now()-t0;

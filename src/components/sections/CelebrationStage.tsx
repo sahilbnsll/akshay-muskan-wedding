@@ -133,8 +133,8 @@ export function CelebrationStage() {
 
     const wear = (n: number, seated: boolean, moved: boolean) => {
       const L = live.current, want = dressed(EV[n].id, seated); L.seated = seated; if (want === L.look) return;
-      // An outfit that is still on its way is not half put on: they keep what they wear, and the silk brings it once it is there.
-      if (!ready(want) && performance.now() - (late ||= performance.now()) < (pictured(want) ? 900 : 7000)) { clearTimeout(fitting); fitting = window.setTimeout(() => wear(L.at, L.seated, false), 90); return; } late = 0;
+      // An outfit that is still on its way is not put on, or they would vanish: they keep what they wear, and the silk brings it once it is there.
+      if (!ready(want) && performance.now() - (late ||= performance.now()) < (pictured(want) ? 900 : 60000)) { clearTimeout(fitting); fitting = window.setTimeout(() => wear(L.at, L.seated, false), 90); return; } late = 0;
       if (moved || still || L.covered) { sweep.current?.kill(); sweep.current = null; L.look = want; setLook(want); setLeft(L.left); return; }
       if (sweep.current) return; // it will bring whatever is right when it gets there
       const u = { v: 0 }; let done = false; setMood("idle");
