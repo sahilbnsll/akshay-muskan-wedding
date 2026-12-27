@@ -5,7 +5,7 @@ import type { ActName } from "./moves";
  * (`role`): the gate, the letter, the farewell and so on each have movements of their own. Names are in gestures.ts,
  * manners.ts and dances.ts.
  */
-export type Role = "gate" | "unpainted" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell";
+export type Role = "gate" | "unpainted" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell" | "stage";
 /** What one of them does, and what the other does with it. */
 export type Duet = readonly [him: ActName, her: ActName];
 export type Part = { /** Ways of simply standing there. */ rest: ActName[]; /** Little things they do by themselves. */ own: ActName[]; /** When their thoughts are with the other one. */ near: ActName[]; greet: ActName[]; wave: ActName[]; welcome: ActName[]; /** Alone: what the scene is about, and a celebration. */ act: ActName[]; party: ActName[]; talk: ActName[] };
@@ -108,6 +108,8 @@ for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "kom
 
 /** The parts of the page beside the ceremonies. */
 const ROLES: Partial<Record<Role, Scene>> = {
+  // behind the couple in a ceremony: they clap along and leave the floor to the two of them
+  stage: { groom: { own: ["applaud", "laugh", "groove"], near: ["laugh"], greet: ["namaste"], party: ["applaud", "clap", "groove"] }, bride: { own: ["herApplaud", "herGroove", "giggle"], near: ["giggle"], greet: ["herNamaste"], party: ["herApplaud", "herClap", "herGroove"] }, duets: { act: [["applaud", "herApplaud"]], party: [["applaud", "herApplaud"], ["clap", "herClap"], ["groove", "herGroove"]] } },
   // they wait for somebody, and it is you
   gate: { groom: { rest: ["restClasp", "restL", "restR"], own: ["lookUp", "stole", "groove", "all"], near: ["admire", "wave", "whisper"] }, bride: { rest: ["restL", "restR", "herRestArm"], own: ["jhumka", "herLookUp", "tuck", "herWave"], near: ["bashful", "giggle"] } },
   // the Mehendi before anybody has drawn it: nothing to show yet

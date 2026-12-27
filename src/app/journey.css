@@ -98,3 +98,6 @@
   .film, .film-frame { height: 100svh; } .film-scene { opacity: 1; visibility: visible; } .film-beat:not([data-open]), .film-names, .film-canvas, .film-hint { display: none; } .film-resort .film-dusk { opacity: .34; }
   .cs-layer, .cs-scene::after { opacity: 1; } .cs-shade { opacity: .8; } .cs-stage { background: var(--deep); }
 }
+
+/* lines of text in a film never stand in the way of a finger */
+.film-low, .film-end, .film-note, .film-statement { pointer-events: none; }

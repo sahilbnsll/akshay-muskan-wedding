@@ -232,3 +232,11 @@
 @media (min-width: 640px) and (min-height: 860px) and (max-aspect-ratio: 1/1) { .board { width: min(64vw, 33rem); padding: 2.1rem 2.4rem 1.5rem; border-width: 7px; border-radius: 28px; } .board::before { inset: 7px; border-radius: 18px; } .bd-crest { width: 150px; top: -22px; } .cs-title { top: calc(var(--nav-h) + var(--bar) + 26px + env(safe-area-inset-top)); }
   .board .heading-hindi { font-size: 1.75rem; } .board .cs-name { font-size: clamp(3.6rem, 9.4vw, 5.2rem); } .board .cs-tag:not(.cs-vow) { min-height: 0; max-width: none; margin-top: .35rem; font-size: 1.35rem; } .bd-facts { gap: .3rem; margin-top: .8rem; padding-top: .8rem; font-size: 1.4rem; } .bd-facts svg { width: 23px; height: 23px; } .board .lamps { margin-top: .9rem; } .board .cs-verse { font-size: 2.6rem; } .board .cs-round, .board .cs-vow { font-size: 1.3rem; max-width: none; }
   .cstage .cs-act .rbtn { min-height: 62px; padding-inline: 2.6rem; font-size: 1.3rem; } .cs-more { font-size: 1.25rem; min-height: 52px; } .cstage { --bar: 100px; } .cs-bar li { width: 14vw; max-width: 128px; } .cb-seal { width: 54px; height: 54px; } .cb-seal .emblem { width: 33px; height: 33px; } .cs-bar li + li::before { top: 36px; } .cb-name { font-size: 1.15rem; margin-top: 7px; } .cs-act { padding-bottom: calc(2.2svh + var(--safe-b)); gap: .4rem; } }
+
+/* ───────── one from each family stands behind them (GUESTS in CelebrationStage.tsx) ───────── */
+.cs-kin { position: absolute; bottom: calc(var(--ft) + 2.6%); --couple-h: min(var(--sh) * .34, 72cqw, 34cqh); transition: opacity .2s; pointer-events: none; } .cs-kin > .character { transform: translateX(-50%); }
+.cs-kin-l { left: calc(50% - min(38cqw, 44cqh)); } .cs-kin-r { left: calc(50% + min(38cqw, 44cqh)); }
+@media (min-aspect-ratio: 4/5) { .cs-kin { bottom: calc(var(--fw) + 4%); --couple-h: min(var(--sh) * .42, 28cqw, 50cqh); } .cs-kin-l { left: calc(50% - min(21cqw, 44cqh)); } .cs-kin-r { left: calc(50% + min(21cqw, 44cqh)); } }
+@media (max-height: 610px) and (max-aspect-ratio: 1/1), (max-height: 500px) { .cs-kin { display: none; } }
+/* while a room rests, the camera moves in, slower than anybody notices */
+@media (prefers-reduced-motion: no-preference) { .cs-layer > .scenery > .scenery-in { animation: push-in 26s ease-in-out infinite alternate; } } @keyframes push-in { to { transform: scale(1.045); } }

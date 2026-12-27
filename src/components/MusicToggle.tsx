@@ -11,30 +11,33 @@ import { MusicMedallion, type MusicState } from "./palace/MusicMedallion";
  */
 export function MusicToggle() {
   const audio = useRef<HTMLAudioElement>(null), fading = useRef(false);
-  const [now, setNow] = useState<"off" | "wait" | "on">("off");
+  const [now, setShown] = useState<"off" | "wait" | "on">("off"), is = useRef(now);
+  /** What is true this very moment, for a second tap that comes before the medallion has been drawn again. */
+  const setNow = (to: typeof now) => { is.current = to; setShown(to); };
   const [ok, setOk] = useState(true);
   const play = async () => {
     const a = audio.current; if (!a) return;
     if (a.paused) a.volume = 0;
     setNow("wait");
     // play() answers when the first sound is out. A refusal, or a second tap that called it off, leaves the music off.
-    try { await a.play(); if (!a.paused) heard(); } catch { if (a.paused) setNow("off"); }
+    fading.current = false; gsap.killTweensOf(a);
+    try { await a.play(); if (!a.paused && is.current !== "off") heard(); } catch { if (a.paused) setNow("off"); }
   };
   const heard = () => { fading.current = false; setNow("on"); gsap.to(audio.current, { volume: wedding.music.volume, duration: 1.5, overwrite: true }); };
   const stop = () => {
     const a = audio.current; if (!a) return;
-    setNow("off");
-    if (now === "wait") { a.pause(); return; }
+    const was = is.current; setNow("off");
+    if (was === "wait") { a.pause(); return; }
     fading.current = true; gsap.to(a, { volume: 0, duration: 0.5, overwrite: true, onComplete: () => { fading.current = false; a.pause(); } });
   };
   useEffect(() => (wedding.music.playOnOpen ? onOpened(() => void play()) : undefined), []);
   // Shared with the medallion in the header and with the venue film, which offers the music too.
-  useEffect(() => { const state: MusicState = { ready: !!wedding.music.src && ok, on: now === "on", wait: now === "wait", toggle: () => { if (now === "off") void play(); else if (now === "on") stop(); }, cancel: stop }; music.set(state); });
+  useEffect(() => { const state: MusicState = { ready: !!wedding.music.src && ok, on: now === "on", wait: now === "wait", toggle: () => { if (is.current === "off") void play(); else if (is.current === "on") stop(); }, cancel: stop }; music.set(state); });
   if (!wedding.music.src || !ok) return null;
   return (
     <>
       {/* a phone call, pulled-out headphones and the phone's own play and pause keys are heard too */}
-      <audio ref={audio} src={wedding.music.src} loop preload="none" onPlaying={() => { if (now === "off" && !fading.current) heard(); }} onPause={() => setNow("off")} onError={() => setOk(false)} />
+      <audio ref={audio} src={wedding.music.src} loop preload="none" onPlaying={() => { if (is.current === "off" && !fading.current) heard(); }} onPause={() => setNow("off")} onError={() => setOk(false)} />
       <MusicMedallion className="music-float" />
     </>
   );

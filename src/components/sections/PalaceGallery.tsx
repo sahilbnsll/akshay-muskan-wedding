@@ -48,7 +48,7 @@ export function PalaceGallery() {
     if (isOpen && !d.open) { d.showModal(); stage.lenis?.stop(); }
     if (!isOpen && d.open) d.close();
     if (!isOpen) return;
-    const key = (e: KeyboardEvent) => { const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (n) { setDir(n); setAt((i) => (i === null ? i : (i + n + items.length) % items.length)); } };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setAt(null); return; } const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (n) { setDir(n); setAt((i) => (i === null ? i : (i + n + items.length) % items.length)); } };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   }, [isOpen, items.length]);
 

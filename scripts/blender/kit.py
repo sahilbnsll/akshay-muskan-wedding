@@ -162,7 +162,7 @@ def bloom(kind, c_in, c_out, n=70, form="genda"):
     tr = m.n("ShaderNodeBsdfTranslucent"); m.l(hs.outputs[0], tr.inputs[0]); x = m.n("ShaderNodeMixShader"); x.inputs[0].default_value = .28; m.l(m.b.outputs[0], x.inputs[1]); m.l(tr.outputs[0], x.inputs[2]); m.l(x.outputs[0], m.t.nodes["Material Output"].inputs[0])
     o = mesh(kind, v, f, m.m, uv=uv); o.location = (0, 0, -50); BLOOM[kind] = o; return o
 def flowers():
-    bloom("genda", "#c43000", "#ff7a08"); bloom("gold", "#d98400", "#ffc31a"); bloom("ivory", "#cdb277", "#fffaea"); bloom("rose", "#5c0008", "#cf1022", 26, "rose"); bloom("blush", "#e8a99a", "#fbd3cd", 26, "rose"); bloom("coral", "#e06a35", "#ffa27a", 26, "rose"); bloom("white", "#d8dcae", "#ffffff", 20, "rose"); bloom("magenta", "#8a0640", "#ec2f7e", 60); bloom("violet", "#4a1f86", "#9a62dd", 60)
+    bloom("genda", "#d85400", "#ff9410"); bloom("gold", "#e89a00", "#ffd02a"); bloom("ivory", "#e6cf96", "#fffbe8"); bloom("rose", "#5c0008", "#cf1022", 26, "rose"); bloom("blush", "#e8a99a", "#fbd3cd", 26, "rose"); bloom("coral", "#e06a35", "#ffa27a", 26, "rose"); bloom("white", "#d8dcae", "#ffffff", 20, "rose"); bloom("magenta", "#8a0640", "#ec2f7e", 60); bloom("violet", "#4a1f86", "#9a62dd", 60)
     v, f, uv = [], [], []; _petal(v, f, uv, Matrix.Identity(4), 1., .17, -.7, -.35, False, 4, 8); m = plain("leaf", "#1f5a1a", .42); o = mesh("leaf", v, f, m.m); o.location = (0, 0, -50); BLOOM["leaf"] = o
 def put(kind, at, d, face=(0, -1, 0), spin=None):
     """One flower of diameter d that looks towards `face`."""
@@ -256,7 +256,7 @@ def shoot(out, shape, px, samples, focus=6.1, stop=1.6, look="AgX", exposure=0.,
     s = S(); tall = shape == "tall"; W, H = (1440, 2620) if tall else (2560, 1440); s.render.engine = "CYCLES"; s.cycles.device = "CPU"; s.cycles.samples = samples; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02; s.cycles.use_denoising = True; s.cycles.max_bounces = 7; s.cycles.diffuse_bounces = 3; s.cycles.glossy_bounces = 3; s.cycles.transmission_bounces = 5; s.cycles.sample_clamp_indirect = 6; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False
     s.render.resolution_x, s.render.resolution_y = W, H; s.render.resolution_percentage = max(1, round(100 * px / H)); s.render.filepath = out; s.render.image_settings.file_format = "PNG"; s.view_settings.view_transform = look; s.view_settings.exposure = exposure
     try: s.view_settings.look = contrast
-    except TypeError: pass
+    except TypeError: s.view_settings.look = "None"
     high = 3.6 if tall else 2.95; under = .135 * high if tall else .085 * high; c = bpy.data.cameras.new("cam"); o = link(bpy.data.objects.new("cam", c)); o.location = (0, -6, 1.35); o.rotation_euler = (PI / 2, 0, 0); c.sensor_fit = "VERTICAL"; c.angle_y = 2 * math.atan(high / 2 / 6); c.shift_y = ((high / 2 - under) - 1.35) / high * (1 if tall else 1); c.dof.use_dof = True; c.dof.focus_distance = focus; c.dof.aperture_fstop = stop; c.clip_end = 400; s.camera = o; bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
 
 # ───────── things of a wedding ─────────

@@ -21,7 +21,7 @@ import { Heap } from "../celebrations/Heaps";
 import { MehndiHands } from "../celebrations/MehndiHands";
 import { Silk } from "../celebrations/Silk";
 import { WORLDS } from "../celebrations/worlds";
-import { preloadLook } from "../characters/Character";
+import { Character, preloadLook } from "../characters/Character";
 import { CharacterScene } from "../characters/WeddingCharacters";
 import { PetalAnimation, shower, type Burst } from "../PetalAnimation";
 import { Heading, PalaceButton } from "../palace/pieces";
@@ -29,6 +29,8 @@ import { Gathbandhan } from "../palace/Gathbandhan";
 import { SacredFire } from "../palace/SacredFire";
 import { Scenery } from "../palace/Room";
 
+/** Who stands behind the two of them and claps along: always one from each family. */
+const GUESTS: Record<WeddingEvent["id"], [[Look, Who], [Look, Who]]> = { lagan: [["pawan", "groom"], ["anil", "groom"]], bhaat: [["nirmal", "bride"], ["ashu", "bride"]], haldi: [["sahil", "groom"], ["vishal", "groom"]], mehendi: [["komal", "bride"], ["prachi", "bride"]], phera: [["nirmal", "bride"], ["anil", "groom"]], baraat: [["sahil", "groom"], ["saurabh", "groom"]], reception: [["avdesh", "groom"], ["apoorva", "bride"]] };
 /** Four beats of the dhol, in milliseconds: they dance for whole bars. */
 const BAR = BEAT * 4000;
 
@@ -187,6 +189,7 @@ export function CelebrationStage() {
       const lead = clamp((y - G[0].top + H * 0.42) / (H * 0.34)), welcome = t > 0 ? (n === b ? ease((t - 0.74) / 0.24) : 0) : v.past ? 0 : 1 - clamp(m * 2.6), words = Math.min(lead, welcome);
       bar.style.opacity = String(lead); bar.style.visibility = lead < 0.02 ? "hidden" : "";
       if (title.current) { title.current.style.opacity = words.toFixed(3); title.current.style.visibility = words < 0.02 ? "hidden" : ""; title.current.style.transform = still ? "" : `translate3d(0,${(t > 0 ? (1 - words) * 34 : (words - 1) * 26).toFixed(1)}px,0)`; }
+      for (const k of cp.parentElement!.querySelectorAll<HTMLElement>(".cs-kin")) { k.style.opacity = words.toFixed(3); k.style.visibility = words < 0.02 ? "hidden" : ""; }
       acts.forEach((c, k) => { const o = k === n && !L.ride ? words : 0; c.style.opacity = o.toFixed(3); c.style.visibility = o < 0.02 ? "hidden" : ""; });
       pans.forEach((c, k) => { const o = L.ride ? 0 : k === a ? v.card : k === b ? 1 : 0, out = k === a ? y - G[k].top - (G[k].h - H) : 0; c.style.opacity = o.toFixed(3); c.style.pointerEvents = o < 0.6 ? "none" : ""; c.style.transform = k === a && !still ? `translate3d(0,${(Math.max(0, out) + (1 - o) * 46).toFixed(1)}px,0) scale(${mix(0.95, 1, o).toFixed(3)})` : ""; });
 
@@ -298,6 +301,7 @@ export function CelebrationStage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={gate} className="cs-gate" src="/assets/palace/portal.webp" alt="" width={1200} height={1410} decoding="async" draggable={false} />
           <div className="cs-actors"><div className="on-set" style={{ "--ft": `${e.floor.tall}%`, "--fw": `${e.floor.wide}%` } as CSSProperties}>
+            {near && GUESTS[e.id].map(([l, w], i) => <div key={`${e.id}-${l}`} className={`cs-kin cs-kin-${i ? "r" : "l"}`} data-together><Character who={w} look={l} dir={i ? -1 : 1} mood={mood === "act" || mood === "celebrate" ? "celebrate" : mood === "greet" || mood === "wave" ? "greet" : "idle"} role="stage" decorative /></div>)}
             <div ref={couple} className="cs-couple">{near && <CharacterScene clip={e.id} event={look} mood={mood} haldi={smeared} henna={e.id === "mehendi" ? hennaed : undefined} role={e.id === "mehendi" && !hennaed ? "unpainted" : undefined} herRight={e.id === "phera" && left === "bride"} followPointer decorative>{e.id === "phera" && <><SacredFire lamps={rounds} /><Gathbandhan /></>}</CharacterScene>}</div>
           </div></div>
           {EV.map((ev, i) => shown(i) && <div key={ev.id} data-silk={i} className="cs-silk"><Silk id={ev.id} world={WORLDS[ev.id]} /></div>)}
