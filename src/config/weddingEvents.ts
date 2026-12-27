@@ -102,7 +102,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Dhol, lanterns and dancing feet. Come and dance along with both our families and all our friends.",
     date: "2027-02-16", startTime: null, endTime: null, place: null, wear: "Something bright that you can dance in",
     outfits: { groom: "a wine-red sherwani embroidered in gold with an ivory and gold stole", bride: "a tangerine lehenga deepening to hot pink with mirror work" },
-    colors: { accent: "#a03a10", deep: "#3a0d2e", glow: "#ffbf6a" }, ...assets("baraat"), floor: { tall: 13.5, wide: 7 },
+    colors: { accent: "#a03a10", deep: "#3a0d2e", glow: "#ffbf6a" }, ...assets("baraat"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "baraat", label: "Dance with the baraat" }, petals: "marigold",
   },
   {

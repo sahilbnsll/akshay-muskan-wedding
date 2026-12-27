@@ -1,3 +1,4 @@
+import { beat } from "./lite";
 /**
  * Garlands that hang like garlands. Each string is a real rope of flowers: it has weight, it swings when the page moves, sways in the
  * breeze and gives way to a finger or a mouse. The flowers are pictures of modelled blooms (scripts/palace/flowers.glsl), each seen from
@@ -48,7 +49,7 @@ const live = new Set<Hung>(); let raf = 0, last = 0, page = 0, wasY = 0, pull = 
 const feel = (e: PointerEvent) => { const t = e.timeStamp, dt = Math.max(8, t - hand.t); if (dt < 120) { hand.vx = ((e.clientX - hand.x) / dt) * 1000; hand.vy = ((e.clientY - hand.y) / dt) * 1000; } hand.x = e.clientX; hand.y = e.clientY; hand.t = t; };
 const moved = () => { page = scrollY; };
 function clock(now: number) {
-  raf = requestAnimationFrame(clock); const gap = now - last; if (gap < 7) return; last = now; const dt = Math.min(0.05, gap / 1000), v = (page - wasY) / Math.max(dt, 0.008); wasY = page;
+  raf = requestAnimationFrame(clock); const gap = now - last; if (gap < beat(7)) return; last = now; const dt = Math.min(0.05, gap / 1000), v = (page - wasY) / Math.max(dt, 0.008); wasY = page;
   pull = Math.max(-2600, Math.min(2600, (v - speed) / Math.max(dt, 0.008) * 0.05)); speed = v; if (now - hand.t > 90) { hand.vx *= 0.8; hand.vy *= 0.8; }
   for (const h of live) h.step(dt, now / 1000);
 }

@@ -6,6 +6,7 @@
  * where light comes through it. It falls the way petals do: it swings from side to side, tilts into each swing, all but stops at the end
  * of it and slips down through the middle, and now and then turns over.
  */
+import { beat } from "./lite";
 import { stage } from "./motion";
 
 /** A mood for a whole room. */
@@ -170,7 +171,7 @@ export function startPetals(canvas: HTMLCanvasElement, host: HTMLElement, o: Pet
   const want = () => Math.round((o.count ?? AIR[mode].n) * many * (heavy > 0.5 ? 0.6 : 1)), dusty = Math.round((o.dust ?? 0) * many);
 
   const tick = (now: number) => {
-    raf = requestAnimationFrame(tick); if (gl.isContextLost()) return; const gap = now - last; if (gap < 7) return;
+    raf = requestAnimationFrame(tick); if (gl.isContextLost()) return; const gap = now - last; if (gap < beat(7)) return;
     const dt = Math.min(0.045, gap / 1000), t = now / 1000, slid = Math.max(-220, Math.min(220, page - was)); last = now; was = page; if (!o.early && !stage.opened) return;
     heavy += ((gap > 30 ? 1 : 0) - heavy) * 0.02; rush += (slid / Math.max(dt, 0.008) - rush) * Math.min(1, dt * 7); // how fast the page is moving, smoothed
     const m = AIR[mode]; sun += (m.key - sun) * dt * 2; soft += (m.soft - soft) * dt * 2;

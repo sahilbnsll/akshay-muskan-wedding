@@ -1,3 +1,4 @@
+import { beat, lite } from "../lite";
 import { camera, draw, loadFigure, studio, type Figure, type Shot, type Studio } from "./body";
 import { actor, live, pair, type Actor, type Pair } from "./actor";
 import { drawChild } from "./child";
@@ -61,7 +62,7 @@ function sheet({ el, st }: Engine, jobs: Job[]) {
 }
 function frame(ms: number) {
   if (!engine) return;
-  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : 6)) return; last = ms; const dt = Math.min(0.12, gap / 1000), t = ms / 1000; let busy = 0; const jobs: Job[] = [];
+  const gap = ms - last; if (gap < (fine <= 0.6 && pace > 26 ? 30 : beat(6))) return; last = ms; const dt = Math.min(0.12, gap / 1000), t = ms / 1000; let busy = 0; const jobs: Job[] = [];
   const { el, st } = engine;
   // Where a whole family stands together they take turns: each of them is drawn on every second or third picture, which nobody can see.
   let crowd = 0, turn = 0, side = 0; for (const p of everyone) if (p.visible && p.look !== "original") crowd++; const all = crowd > 8 ? 3 : crowd > 4 ? 2 : 1; round++;
@@ -96,7 +97,7 @@ function frame(ms: number) {
     } });
   }
   busy = sheet(engine, jobs);
-  if (busy && gap < 120) tune(gap);
+  if (busy && gap < 120) tune(lite.on ? gap / 2 : gap); // at half the pace on purpose they need not get coarser
   prepare(st, ms);
 }
 /** Where a device cannot keep up, they get a little coarser, but only if that really helps: often it is something else that is slow. They get their sharpness back as soon as there is room for it. */
