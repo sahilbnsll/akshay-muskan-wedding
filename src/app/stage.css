@@ -9,11 +9,11 @@
 .scenery-in, .on-set { --ratio: .5496; position: absolute; left: 50%; bottom: 0; width: max(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); translate: -50% 0; transform-origin: 50% 80%; }
 :is(.scenery-lake, .scenery-resort) .scenery-in { --ratio: .6281; }
 @media (min-aspect-ratio: 4/5) { .scenery-in, .on-set { --ratio: 1.7778; } :is(.scenery-lake, .scenery-resort) .scenery-in { --ratio: 2; } }
-.scenery img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scenery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* ───────── characters ───────── */
 .character { position: relative; user-select: none; -webkit-user-select: none; flex: none; }
-.character img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.character img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .character canvas { position: absolute; max-width: none; pointer-events: none; }
 .character::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2%; height: 6%; background: radial-gradient(closest-side, #2a060a99, #2a060a00); z-index: -1; /* a jump lifts them off their shadow */ opacity: calc(1 - var(--air, 0) * .6); scale: calc(1 - var(--air, 0) * .3) 1; }
 .character.seated::after { bottom: -5%; height: 12%; }
