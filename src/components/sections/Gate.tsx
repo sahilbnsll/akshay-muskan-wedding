@@ -153,7 +153,7 @@ export function Gate() {
           </picture>
           <Seal className="gate-seal" decorative={false} />
           <div className="gate-bride"><div className="gate-bride-in"><Character who="bride" eager mood="idle" dir={-1} /></div></div>
-          <div className="gate-groom"><Character who="groom" look="lagun" eager mood="glance" dir={1} /></div>
+          <div className="gate-groom"><Character who="groom" look="lagan" eager mood="glance" dir={1} /></div>
         </div>
       </div>
       <div className="gate-burst" aria-hidden />

@@ -7,8 +7,8 @@
 
 /* ───────── the picture ───────── */
 .cs-scene { position: absolute; inset: 0; z-index: 1; will-change: transform; transform-origin: 50% 82%; }
-/* A link straight to one ceremony: hold the picture back until the right room is on, instead of showing the Lagun first */
-.cstage:not([data-near]):has(.cs-event:target:not(#lagun)) :is(.cs-scene, .cs-title) { opacity: 0; }
+/* A link straight to one ceremony: hold the picture back until the right room is on, instead of showing the Lagan first */
+.cstage:not([data-near]):has(.cs-event:target:not(#lagan)) :is(.cs-scene, .cs-title) { opacity: 0; }
 /* The colours under each painting are its own, so a room that is still loading already glows like itself. */
 .cs-layer { position: absolute; inset: 0; will-change: transform; background: radial-gradient(90% 46% at 50% 58%, color-mix(in srgb, var(--glow-c) 62%, var(--accent)), color-mix(in srgb, var(--accent) 70%, var(--deep)) 62%, var(--deep)); } .cs-layer > .scenery { transform-origin: 50% 66%; will-change: transform; }
 .cs-dim { position: absolute; inset: 0; background: var(--deep); opacity: 0; }

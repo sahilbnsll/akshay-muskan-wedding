@@ -4,7 +4,7 @@ import { eventDate, listed, weddingEvents, type WeddingEvent } from "@/config/we
 const settledFirst = (a: WeddingEvent, b: WeddingEvent) => Number(!!a.tentative) - Number(!!b.tentative);
 /** What happens where, always worked out from weddingEvents.ts. Whatever is only likely comes last. */
 export const eventsAt = (p: PlaceId) => weddingEvents.filter((e) => e.place === p).sort(settledFirst);
-/** "Lagun, Phere and Reception", or "Haldi and Mehendi, and most likely Bhaat" while one of them is not settled. */
+/** "Lagan, Phere and Reception", or "Haldi and Mehendi, and most likely Bhaat" while one of them is not settled. */
 export function heldLine(p: PlaceId) {
   const all = eventsAt(p), sure = all.filter((e) => !e.tentative).map((e) => e.name), likely = all.filter((e) => e.tentative).map((e) => e.name);
   return !likely.length ? listed(sure) : sure.length ? `${listed(sure)}, and most likely ${listed(likely)}` : `Most likely ${listed(likely)}`;

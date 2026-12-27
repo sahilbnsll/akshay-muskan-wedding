@@ -6,7 +6,7 @@ import { SceneVideo } from "../SceneVideo";
 import { Character, type CharacterProps } from "./Character";
 
 type Props = Omit<CharacterProps, "who" | "look" | "dir"> & {
-  /** A ceremony id ("lagun", "haldi", "phera"…) picks the right outfits. Leave out for their wedding couture. */
+  /** A ceremony id ("lagan", "haldi", "phera"…) picks the right outfits. Leave out for their wedding couture. */
   event?: Look;
   /** Shown between them, for example the sacred fire. */
   children?: ReactNode;

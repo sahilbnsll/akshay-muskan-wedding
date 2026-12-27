@@ -39,12 +39,12 @@ const pair = (e: number, near: Hand, far: Hand): Patch => ({ ...on(e, near), ...
 const FEET: Record<Who, { fL: Foot; fR: Foot }> = { groom: { fL: { a: [-0.44, 0.4, 0.05], yaw: -0.3, pitch: 0, toe: 0 }, fR: { a: [0.44, 0.4, 0.05], yaw: 0.3, pitch: 0, toe: 0 } }, bride: { fL: { a: [-0.24, 0.4, 0.05], yaw: -0.3, pitch: 0, toe: 0 }, fR: { a: [0.24, 0.4, 0.05], yaw: 0.3, pitch: 0, toe: 0 } } };
 export const seated = (look: Look) => look.endsWith("-sit"), ceremony = (look: Look) => look.replace("-sit", "") as Look;
 /** Both her hands are busy: the aarti plate, or the bowl of turmeric. */
-export const carries = (look: Look, who: Who) => who === "bride" && (look === "lagun" || ceremony(look) === "haldi");
+export const carries = (look: Look, who: Who) => who === "bride" && (look === "lagan" || ceremony(look) === "haldi");
 
 /** How somebody stands (or sits) in an outfit when nothing in particular is going on. */
 export function base(look: Look, who: Who): Body {
-  const g = who === "groom", sit = seated(look), L = ceremony(look), h = !g && L === "lagun" ? F.thali : !g && L === "haldi" ? F.bowl : L === "phera" && sit ? (g ? M : F).namaste : sit ? (g ? M.knee : F.lap) : g ? M.hang : F.clasp;
-  return { hip: [0, -0.02, 0], che: [0, -0.02, 0], lean: 0, roll: 0, hyaw: 0, yaw: 0, ...both(h), fL: { ...FEET[who].fL }, fR: { ...FEET[who].fR }, head: { yaw: 0, pitch: 0, roll: 0 }, prop: !g && L === "lagun" ? [0, 4.86, 1.3] : [0, 4.22, 1.42], y: 0, turn: 0 };
+  const g = who === "groom", sit = seated(look), L = ceremony(look), h = !g && L === "lagan" ? F.thali : !g && L === "haldi" ? F.bowl : L === "phera" && sit ? (g ? M : F).namaste : sit ? (g ? M.knee : F.lap) : g ? M.hang : F.clasp;
+  return { hip: [0, -0.02, 0], che: [0, -0.02, 0], lean: 0, roll: 0, hyaw: 0, yaw: 0, ...both(h), fL: { ...FEET[who].fL }, fR: { ...FEET[who].fR }, head: { yaw: 0, pitch: 0, roll: 0 }, prop: !g && L === "lagan" ? [0, 4.86, 1.3] : [0, 4.22, 1.42], y: 0, turn: 0 };
 }
 export function wear(B: Body, p: Patch): Body { const o = { ...B } as Body; for (const k in p) if ((p as Record<string, unknown>)[k] !== undefined) (o as Record<string, unknown>)[k] = (p as Record<string, unknown>)[k]; for (const k of ["L", "R", "fL", "fR", "head"] as const) (o as Record<string, unknown>)[k] = p[k] ? { ...B[k], ...p[k] } : B[k]; return o; }
 
@@ -112,7 +112,7 @@ type Part = { /** Little things they do by themselves. */ own: ActName[]; near: 
 const HIM: Part = { own: ["namaste", "cuff", "welcome", "wave", "laugh", "shy"], near: ["admire", "shy", "laugh"], greet: "namaste", wave: "wave", welcome: "welcome", act: ["toss", "clap"], party: ["bhangra", "cheer", "bhangra", "clap"], talk: ["say", "open", "welcome", "think", "say"] };
 const HER: Part = { own: ["herNamaste", "tuck", "sway", "twirl", "herWave", "giggle"], near: ["bashful", "hold", "giggle"], greet: "herNamaste", wave: "herWave", welcome: "herWelcome", act: ["herClap", "twirl"], party: ["thumka", "twirl", "thumka", "hop", "herClap"], talk: ["herSay", "herWelcome", "peek", "herSay"] };
 const CAST: Partial<Record<Look, Partial<Record<Who, Partial<Part>>>>> = {
-  lagun: { groom: { own: ["namaste", "heart", "welcome", "cuff"] }, bride: { own: ["aarti", "offer", "sway"], near: ["bashful"], greet: "offer", wave: "offer", welcome: "offer", act: ["aarti"], party: ["aarti", "sway", "twirl"], talk: ["offer", "aarti"] } },
+  lagan: { groom: { own: ["namaste", "heart", "welcome", "cuff"] }, bride: { own: ["aarti", "offer", "sway"], near: ["bashful"], greet: "offer", wave: "offer", welcome: "offer", act: ["aarti"], party: ["aarti", "sway", "twirl"], talk: ["offer", "aarti"] } },
   bhaat: { groom: { own: ["namaste", "welcome", "clap", "laugh"], act: ["bhangra", "cheer"] }, bride: { own: ["herNamaste", "herWelcome", "twirl", "sway"], act: ["thumka", "twirl"] } },
   haldi: { groom: { own: ["laugh", "clap", "wave", "shy"], act: ["toss", "laugh", "cheer"], party: ["bhangra", "toss", "cheer"] }, bride: { own: ["dab", "offer", "sway"], near: ["bashful"], greet: "offer", wave: "offer", welcome: "offer", act: ["dab", "sway", "dab"], party: ["dab", "twirl", "sway"], talk: ["offer", "sway", "offer"] } },
   mehendi: { groom: { own: ["heart", "clap", "laugh"], act: ["admire", "clap"] }, bride: { own: ["palms", "show", "twirl", "peek"], act: ["palms", "show"], talk: ["palms", "herSay", "show"] } },

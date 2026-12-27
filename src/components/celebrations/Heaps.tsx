@@ -22,7 +22,7 @@ const Things = ({ of, flip }: { of: Thing[]; flip?: boolean }) => of.map(({ n, x
 
 /** What lies in the two front corners of each room, close to the guest. */
 const PILES: Record<EventId, [Pile, Pile]> = {
-  lagun: [
+  lagan: [
     { blooms: ["coral", "ivory", "coral", "rose"], leaves: true, things: [{ n: SWEETS, x: 100, y: 200, w: 186 }], big: 3 },
     { blooms: ["ivory", "coral", "ivory", "coral"], leaves: true, front: [{ n: DIYA, x: 118, y: 178, w: 62 }, { n: DIYA, x: 172, y: 218, w: 78 }] },
   ],

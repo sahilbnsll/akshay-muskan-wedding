@@ -65,7 +65,7 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
           <FilmDoor scene={next} />
         </div>
         <div ref={him} className="film-person" style={{ visibility: "hidden" }}><Character who="groom" look="bhaat" mood={mood} /></div>
-        <div ref={her} className="film-person" style={{ visibility: "hidden" }}><Character who="bride" look="lagun" mood={mood} /></div>
+        <div ref={her} className="film-person" style={{ visibility: "hidden" }}><Character who="bride" look="lagan" mood={mood} /></div>
 
         <Beat name="opening" open className="film-opening film-title">
           <p className="script">Come along to</p>

@@ -12,7 +12,7 @@
  */
 import { wedding, type PlaceId } from "./wedding";
 
-export const EVENT_IDS = ["lagun", "bhaat", "haldi", "mehendi", "phera", "reception"] as const;
+export const EVENT_IDS = ["lagan", "bhaat", "haldi", "mehendi", "phera", "reception"] as const;
 export type EventId = (typeof EVENT_IDS)[number];
 
 export type WeddingEvent = {
@@ -52,12 +52,12 @@ const assets = (id: EventId) => ({
 
 export const weddingEvents: WeddingEvent[] = [
   {
-    id: "lagun", name: "Lagun", hindi: "लगुन", setting: "The Welcome Court",
+    id: "lagan", name: "Lagan", hindi: "लगन", setting: "The Welcome Court",
     tagline: "Where the celebrations begin",
     description: "Two families meet, blessings are given, and the wedding is officially under way.",
     date: null, startTime: null, endTime: null, place: "resort", wear: "Ivory, coral and gold",
     outfits: { groom: "an ivory kurta and a rust-red Nehru jacket worked in gold", bride: "a coral and gold lehenga, holding a ceremonial thali" },
-    colors: { accent: "#b23a22", deep: "#5d1a14", glow: "#ffd9a3" }, ...assets("lagun"), floor: { tall: 13.5, wide: 7 },
+    colors: { accent: "#b23a22", deep: "#5d1a14", glow: "#ffd9a3" }, ...assets("lagan"), floor: { tall: 13.5, wide: 7 },
     activity: { kind: "flowers", label: "Shower flowers" }, petals: "mixed",
   },
   {
@@ -117,7 +117,7 @@ export const eventDate = (e: WeddingEvent) => (e.date ? new Date(e.date + "T12:0
 export const eventDay = (e: WeddingEvent) => (e.date && e.tentative ? `Most likely ${eventDate(e)}` : eventDate(e));
 export const placeOf = (e: WeddingEvent) => wedding.places[e.place];
 export const eventPlace = (e: WeddingEvent) => placeOf(e).full + (e.tentative ? " (to be confirmed)" : "");
-/** The ceremonies held at one place, in order: "Lagun, Phere and Reception". */
+/** The ceremonies held at one place, in order: "Lagan, Phere and Reception". */
 export const heldAt = (p: PlaceId) => listed(weddingEvents.filter((e) => e.place === p).map((e) => e.name));
 export const listed = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 export const eventTime = (e: WeddingEvent) => (e.startTime ? clock(e.startTime) + (e.endTime ? ` to ${clock(e.endTime)}` : "") : TIME_PLACEHOLDER);

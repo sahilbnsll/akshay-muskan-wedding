@@ -14,7 +14,7 @@ export const LOOKS = {
     groom: { d: { ...g, YOKE: 1, PEARLS: 1, STOLE: "2.35", MAIN_K: ".70" }, c: ["#f0e2c4", "#8e1f33", "#b5763a", "#f0e2c4", "#efe3cb", "#6e0f22", "#5a0c1c"] },
     bride: { d: { ...b, HAAR: 1, DIAG: "1.30", SKW: "2.10", KALI: "24.", BORDER: ".86" }, c: ["#75091d", "#d0485a", "#f0d49a", "#6d0a1c", "#480614", "#8a1128", "#5a0c1c"] },
   },
-  lagun: {
+  lagan: {
     groom: { d: { ...g, JACKET: "3.86", JACK_S: SHEET.jaal, JACK_K: ".74", MAIN_S: SHEET.buti, MAIN_K: ".5", HEM: "2.15" }, c: ["#f4ead4", "#f0d9a6", "#e8a04a", "#a8391d", "#f1e7d2", "#a8391d", "#7d2412"] },
     bride: { d: { ...b, FALL: "1.55", SKIRT_S: SHEET.buti, SKIRT_K: "1.5", THALI: 1, SLV: "1.35", SKW: "1.92", CHOLI_S: SHEET.buti, BORDER: ".95", CHOLI_K: ".9" }, c: ["#d8452b", "#f3c25e", "#fff0c8", "#d23f28", "#8f1631", "#edc25c", "#8f1631"] },
   },

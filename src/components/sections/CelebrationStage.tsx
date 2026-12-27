@@ -250,7 +250,7 @@ export function CelebrationStage() {
 
   const shown = (i: number) => near && met.has(i) && (Math.abs(i - at) <= 1 || i === bound), tones = (ev: WeddingEvent) => ({ "--accent": ev.colors.accent, "--deep": ev.colors.deep, "--glow-c": ev.colors.glow }) as CSSProperties;
   return (
-    <section ref={root} id="celebrations" data-scene="lagun" data-out="reception" data-pin data-nav="celebrations" className="cstage tone-dark" data-near={near ? "" : undefined} aria-labelledby="cel-title" style={tones(e)}>
+    <section ref={root} id="celebrations" data-scene="lagan" data-out="reception" data-pin data-nav="celebrations" className="cstage tone-dark" data-near={near ? "" : undefined} aria-labelledby="cel-title" style={tones(e)}>
       <FloraDefs />
       <div className="cs-stage" data-dissolve>
         <CeremonyBar at={bound ?? at} onPick={jump} />

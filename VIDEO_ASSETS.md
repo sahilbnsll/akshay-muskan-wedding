@@ -14,7 +14,7 @@ clips, drop them in and the site uses them automatically.
 | --- | --- | --- |
 | `entrance` | The hall, right after the palace gate | 6 s loop |
 | `glance` | Beginning of Our Story | 6 s loop |
-| `lagun` `bhaat` `haldi` `mehendi` `phera` `reception` | That ceremony's room | 6 s loop |
+| `lagan` `bhaat` `haldi` `mehendi` `phera` `reception` | That ceremony's room | 6 s loop |
 | `farewell` | The farewell at the very end | 6 s loop |
 
 A clip replaces the characters only. The palace behind them stays.
@@ -44,7 +44,7 @@ For everything else upload the pair from that ceremony's folder, for example `pu
 | --- | --- |
 | `entrance` | He walks in from the left and she from the right with small, relaxed steps. They meet in the centre, stop side by side and turn gently to face the viewer. Her dress and hair settle a moment after she stops. Both smile. |
 | `glance` | They stand side by side. He turns his head slowly towards her. A beat later she looks up at him, smiles shyly and lowers her eyes to her bouquet. They return to facing the viewer. Slow blinks. |
-| `lagun` | He raises one hand in welcome. She lifts the thali a little and its flame flickers. They share a small smile. |
+| `lagan` | He raises one hand in welcome. She lifts the thali a little and its flame flickers. They share a small smile. |
 | `bhaat` | He waves to arriving family with an easy laugh. She brings her palms together in welcome and bows her head slightly. |
 | `haldi` | Sitting side by side, he dabs a little haldi on her cheek. She gasps, laughs, and dabs some back. Marigold petals drift down. |
 | `mehendi` | She turns her palms slowly to show the mehendi. He leans in to look for his name, finds it, and grins. |

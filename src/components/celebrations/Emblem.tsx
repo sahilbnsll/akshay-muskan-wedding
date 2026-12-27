@@ -5,7 +5,7 @@ const dot = (x: number, y: number, r = 0.9) => <circle key={`${x} ${y}`} cx={x} 
 /** Six small drawings in gold line, one for each ceremony. They take the colour of the text around them. */
 const DRAWN: Record<EventId, React.ReactNode> = {
   // a coconut tied with sacred thread, on a thali with leaves
-  lagun: <>
+  lagan: <>
     <path className="em-fill" d="M24 9.5C15.8 14 13.2 22 15 28.5c2 5 16 5 18 0C34.8 22 32.2 14 24 9.5Z" />
     <path d="M24 9.5C15.8 14 13.2 22 15 28.5M24 9.5c8.2 4.5 10.8 12.5 9 19M24 9.5 22 4.8M24 9.5l2-4.7M24 9.5V4" />
     <path d="M15.2 19.3c5 2.6 12.6 2.6 17.6 0M14.6 22.6c5.3 2.8 13.5 2.8 18.8 0" />

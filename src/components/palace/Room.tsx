@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 const A = "/assets/backgrounds/palace/";
 /** The painted sets. "resort" is the real venue, built from photographs; the rest are the imagined palace. Portrait and landscape versions are separate renders, not crops of each other. */
-export type SceneName = "hall" | "court" | "lake" | "resort" | "lagun" | "bhaat" | "haldi" | "mehendi" | "phera" | "reception";
+export type SceneName = "hall" | "court" | "lake" | "resort" | "lagan" | "bhaat" | "haldi" | "mehendi" | "phera" | "reception";
 
 /** A full-bleed palace setting. Children are placed in % of the picture, so props always line up with the painting. */
 export function Scenery({ name, eager, className = "", children, style }: { name: SceneName; eager?: boolean; className?: string; children?: ReactNode; style?: CSSProperties }) {

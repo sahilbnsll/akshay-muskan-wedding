@@ -13,7 +13,7 @@ export type PortraitPiece = { look: Look; who?: Who; scene: SceneName; frame: Fr
 /** The wall, in hanging order: one painting for each outfit, and a small one of each of them. */
 export const PORTRAITS: PortraitPiece[] = [
   { look: "couture", scene: "court", frame: "arch", label: "The wedding clothes", fit: [92, 25], at: "50% 60%" },
-  { look: "lagun", scene: "lagun", frame: "oval", label: "Lagun", fit: [100, 20], at: "50% 66%" },
+  { look: "lagan", scene: "lagan", frame: "oval", label: "Lagan", fit: [100, 20], at: "50% 66%" },
   { look: "bhaat", scene: "bhaat", frame: "oval", label: "Bhaat", fit: [100, 20], at: "50% 40%" },
   { look: "haldi-sit", scene: "haldi", frame: "tall", label: "Haldi", seated: true, fit: [92, 31], at: "50% 66%" },
   { look: "mehendi-sit", scene: "mehendi", frame: "arch", label: "Mehendi", seated: true, fit: [100, 33], at: "50% 70%" },

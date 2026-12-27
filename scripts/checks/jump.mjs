@@ -1,8 +1,8 @@
 import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9752",wh="390x844"]=process.argv,[w,h]=wh.split("x").map(Number);
 const b=await open({port:+port,w,h});
 try{
- await b.goto("/#lagun",{settle:3000});
- for(const [from,to] of [["Lagun","Mehendi"],["Mehendi","Lagun"],["Lagun","Reception"],["Reception","Lagun"],["Lagun","Mehendi"]]){
+ await b.goto("/#lagan",{settle:3000});
+ for(const [from,to] of [["Lagan","Mehendi"],["Mehendi","Lagan"],["Lagan","Reception"],["Reception","Lagan"],["Lagan","Mehendi"]]){
   await b.ev(`window.__y=[];const t0=performance.now();(function f(){__y.push([Math.round(performance.now()-t0),Math.round(scrollY)]);if(performance.now()-t0<6000)requestAnimationFrame(f)})();return 1`);
   const f=await b.find(".cs-bar button",{text:to,scroll:false}); if(f.x<0||f.x>w){console.log(to,"off the bar at",f.x);const r=f.y;for(let i=0;i<6;i++){const g=await b.find(".cs-bar button",{text:to,scroll:false});if(g.x>30&&g.x<w-30)break;const d=g.x<0?260:-260;await b.drag(w/2-d/2,r,w/2+d/2,r,8);await wait(500)}}
   const g=await b.find(".cs-bar button",{text:to,scroll:false}); await b.tap(g.x,g.y); await wait(6000);

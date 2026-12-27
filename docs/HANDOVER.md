@@ -24,7 +24,7 @@ Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and c
 - Never use the word "royal", in text, code or documents.
 - No turban, veil or maang tikka on either character, in any outfit. Their original faces stay as they are.
 - Never invent times, addresses, phone numbers or family names. Missing details show a polite line until they are filled in.
-- Krishna Resort: only Lagun, Phere and Reception. Skyzza: Haldi and Mehendi on 15 February 2027, and most likely Bhaat (tentative). Phere and Reception are on 16 February 2027.
+- Krishna Resort: only Lagan, Phere and Reception. Skyzza: Haldi and Mehendi on 15 February 2027, and most likely Bhaat (tentative). Phere and Reception are on 16 February 2027.
 - No stock photos shown as the couple, no copyrighted music, no "thank you" for a wish unless it really was saved, and no made-up wishes on the wall.
 - No RSVP: guests send their wishes instead, and all of them hang on the wishing wall, page by page.
 - The quality bar: characters that move like living people (feet planted, weight, expressions; turning round the fire in the pheras), petals and garlands that look and move like real flowers, realistic models, perfectly smooth scrolling.
@@ -46,7 +46,7 @@ Everything on the list is built and on `master`.
 | 7b | The letter for wishes and the wishing wall with its pages | `sections/WishLetter.tsx`, `sections/WishWall.tsx`, `src/lib/wishes.ts`, `src/lib/wishStore.ts`, `src/app/api/wishes` |
 | 8 | Rehearsal: a graphics chip needs a moment the first time it paints something new. While the doors are still shut, every kind of painting is practised once, out of sight, so scrolling never stops for it | `journey/Rehearsal.tsx` |
 
-What only the couple can add (times, Lagun's date, Skyzza's address, their story, photos, a place to keep the wishes, hosting) is the checklist in `README.md`.
+What only the couple can add (times, Lagan's date, Skyzza's address, their story, photos, a place to keep the wishes, hosting) is the checklist in `README.md`.
 
 ### Good to know before changing something
 

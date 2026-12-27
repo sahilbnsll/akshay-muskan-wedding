@@ -26,7 +26,7 @@ export type World = {
 
 /** Each ceremony is its own world. Colours of the words and buttons stay in weddingEvents.ts. */
 export const WORLDS: Record<EventId, World> = {
-  lagun: { paper: ["#b0402a", "#6b1d15", "#f0b069"], foils: 4, edge: ["coral", "leaf", "ivory", "leaf"], strings: ["ivory", "coral", "ivory", "ivory"], tip: "leaf", spill: "#ffdda6", silk: ["#d9532f", "#a5311c", "#f7a06a", "#f3cf7c"], motif: "gota", threads: ["#fff4dc", "#e8694a", "#cf9a35"], air: "petals" },
+  lagan: { paper: ["#b0402a", "#6b1d15", "#f0b069"], foils: 4, edge: ["coral", "leaf", "ivory", "leaf"], strings: ["ivory", "coral", "ivory", "ivory"], tip: "leaf", spill: "#ffdda6", silk: ["#d9532f", "#a5311c", "#f7a06a", "#f3cf7c"], motif: "gota", threads: ["#fff4dc", "#e8694a", "#cf9a35"], air: "petals" },
   bhaat: { paper: ["#a01850", "#560d2c", "#12817d"], foils: 5, edge: ["pom-teal", "pom-sun", "pom-pink", "pom-violet"], strings: ["pom-pink", "pom-sun", "pom-teal", "pom-violet"], tip: "tassel", spill: "#ffd0a0", silk: ["#c81f62", "#8d0f42", "#f56b9b", "#ffd15c"], motif: "bandhani", threads: ["#d42a6b", "#12817d", "#f2a71b", "#6d3fa0"], air: "bunting" },
   haldi: { paper: ["#d98a10", "#8a4d05", "#ffe17a"], foils: 4, edge: ["ivory", "leaf", "gold", "leaf"], strings: ["ivory", "ivory", "gold", "ivory"], tip: "leaf", spill: "#fff0a8", silk: ["#f5b51e", "#cf8208", "#ffe27e", "#fff3cf"], motif: "blossom", threads: ["#ffd84a", "#f0a010", "#fff1b8"], air: "marigold" },
   mehendi: { paper: ["#1d6a53", "#0d3529", "#b9cc9a"], foils: 5, edge: ["leaf", "jasmine", "leaf"], strings: ["jasmine", "jasmine", "leaf", "blush"], tip: "leaf", spill: "#eef6c4", silk: ["#1f7a5c", "#0f4c39", "#7cc29c", "#f3dc9a"], motif: "leaves", threads: ["#bfe0c0", "#4f9b6d", "#14503f"], air: "garden" },

@@ -115,7 +115,7 @@ export const wedding = {
   parking: null as string | null,
   pickup: null as string | null,
   faq: [
-    { q: "Is everything in the same place?", a: "No. Lagun, Phere and Reception are at Krishna Resort in Bari. Haldi and Mehendi are at Skyzza, and Bhaat will most likely be there too." },
+    { q: "Is everything in the same place?", a: "No. Lagan, Phere and Reception are at Krishna Resort in Bari. Haldi and Mehendi are at Skyzza, and Bhaat will most likely be there too." },
     { q: "What time should I come?", a: "Timings are still being settled. They will appear beside each ceremony on this page as soon as they are fixed." },
     { q: "What should I wear?", a: "Come as festive as you like. If you enjoy matching, the two of them will be in yellow for the Haldi, green for the Mehendi, and maroon and ivory for the Phere." },
     { q: "Where can I leave a wish for you?", a: "In the letter at the end of this page. It takes less than a minute, and your wish then hangs on the wishing wall for everyone to read." },
@@ -161,7 +161,7 @@ export const wedding = {
    * Real video clips. Leave null to use the built-in animated scenes.
    * Prompts for generating each clip are in VIDEO_ASSETS.md.
    */
-  videos: { entrance: null, glance: null, lagun: null, bhaat: null, haldi: null, mehendi: null, phera: null, reception: null, farewell: null } as Record<"entrance" | "glance" | "lagun" | "bhaat" | "haldi" | "mehendi" | "phera" | "reception" | "farewell", string | null>,
+  videos: { entrance: null, glance: null, lagan: null, bhaat: null, haldi: null, mehendi: null, phera: null, reception: null, farewell: null } as Record<"entrance" | "glance" | "lagan" | "bhaat" | "haldi" | "mehendi" | "phera" | "reception" | "farewell", string | null>,
 
   share: {
     /** Set NEXT_PUBLIC_SITE_URL when you deploy so link previews work. */

@@ -24,7 +24,7 @@ Anything still missing is written as `null` or in `[square brackets]`. Guests se
 
 Before you share the link:
 
-- [ ] Date for Lagun, and start and end times for all six ceremonies (`startTime: "19:30"`)
+- [ ] Date for Lagan, and start and end times for all six ceremonies (`startTime: "19:30"`)
 - [ ] Bhaat is marked as tentative at Skyzza on 15 February. Remove `tentative` when it is certain
 - [ ] Skyzza's address (`mapsQuery` in `wedding.ts`). Its directions button appears once this is set
 - [ ] The address of Krishna Resort comes from the resort's Instagram page. Please check it
@@ -38,7 +38,7 @@ Before you share the link:
 
 ## Links to a part of the page
 
-`/#story` · `/#celebrations` · `/#lagun` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
+`/#story` · `/#celebrations` · `/#lagan` `/#bhaat` `/#haldi` `/#mehendi` `/#phera` `/#reception` · `/#venue` · `/#gallery` · `/#guide` · `/#wishes` · `/#wall`
 
 ## How it is built
 
