@@ -15,6 +15,10 @@ for s in (-1, 1): # the wings on both sides, arcade below and windows above
         y = 7.6 - i * 2.9; x = s * 7.4; q = wall_arch(2.9, 3.6, 1.8, 1.7, .9, st, .4, 7); q.rotation_euler = (0, 0, PI / 2); q.location = (x, y, 0); q = wall_arch(2.9, 2.7, 1.2, 1.1, .6, st, .4, 7); q.rotation_euler = (0, 0, PI / 2); q.location = (x, y, 3.66); box(.9, 2.9, .12, m, (x - s * .25, y, 3.58)); w = painted("wback", "#c98a62", "#f0cf9a", "plant", "yz", (1.1, 2.2), (.5, 0)); box(.1, 2.9, 3.5, w, (x + s * 1.8, y, 0)); box(.1, 2.9, 2.6, plain("dk", "#5a2c1a", .8), (x + s * .9, y, 3.7)); lantern((x - s * .1, y + 1.45, 2.5), .36, 0)
         along([(x - s * .34, y - 1.4 + 2.8 * t / 22, 3.50 - .30 * math.sin(PI * t / 22)) for t in range(23)], ["coral", "ivory", "genda", "blush"], .15, .56, .02, 5)
         if i % 3 == 1: [setattr(o, "location", (o.location.x + x, o.location.y + y, o.location.z + 6.4)) for o in chhatri(.62, m, m, B, 1.2)]
+# the entrance hall behind the open doors has walls and a ceiling of its own: the walk looks in from the side
+hw = painted("hside", "#d9a06c", "#fff0cf", "plant", "yz", (.9 * k, 1.9 * k), (.5, 0))
+for s in (-1, 1): box(.12, 4.3, 4 * k, hw, (s * 1.62 * k, 9.28 + 2.35, 0), 0)
+box(3.4 * k, 4.3, .12, m, (0, 9.28 + 2.35, 3.0 * k), 0)
 # beds of flowers along the path, wide enough for the camera to pass on the left of the fountain
 FB = [(2.0, 4.6, -14.0, -4.6), (3.3, 6.0, -3.2, 3.6), (2.3, 5.2, 4.7, 8.2)]
 for x0, x1, y0, y1 in FB:
