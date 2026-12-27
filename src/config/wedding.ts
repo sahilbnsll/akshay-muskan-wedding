@@ -40,7 +40,7 @@ export const wedding = {
     region: "Dholpur, Rajasthan",
     full: "Krishna Resort, Bari, Dholpur, Rajasthan, India",
     /** Used for the map and directions. Swap in an exact address or "lat,lng" if you have one. */
-    mapsQuery: "Krishna Resort, Bari, Dholpur, Rajasthan, India",
+    mapsQuery: "Krishna Resort, Tulsivan Road Bypass, Bari, Rajasthan 328021",
     /** From the resort's own Instagram page. */
     address: "Tulsivan Road Bypass, Bari, Dholpur, Rajasthan 328021",
     /** A landmark for drivers, or null. */
@@ -49,7 +49,7 @@ export const wedding = {
 
   /** The two places the ceremonies are held. Which ceremony is where is set in weddingEvents.ts. */
   places: {
-    resort: { name: "Krishna Resort", short: "Krishna Resort, Bari", full: "Krishna Resort, Bari, Dholpur, Rajasthan", mapsQuery: "Krishna Resort, Bari, Dholpur, Rajasthan, India" },
+    resort: { name: "Krishna Resort", short: "Krishna Resort, Bari", full: "Krishna Resort, Bari, Dholpur, Rajasthan", mapsQuery: "Krishna Resort, Tulsivan Road Bypass, Bari, Rajasthan 328021" },
     /** Add its address or "lat,lng" as mapsQuery and a directions button appears wherever Skyzza is mentioned. */
     skyzza: { name: "Skyzza", short: "Skyzza", full: "Skyzza", mapsQuery: null },
   } as Record<PlaceId, Place>,
