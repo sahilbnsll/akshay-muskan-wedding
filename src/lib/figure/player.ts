@@ -79,7 +79,7 @@ function frame(ms: number) {
     jobs.push({ p, W, H, X: 0, Y: 0, shot: { fig: f, henna: grown.get(p), built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, head: (pass, VP, _e, SM) => { drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face); if (kid) drawChild(st, kid, pass, VP, SM, v, t); } }, done: () => {
     fresh.delete(f);
     if (p.tie) { // where the cloth that ties them leaves the shoulder, as the guest sees it
-      const a = leaves(p.who, v.built.bones[2], f.rest.seat, p.tie.ahead), { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), k = (i: number) => VP[i] * a[0] + VP[4 + i] * a[1] + VP[8 + i] * a[2] + VP[12 + i], q = k(3);
+      const a = leaves(p.who, v.built.bones[2], f.rest.seat, p.tie.ahead, p.tie.side), { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), k = (i: number) => VP[i] * a[0] + VP[4 + i] * a[1] + VP[8 + i] * a[2] + VP[12 + i], q = k(3);
       Object.assign(p.tie, { u: (k(0) / q) * 0.5 + 0.5, v: 0.5 - (k(1) / q) * 0.5, x: a[0] + v.spot.x, y: a[1], z: a[2] + v.spot.z, near: a[2] > 0, heading: v.spot.h, spot: v.spot, eye: { far: own?.far ?? 30, tilt }, fresh: true });
     }
     const air = Math.round(Math.min(1, v.at[1] * 1.1) * 50) / 50; if (air !== p.air) { p.air = air; p.canvas.parentElement?.style.setProperty("--air", String(air)); }

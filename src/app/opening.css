@@ -23,12 +23,12 @@
 /* The picture keeps its shape; children sit on it in % so the couple always stand where they should */
 .gate-frame { --r: .5; --fh: max(200cqw, 100cqh); position: absolute; left: 50%; bottom: 0; translate: -50% 0; height: var(--fh); width: calc(var(--fh) * var(--r)); }
 .gate-wall { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.gate-doors { position: absolute; left: 24%; right: 24%; top: 55%; bottom: 7.4%; perspective: 900px; overflow: hidden; }
+.gate-doors { position: absolute; left: 27.2%; right: 27.2%; top: 59%; bottom: 8.8%; perspective: 900px; overflow: hidden; }
 .gate-glow { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 55%, #fffbe9, #ffdf9c 55%, #e9a85c); }
 .gate-door { position: absolute; top: 0; bottom: 0; width: 50%; transform-origin: 0 50%; backface-visibility: visible; } .gate-door img { width: 100%; height: 100%; display: block; box-shadow: inset 0 0 30px #35070f; } .gate-door-l { left: 0; } .gate-door-r { right: 0; transform-origin: 100% 50%; } .gate-door-r img { scale: -1 1; }
 .gate-seal { position: absolute; left: 50%; top: 45.7%; width: calc(var(--fh) * .083); margin-left: calc(var(--fh) * -.0415); z-index: 1; }
-.gate-groom { position: absolute; left: 7%; bottom: 3.2%; --couple-h: calc(var(--fh) * .235); z-index: 2; }
-.gate-bride { position: absolute; left: 50%; top: 36.3%; width: 13%; height: 8%; translate: -50% 0; overflow: hidden; } .gate-bride-in { position: absolute; left: 50%; top: 4%; translate: -50% 0; --couple-h: calc(var(--fh) * .165); } .gate-bride .character::after { display: none; }
+/* the two of them at the doors, on the same step and equally tall: this is the invitation of both families */
+.gate-one { position: absolute; left: 50%; bottom: 7.4%; --couple-h: calc(var(--fh) * .245); --apart: calc(var(--fh) * .152); z-index: 2; } .gate-groom { translate: calc(-50% - var(--apart)) 0; } .gate-bride { translate: calc(-50% + var(--apart)) 0; }
 /* light through the opening doors, filling the screen for a moment */
 .gate-burst { position: absolute; left: 50%; top: 74%; width: 220cqmax; height: 220cqmax; margin: -110cqmax 0 0 -110cqmax; background: radial-gradient(closest-side, #fffbe8 10%, #ffeab0 24%, #ffc964d9 44%, #f7a93c00 80%); opacity: 0; visibility: hidden; pointer-events: none; z-index: 6; }
 
@@ -51,17 +51,16 @@
 /* tall phones have room for the names one above the other */
 @media (max-aspect-ratio: 3/5) {
   /* the open sky between the domes: the words stay inside it */
-  .gate-title { --sky: calc(100cqh - .69 * max(200cqw, 100cqh)); top: calc(max(var(--sky) * .06, 8px) + env(safe-area-inset-top) * .8); }
+  .gate-frame { bottom: min(0px, (100cqh - 200cqw) * .42); } /* on shorter phones the palace sinks a little, so that the names keep their sky */
+  .gate-title { --sky: calc(100cqh - .725 * max(200cqw, 100cqh) - min(0px, (100cqh - 200cqw) * .42)); top: calc(max(var(--sky) * .06, 8px) + env(safe-area-inset-top) * .8); }
   .gate-hindi { font-size: clamp(1.1rem, var(--sky) * .1, 1.7rem); } .gate-names { font-size: min(14.2cqw, var(--sky) * .245); } .gate-names span { display: block; } .gate-date { font-size: clamp(1.05rem, var(--sky) * .09, 1.5rem); }
-  .gate-groom { left: calc(50% - 50cqw + .3rem); } }
-/* wider screens: the whole front of the palace under open sky, with him in the foreground */
+  .gate-one { bottom: calc(7.4% - min(0px, (100cqh - 200cqw) * .3)); --apart: min(var(--fh) * .152, 50cqw - var(--couple-h) * .245); } }
+/* wider screens: the whole front of the palace under open sky, with the two of them in the foreground */
 @media (min-aspect-ratio: 3/5) {
   .gate-frame { --r: 2.9; --fh: max(80cqh, 100cqw / var(--r)); }
-  .gate-doors { left: 44.78%; right: 44.78%; top: 47.6%; bottom: 8.6%; }
+  .gate-doors { left: 45.42%; right: 45.42%; top: 52.3%; bottom: 10.2%; }
   .gate-seal { top: 36.4%; width: calc(var(--fh) * .105); margin-left: calc(var(--fh) * -.0525); }
-  .gate-bride { top: 25.84%; width: 2.61%; height: 9.31%; } .gate-bride-in { --couple-h: calc(var(--fh) * .192); }
-  .gate-groom { left: calc(50% - min(33cqw, 62cqh)); bottom: 2.5%; --couple-h: 47cqh; } }
-@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) { .gate-groom { left: calc(50% - min(50cqw - 1.1rem, 22rem)); --couple-h: min(38cqh, 52cqw); } }
+  .gate-one { bottom: 3%; --couple-h: min(42cqh, 48cqw); --apart: calc(var(--fh) * .14 + var(--couple-h) * .33); } }
 
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .gate-title { top: 6px; } .gate-hindi { font-size: 1.1rem; line-height: 1.25; } .gate-names { font-size: 9.6cqh; } .gate-date { font-size: 1.05rem; line-height: 1.2; } }
 

@@ -55,8 +55,8 @@ export function Gate() {
       show.current = gsap.timeline({ defaults: { ease: "power3.out" } })
         .from(el.querySelector(".gate-scene"), { scale: 1.09, duration: 2.6, ease: "power2.out" }, 0)
         .from(el.querySelectorAll(".gate-title > *"), { y: 26, autoAlpha: 0, stagger: 0.14, duration: 1 }, 0.25)
-        .from(el.querySelector(".gate-groom"), { x: -90, autoAlpha: 0, duration: 1.3 }, 0.5)
-        .from(el.querySelector(".gate-bride-in"), { yPercent: 30, autoAlpha: 0, duration: 1.2 }, 0.9)
+        .from(el.querySelector(".gate-groom > *"), { x: -90, autoAlpha: 0, duration: 1.3 }, 0.5)
+        .from(el.querySelector(".gate-bride > *"), { x: 90, autoAlpha: 0, duration: 1.3 }, 0.5)
         .from(el.querySelector(".gate-seal"), { scale: 0.7, autoAlpha: 0, duration: 1.2 }, 0.9)
         .from(el.querySelector(".gate-cta"), { y: 20, opacity: 0, duration: 0.8 }, 1.1); // opacity only: it can be tapped from the start
     }, el);
@@ -153,8 +153,8 @@ export function Gate() {
             <img className="gate-wall" src={`${WALL}tall-m.webp`} srcSet={`${WALL}tall-m.webp 1080w, ${WALL}tall.webp 1440w`} sizes="90vw" alt="" fetchPriority="high" />
           </picture>
           <Seal className="gate-seal" decorative={false} />
-          <div className="gate-bride"><div className="gate-bride-in"><Character who="bride" role="gate" eager mood="idle" dir={-1} /></div></div>
-          <div className="gate-groom"><Character who="groom" look="lagan" role="gate" eager mood="glance" dir={1} /></div>
+          <div className="gate-one gate-bride"><Character who="bride" look="lagan" role="gate" eager mood="glance" dir={-1} /></div>
+          <div className="gate-one gate-groom"><Character who="groom" look="lagan" role="gate" eager mood="glance" dir={1} /></div>
         </div>
       </div>
       <div className="gate-switches"><LangSwitch long /><ToneSwitch /></div>

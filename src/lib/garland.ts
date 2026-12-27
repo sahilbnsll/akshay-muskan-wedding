@@ -100,15 +100,17 @@ export function hang(canvas: HTMLCanvasElement, box: HTMLElement, o: HangOptions
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
   };
+  /** The garland fades in when it has been drawn for the first time, also when its box only got a size later. */
+  let told = false; const shown = () => { if (!told) { told = true; o.onDrawn?.(); } };
   const me: Hung = { step: (dt, t) => {
     if (tick++ % 10 === 0) seen = canvas.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true; if (!seen) return; // a ceremony that is not on stage costs nothing
     debt = Math.min(debt + dt, 0.05); let n = 0, stir = 0; while (debt >= H && n++ < 3) { move(H, t); debt -= H; } if (!n) return;
     for (const s of strings) for (const p of s.p) stir = Math.max(stir, Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy)); idle = stir < 0.16 ? Math.min(60, idle + 1) : 0; odd = !odd; if (idle >= 60 && odd) return; draw(); // in still air every second picture is enough
   } };
-  loadFlowers().then((i) => { if (gone) return; im = i; if (lay()) { draw(); o.onDrawn?.(); } if (on && !o.still && strings.length) wake(me); }, () => {});
+  loadFlowers().then((i) => { if (gone) return; im = i; if (lay()) { draw(); shown(); } if (on && !o.still && strings.length) wake(me); }, () => {});
   return {
     run: (yes: boolean) => { on = yes; if (yes && im && !o.still && strings.length) wake(me); else rest(me); },
-    size: () => { if (im && box.clientWidth && (box.clientWidth !== w || Math.abs(box.clientHeight - h) > 1)) { lay(); draw(); } },
+    size: () => { if (im && box.clientWidth && (box.clientWidth !== w || Math.abs(box.clientHeight - h) > 1)) { if (lay()) { draw(); shown(); } } },
     end: () => { gone = true; rest(me); },
   };
 }

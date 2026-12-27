@@ -23,7 +23,7 @@ export type Puppet = {
   /** Set while their clothes are tied together: ahead says how far the partner is in front of them (0 to 1), the rest where the cloth leaves the body. */
   tie?: Tie | null;
 };
-export type Tie = { ahead: number; /** On the page, as a share of the canvas. */ u: number; v: number; /** In units, from where they stand: over the floor of the scene and turned with them. */ x: number; y: number; z: number; /** On the side of the body the guest can see. */ near: boolean; heading: number; spot: { x: number; z: number }; eye: { far: number; tilt: number }; fresh: boolean };
+export type Tie = { ahead: number; /** 1: the partner is at their left, -1: at their right */ side: number; /** On the page, as a share of the canvas. */ u: number; v: number; /** In units, from where they stand: over the floor of the scene and turned with them. */ x: number; y: number; z: number; /** On the side of the body the guest can see. */ near: boolean; heading: number; spot: { x: number; z: number }; eye: { far: number; tilt: number }; fresh: boolean };
 type Player = typeof import("./figure/player");
 const all = new Set<Puppet>(), known = new WeakMap<Element, Puppet>(); let player: Player | null = null, coming: Promise<Player | null> | null = null, able: boolean | undefined;
 const can = () => (able ??= typeof DecompressionStream === "function" && typeof createImageBitmap === "function" && typeof WebGL2RenderingContext === "function");

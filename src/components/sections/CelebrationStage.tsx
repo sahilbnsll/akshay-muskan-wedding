@@ -30,7 +30,7 @@ import { SacredFire } from "../palace/SacredFire";
 import { Scenery } from "../palace/Room";
 
 /** Who stands behind the two of them and claps along: always one from each family. */
-const GUESTS: Record<WeddingEvent["id"], [[Look, Who], [Look, Who]]> = { lagan: [["pawan", "groom"], ["anil", "groom"]], bhaat: [["nirmal", "bride"], ["ashu", "bride"]], haldi: [["sahil", "groom"], ["vishal", "groom"]], mehendi: [["komal", "bride"], ["prachi", "bride"]], phera: [["nirmal", "bride"], ["anil", "groom"]], baraat: [["sahil", "groom"], ["saurabh", "groom"]], reception: [["avdesh", "groom"], ["apoorva", "bride"]] };
+const GUESTS: Record<WeddingEvent["id"], [[Look, Who], [Look, Who]]> = { lagan: [["pawan", "groom"], ["anil", "groom"]], bhaat: [["nirmal", "bride"], ["ashu", "bride"]], haldi: [["sahil", "groom"], ["vishal", "groom"]], mehendi: [["komal", "bride"], ["prachi", "bride"]], phera: [["anil", "groom"], ["pawan", "groom"]], baraat: [["sahil", "groom"], ["saurabh", "groom"]], reception: [["avdesh", "groom"], ["apoorva", "bride"]] };
 /** Four beats of the dhol, in milliseconds: they dance for whole bars. */
 const BAR = BEAT * 4000;
 
