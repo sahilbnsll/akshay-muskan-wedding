@@ -42,7 +42,8 @@ Before you share the link:
 
 ## How it is built
 
-- **Characters.** Your original faces and hair on outfits sculpted for this site (`scripts/characters/studio/`). Every gesture is painted frame by frame, and `src/lib/puppet.ts` plays them: it joins the head to the body, blinks, looks around, breathes and moves from one gesture to the next. `<WeddingCharacters event="haldi" />` shows the right pair anywhere.
+- **Characters.** Your original faces and hair on two living 3D figures (`src/lib/figure/`), with outfits sculpted for this site (`scripts/characters/studio/`). They have bones, cloth that swings, feet that stay planted, and faces that blink, look around and smile. `moves.ts` holds every gesture, dance and act, and `gait.ts` the walking and the circles of the pheras. `<WeddingCharacters event="haldi" />` shows the right pair anywhere. A browser without WebGL 2 shows still pictures instead.
+- **Flowers.** Garlands are strung live from pictures of modelled flowers (`src/lib/garland.ts`) and swing with weight. The petals are small 3D shapes that fall and turn (`src/lib/petals.ts`).
 - **Palace.** Every room is a picture of a 3D palace made for this site (`scripts/palace/`). It is imagined, not a copy of a real palace.
 - **Venue.** Krishna Resort is a separate 3D model (`scripts/palace/resort.glsl`) built from your photographs and the resort's own Instagram posts. Parts no photo shows clearly are a best guess.
 - **Camera flights.** The walk into the courtyard and the flight to the resort are rows of pictures tied to the scroll (`src/lib/scrollFilm.ts`), not videos.
@@ -58,7 +59,9 @@ node scripts/palace/fine.mjs haldi-wide                # the same room at full s
 node scripts/palace/publish.mjs                        # finished rooms, doors and frames → public/assets
 node scripts/palace/films.mjs arrival wide             # a camera flight → public/assets/films (arrival or resort, wide or tall)
 node scripts/palace/venue.mjs                          # the turning model of the resort → public/assets/venue/model
-node scripts/characters/studio/build.mjs haldi.groom   # his Haldi gestures (no name: whatever is missing)
-node scripts/characters/studio/faces.mjs               # still pictures and head positions, after build.mjs
+node scripts/characters/figure/bake.mjs haldi.groom    # his Haldi outfit as a living figure (no name: all of them)
+node scripts/characters/figure/heads.mjs               # both heads
+node scripts/characters/figure/paint.mjs               # colours and embroidery, after a change in studio/looks.mjs
+node scripts/characters/figure/stills.mjs haldi        # the still pictures, from the living figures (dev server running)
 node scripts/share.mjs                                 # the picture shown when the link is shared
 ```

@@ -22,7 +22,9 @@ type Player = typeof import("./figure/player");
 const all = new Set<Puppet>(), known = new WeakMap<Element, Puppet>(); let player: Player | null = null, coming: Promise<Player | null> | null = null, able: boolean | undefined;
 const can = () => (able ??= typeof DecompressionStream === "function" && typeof createImageBitmap === "function" && typeof WebGL2RenderingContext === "function");
 function wake() { if (!can()) return Promise.resolve(null); return (coming ??= import("./figure/player").then((m) => { if (!m.begin(all)) { able = false; return null; } return (player = m); }, () => { coming = null; return null; })); }
-export const isLive = (look: Look) => look !== "original";
+/** Outfits shown as a picture instead of a living figure (docs/OUTFIT_PROMPTS.md). */
+const STILLS: Look[] = ["original"];
+export const isLive = (look: Look) => !STILLS.includes(look);
 /** Makes a character known, so scenes can lead it even before it is on screen. */
 export function enrol(p: Puppet) { known.set(p.canvas, p); return () => { all.delete(p); }; }
 export function show(p: Puppet) { all.add(p); void wake().then((m) => m?.fetchLook(p.look, p.who)); }

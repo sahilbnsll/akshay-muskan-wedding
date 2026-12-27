@@ -1,0 +1,6 @@
+// node pages.mjs <out prefix> <WxH> <step in screens> <per sheet> <columns> <scale>
+import { open,wait } from "./lib.mjs"; import sharp from "sharp";
+const [,,out,z,st="0.8",per="12",cols="6",sc="0.82",from="0",to="1"]=process.argv,[w,h]=z.split("x").map(Number),b=await open({port:9748,w,h}); await b.goto("/",{settle:3000}); const H=await b.ev(`return document.documentElement.scrollHeight-innerHeight`); let T=[],n=0,ys=[]; const tw=Math.round(w*+sc),th=Math.round(h*+sc),c=+cols;
+const flush=async()=>{ if(!T.length)return; await sharp({create:{width:c*(tw+6),height:Math.ceil(T.length/c)*(th+6),channels:3,background:"#fff"}}).composite(T.map((input,i)=>({input,left:(i%c)*(tw+6),top:Math.floor(i/c)*(th+6)}))).jpeg({quality:86}).toFile(`${out}${n}.jpg`); console.log(n,ys.join(" ")); n++;T=[];ys=[]; };
+for(let y=Math.round(H*+from);y<=H*+to+1;y+=Math.round(h*+st)){ const Y=Math.min(y,H); await b.ev(`const g=${Y},f=scrollY;for(let k=1;k<=6;k++){scrollTo(0,f+(g-f)*k/6);await new Promise(r=>requestAnimationFrame(r))}`); await wait(800); const p=await b.c("Page.captureScreenshot",{format:"jpeg",quality:82}); T.push(await sharp(Buffer.from(p.data,"base64")).resize({width:tw,height:th,fit:"fill"}).toBuffer()); ys.push(Y); if(T.length===+per)await flush(); }
+await flush(); console.log([...new Set(b.errors)].slice(0,5)); await b.close(); process.exit()

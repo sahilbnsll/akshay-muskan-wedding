@@ -29,8 +29,8 @@ Do both characters of a pair in the same session so that their light and finish 
 
 ## Using a painted picture
 
-The site plays each outfit's gestures frame by frame, so a new picture from another tool can only be shown as a still.
+The two of them are living 3D figures on the site, so a picture from another tool can only be shown as a still: that outfit will no longer walk, dance or blink.
 
 1. Remove the background and save it as `public/assets/characters/<outfit>/bride.webp` or `groom.webp` (`couture`, `lagun`, `bhaat`, `haldi`, `mehendi`, `phera` or `reception`).
 2. In `src/config/characterRigs.json`, set that outfit's `w` and `h` to the size of the picture (the groom's full height is 995).
-3. In `src/config/live.json`, delete that outfit's `bride` or `groom` entry. The site then shows the still.
+3. In `src/lib/puppet.ts`, add the outfit's name to `STILLS`. The site then shows the pictures for both of them in that outfit.

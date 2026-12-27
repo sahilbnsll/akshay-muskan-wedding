@@ -106,7 +106,7 @@ export const ACTS = {
   bless: { dur: 2.8, into: 0.6, pose: (t) => { const b = bump(0.2, 2.3, t); return { che: [0, -0.06 * b - 0.02, 0.05 + 0.1 * b], lean: 0.02 + 0.16 * b, head: { pitch: 0.05 + 0.24 * b } }; }, face: (t) => ({ smile: 0.5, blinkL: ss(0.5, 0.8, t) * (1 - ss(1.7, 2, t)), blinkR: ss(0.5, 0.8, t) * (1 - ss(1.7, 2, t)) }) },
 } satisfies Record<string, Act>;
 export type ActName = keyof typeof ACTS;
-void exp; void pair;
+
 
 type Part = { /** Little things they do by themselves. */ own: ActName[]; near: ActName[]; greet: ActName; wave: ActName; welcome: ActName; act: ActName[]; party: ActName[]; talk: ActName[] };
 const HIM: Part = { own: ["namaste", "cuff", "welcome", "wave", "laugh", "shy"], near: ["admire", "shy", "laugh"], greet: "namaste", wave: "wave", welcome: "welcome", act: ["toss", "clap"], party: ["bhangra", "cheer", "bhangra", "clap"], talk: ["say", "open", "welcome", "think", "say"] };

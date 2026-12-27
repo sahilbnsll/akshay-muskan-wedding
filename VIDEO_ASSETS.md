@@ -1,7 +1,7 @@
 # Video clips for the character scenes
 
 **No videos have been generated.** No video generation tool was available while this site was built.
-Every scene currently runs on the character pictures, animated live in the browser. When you have real
+Every scene runs on two living 3D figures, animated in the browser. When you have real
 clips, drop them in and the site uses them automatically.
 
 ## Adding a clip

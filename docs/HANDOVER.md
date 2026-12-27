@@ -31,35 +31,51 @@ Working with Claude Code? Open the folder and say: *"Read docs/HANDOVER.md and c
 
 ## Where things stand
 
-| | Step | State |
-| --- | --- | --- |
-| 1 | Outfits, venues, rooms, the opening with the Ganesha blessing | Done |
-| 2 | Real 3D petals (`src/lib/petals.ts`) | Done. Whole marigolds that fall in Haldi still need their picture: set `TURNING` to `true` once `public/assets/decor/marigold-turn.webp` exists |
-| 3 | Garlands and flowers that look real | **Next.** Today they are drawings: `opening/Toran.tsx`, `celebrations/Flora.tsx`, `rooms/art.tsx`, `ProgressGarland.tsx`. Plan: paint real blooms with the palace painter (a new `scripts/palace/flowers.glsl`), then hang them on ropes that swing with weight |
-| 4 | Pheras: walk a true circle round the fire, bodies turning, feet planted | To do (`scripts/characters/studio/acts.mjs`, `celebrations/CelebrationStage.tsx`) |
-| 5 | Real dancing, jumping, gestures and expressions | To do (same studio) |
-| 6 | Camera flights and the turning resort model | Wide flight pictures done. To do: `node scripts/palace/films.mjs arrival tall 1` and `… resort tall 1` (in-between phone pictures), the three photo frames at full size |
-| 7 | Polish the menu, cards, buttons and footer | To do |
-| 8 | Every scroll and transition perfectly smooth | To do. Also: garland drawings make the page heavy (step 3 fixes this) |
-| 9 | Test all screens, speed and interactions | To do (see below) |
-| 10 | Clean-up, final build | To do: unused old pictures, `favicon.ico`, `VIDEO_ASSETS.md`, `README.md`, then `npm run build` |
+Everything on the list is built and on `master`.
 
-`README.md` lists the details the couple still has to give (times, Lagun's date, Skyzza's address, RSVP storage, hosting).
+| | Part | Where it lives |
+| --- | --- | --- |
+| 1 | The doors, the Ganesha blessing and the invitation card | `src/components/opening`, `sections/Gate.tsx`, `sections/WelcomeRoom.tsx` |
+| 2 | The walk into the courtyard and the flight to the resort, tied to the scroll | `src/components/ui`, `src/lib/scrollFilm.ts`, pictures in `public/assets/films` |
+| 3 | The two living characters: skeleton, cloth, hair, faces, gestures, dances, walking, the circles round the fire | `src/lib/figure` (`moves.ts`, `gait.ts`, `actor.ts`), `src/lib/puppet.ts` |
+| 4 | Six ceremonies on one stage, with their silk, gate, garland and lamp transitions | `sections/CelebrationStage.tsx`, `src/components/celebrations`, `src/app/celebrations.css` |
+| 5 | Garlands of real flowers and falling 3D petals | `src/lib/garland.ts`, `src/lib/petals.ts` |
+| 6 | The resort: turning 3D model and photographs | `palace/VenueModel.tsx`, `palace/VenuePhotos.tsx` |
+| 7 | Story, gallery, guest guide, RSVP letter, farewell | `src/components/sections`, `src/components/rooms` |
+| 8 | Rehearsal: a graphics chip needs a moment the first time it paints something new. While the doors are still shut, every kind of painting is practised once, out of sight, so scrolling never stops for it | `journey/Rehearsal.tsx` |
+
+What only the couple can add (times, Lagun's date, Skyzza's address, their story, photos, RSVP storage, hosting) is the checklist in `README.md`.
+
+### Good to know before changing something
+
+- **Phones come first.** A phone's own bars take 100 to 180 px, so look at short screens too: 360x560, 375x553, 390x664, 412x732 and 430x740.
+- The couple is never placed by eye. In the courtyard film they are fitted between the words and the lower edge of the visible screen; on the ceremony stage `measure()` fits them under the title and above the card.
+- No CSS `filter` or `mix-blend-mode` on anything that moves. They are what makes phones stutter. If you add a new kind of effect, add a sample of it to `Rehearsal.tsx`; `recipes.mjs` tells you when one is missing.
+- `src/lib/figure/paint.ts` and `src/config/characterRigs.json` are written by scripts. Do not edit them by hand.
 
 ## Checks
 
-Windows with Microsoft Edge; the site must be running. Each one opens its own hidden browser, so run them one at a time. The first number is any free port.
+Windows with Microsoft Edge. Each check opens its own hidden browser, so run them one at a time. The first number is any free port, the second the screen size. They use the site on port 3000; set `BASE=http://localhost:3055` to test the finished build instead.
 
 ```
-node scripts/checks/sweep.mjs 9801 390x844          # whole page: overflow, small buttons, broken pictures, console errors
-node scripts/checks/sweep.mjs 9802 1440x900 reduce  # the same with reduced motion
-node scripts/checks/anchors.mjs 9803 390x844        # every link to a section lands in the right place
-node scripts/checks/gate.mjs 9804                   # the doors, the blessing card and the way in
-node scripts/checks/copy.mjs up                     # a private copy on port 3055 with a pretend RSVP sheet (then: down)
+npx next build
+node scripts/checks/copy.mjs up                     # the finished build on port 3055 with a pretend RSVP sheet (then: down)
 ```
 
-`rsvp0`, `rsvp1`, `gal`, `menu`, `music`, `calm`, `calm2`, `cel`, `act` and `jump` were written when the site had separate pages. Some of their expectations still need updating to the single page.
+| Check | What it looks at |
+| --- | --- |
+| `phone.mjs 9801 360x560 390x664` | All the way down a phone: text cut off or too small, buttons small or covered. The ceremony names at the edge of their strip are meant to run off: the strip can be swiped |
+| `sweep.mjs 9801 390x844 [reduce]` | Links land where they should, nothing wider than the screen, no broken pictures or console errors |
+| `cards.mjs 9801 360x560 1366x768` | Every ceremony card fits its screen |
+| `names.mjs`, `anchors.mjs`, `menu.mjs`, `jump.mjs` | Links, menu and moving between sections |
+| `gate.mjs`, `open.mjs` | The doors and the invitation card, with keyboard and touch |
+| `act.mjs`, `cel.mjs` | What the couple does in each ceremony, calendar files, directions |
+| `gal.mjs`, `music.mjs` | Picture viewer, music, countdown |
+| `rsvp0.mjs`, `rsvp1.mjs` | The reply form without and with storage. `rsvp0` needs port 3000, `rsvp1` port 3055 |
+| `calm.mjs`, `calm2.mjs` | Everything with reduced motion |
+| `smooth.mjs`, `recipes.mjs` | How even the scroll is, and what the rehearsal has missed |
+| `pages.mjs out 390x664 0.8 12 6 0.82` | Photographs the whole page as contact sheets |
 
 ## Painting pictures again
 
-The commands are in `README.md`. They need Windows with Edge and a graphics chip, and full-size rooms take minutes each. The painter's large working pictures (`scripts/palace/out`, about 900 MB) are not in the repo; the finished ones the site uses are. Changing `lib.glsl`, `scenes.glsl` or `flights.mjs` makes `films.mjs` repaint a whole flight, so put new objects in their own file.
+The commands are in `README.md`. They need Windows with Edge and a graphics chip, and full-size rooms take minutes each. The painter's large working pictures (`scripts/palace/out`, about 900 MB) are not in the repo; the finished ones the site uses are. Changing `lib.glsl`, `scenes.glsl`, `fine.glsl` or `flights.mjs` makes `films.mjs` repaint a whole flight, so put new objects in their own file.
