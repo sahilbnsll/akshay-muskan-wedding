@@ -15,16 +15,16 @@ export const PORTRAITS: PortraitPiece[] = [
   { look: "couture", scene: "court", frame: "arch", label: "The wedding clothes", fit: [92, 25], at: "50% 60%" },
   { look: "lagun", scene: "lagun", frame: "oval", label: "Lagun", fit: [100, 20], at: "50% 66%" },
   { look: "bhaat", scene: "bhaat", frame: "oval", label: "Bhaat", fit: [100, 20], at: "50% 40%" },
-  { look: "haldi", scene: "haldi", frame: "tall", label: "Haldi", seated: true, fit: [92, 31], at: "50% 66%" },
-  { look: "mehendi", scene: "mehendi", frame: "arch", label: "Mehendi", seated: true, fit: [100, 33], at: "50% 70%" },
-  { look: "phera", scene: "phera", frame: "wide", label: "Phere", seated: true, fit: [58, 27], at: "50% 66%" },
+  { look: "haldi-sit", scene: "haldi", frame: "tall", label: "Haldi", seated: true, fit: [92, 31], at: "50% 66%" },
+  { look: "mehendi-sit", scene: "mehendi", frame: "arch", label: "Mehendi", seated: true, fit: [100, 33], at: "50% 70%" },
+  { look: "phera-sit", scene: "phera", frame: "wide", label: "Phere", seated: true, fit: [58, 27], at: "50% 66%" },
   { look: "reception", scene: "reception", frame: "oval", label: "Reception", fit: [100, 19], at: "50% 45%" },
   { look: "couture", who: "groom", scene: "hall", frame: "round", label: wedding.couple.groom.name, fit: [80, 17], at: "50% 40%" },
   { look: "couture", who: "bride", scene: "lake", frame: "round", label: wedding.couple.bride.name, fit: [98, 16], at: "50% 45%" },
 ];
 const NAMES = `${wedding.couple.groom.name} and ${wedding.couple.bride.name}`;
 export function describe(p: PortraitPiece) {
-  const e = eventById(p.look); if (p.who) return `Painted portrait of ${wedding.couple[p.who].name}`;
+  const e = eventById(p.look.replace("-sit", "")); if (p.who) return `Painted portrait of ${wedding.couple[p.who].name}`;
   return `Painted portrait of ${NAMES}, dressed for the ${e ? e.name : "wedding"}`;
 }
 

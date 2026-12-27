@@ -16,7 +16,7 @@ export type Puppet = {
   /** Part of the palace gate. Everyone else waits until the doors are open. */
   intro: boolean; visible: boolean; canvas: HTMLCanvasElement; /** Height of the canvas on the page. */ h: number; pointer: number; onFirstFrame: () => void; drawn: boolean;
   /** A walk the scene leads. */
-  trip: Trip | null; ink?: CanvasRenderingContext2D; air?: number;
+  trip: Trip | null; /** Which part of the scene leads it. */ by?: string; ink?: CanvasRenderingContext2D; air?: number;
 };
 type Player = typeof import("./figure/player");
 const all = new Set<Puppet>(), known = new WeakMap<Element, Puppet>(); let player: Player | null = null, coming: Promise<Player | null> | null = null, able: boolean | undefined;
@@ -28,4 +28,4 @@ export function enrol(p: Puppet) { known.set(p.canvas, p); return () => { all.de
 export function show(p: Puppet) { all.add(p); void wake().then((m) => m?.fetchLook(p.look, p.who)); }
 export function preload(look: Look, who: Who) { if (player) player.fetchLook(look, who); }
 /** Leads one of them along a path (see figure/gait.ts), or lets go again. */
-export function lead(inside: Element | null | undefined, trip: Trip | null) { const c = inside?.querySelector(".character canvas"), p = c && known.get(c); if (p) p.trip = trip; return !!p; }
+export function lead(inside: Element | null | undefined, trip: Trip | null, by = "") { const c = inside?.querySelector(".character canvas"), p = c && known.get(c); if (!p) return; if (trip) { p.trip = trip; p.by = by; } else if (p.by === by) p.trip = null; }

@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
-import { gsap, useMotion } from "@/lib/motion";
+import { ScrollTrigger, useMotion } from "@/lib/motion";
+import { comeFrom } from "@/lib/stroll";
 import { enter } from "@/lib/transition";
 import { WeddingCharacters } from "../characters/WeddingCharacters";
 import { Blessing } from "../opening/Blessing";
@@ -17,8 +18,9 @@ export function WelcomeRoom() {
   useMotion(root, (q) => {
     enter(q(".blessing > p"), q(".blessing")[0]);
     enter(q(".heading > *"), q(".heading")[0]);
-    const t = q(".cross")[0], gap = () => Math.min(innerWidth * 0.3, 330);
-    gsap.timeline({ scrollTrigger: { trigger: t, start: "top 92%", end: "bottom 78%", scrub: 0.6, onUpdate: (s) => setNear(s.progress > 0.9) } }).from(q(".cross .couple-groom"), { x: () => -gap(), ease: "none" }, 0).from(q(".cross .couple-bride"), { x: () => gap(), ease: "none" }, 0);
+    const t = q(".cross")[0], gap = () => Math.min(innerWidth * 0.34, 430);
+    const him = q(".cross .couple-groom")[0] as HTMLElement, her = q(".cross .couple-bride")[0] as HTMLElement, walk = (p: number) => { comeFrom(him, "groom", "couture", -gap(), -3.2, p); comeFrom(her, "bride", "couture", gap(), -3.2, p); setNear(p > 0.98); };
+    ScrollTrigger.create({ trigger: t, start: "top 88%", end: "bottom 84%", onUpdate: (s) => walk(s.progress), onRefresh: (s) => walk(s.progress) });
   });
   return (
     <Room id="welcome" nav="home" scene="hall" label="welcome-title" after>
@@ -26,7 +28,7 @@ export function WelcomeRoom() {
         <Blessing />
         <Heading id="welcome-title" title={welcome.title}><p>{welcome.text}</p></Heading>
         <DayBanners />
-        <div className="cross"><WeddingCharacters mood={near ? "glance" : "walk"} decorative /></div>
+        <div className="cross"><WeddingCharacters mood={near ? "greet" : "idle"} decorative /></div>
       </div>
     </Room>
   );

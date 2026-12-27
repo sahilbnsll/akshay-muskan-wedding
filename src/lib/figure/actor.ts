@@ -7,7 +7,7 @@ import { build, move, point, spinX, spinY, spinZ, times, turn, type Built, type 
 /** What each scene asks of them. */
 export type Mood = "idle" | "glance" | "celebrate" | "walk" | "greet" | "wave" | "welcome" | "act" | "talk";
 /** A walk somebody else is in charge of: a scroll position or a circle around the fire. */
-export type Trip = { path: Path; /** How far the feet have come, from -lead to S + lead. */ q: number; /** Set when the scene has a camera of its own: how far away and how steep. The canvas then travels by itself. */ from?: { far: number; tilt: number }; /** Told where the canvas has come to: units to the right and up, how large, and how far in front of the middle. */ place?: (x: number, y: number, k: number, z: number) => void; /** Somewhere to look while walking: a turn of the head. */ look?: (s: number) => number };
+export type Trip = { path: Path; /** How far the feet have come, from -lead to S + lead. */ q: number; /** The scene's own camera: how far away, how steep, and how far to the side it stands from them. */ from?: { far: number; tilt: number; x: number }; /** Somewhere to look while walking: a turn of the head. */ look?: (s: number) => number };
 /**
  * One of them, alive: decides what to do, goes from one movement into the next with a little anticipation, lets hands,
  * head, hair and cloth follow in their own time, breathes, blinks and looks around.

@@ -16,7 +16,7 @@ import { Garland } from "../rooms/Garland";
 /** How each chapter is staged. `apart` is how far each of them stands from the middle, in widths of the picture. The words are in src/config/wedding.ts. */
 const LEAVES: { scene: SceneName; look: Look; apart: number; mood: Mood }[] = [
   { scene: "court", look: "original", apart: 0.15, mood: "idle" },
-  { scene: "lagun", look: "lagun", apart: 0.075, mood: "walk" },
+  { scene: "lagun", look: "lagun", apart: 0.075, mood: "wave" },
   { scene: "hall", look: "reception", apart: 0.02, mood: "glance" },
   { scene: "phera", look: "couture", apart: -0.012, mood: "greet" },
 ];

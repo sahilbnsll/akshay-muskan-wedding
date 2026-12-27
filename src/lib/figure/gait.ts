@@ -10,7 +10,7 @@ export type Spot = { x: number; z: number; /** Which way they face: 0 to the gue
 export type Path = { /** Length in units of 100 artwork pixels. */ S: number; at: (s: number) => Spot };
 const { sin, cos, PI, max, min, abs, sqrt } = Math;
 const STEP: Record<Who, { stride: number; wide: number; rest: number; toe: number; lift: number; hip: number; legs: number; drop: number }> = {
-  groom: { stride: 2.5, wide: 0.27, rest: 0.44, toe: 0.12, lift: 0.3, hip: 0.36, legs: 3.38, drop: 0.09 }, bride: { stride: 2.1, wide: 0.13, rest: 0.24, toe: 0.1, lift: 0.22, hip: 0.2, legs: 3.38, drop: 0.07 },
+  groom: { stride: 2.5, wide: 0.27, rest: 0.44, toe: 0.12, lift: 0.3, hip: 0.36, legs: 3.38, drop: 0.09 }, bride: { stride: 2.3, wide: 0.13, rest: 0.24, toe: 0.1, lift: 0.22, hip: 0.2, legs: 3.38, drop: 0.07 },
 };
 const BALL: V3 = [0, -0.3, 0.42], HEEL: V3 = [0, -0.4, -0.17];
 /** One stride for a path, so that it takes a whole number of steps, and how much longer the feet move than the body. */
@@ -19,10 +19,12 @@ export const leadOf = (who: Who, S: number) => 0.2 * strideOf(who, S);
 /** The body starts and stops gently: feet first, then the weight. */
 const ride = (q: number, S: number, l: number) => (q <= -l ? 0 : q < l ? (q + l) ** 2 / (4 * l) : q > S + l ? S : q > S - l ? S - (S + l - q) ** 2 / (4 * l) : q);
 
+/** Where the body is when the feet have come as far as q. */
+export const bodyAt = (who: Who, path: Path, q0: number) => { const l = leadOf(who, path.S), q = clamp(q0, -l, path.S + l); return path.at(path.S > 2 * l ? ride(q, path.S, l) : path.S * ss(-l, path.S + l, q)); };
 export type Step = { spot: Spot; patch: Patch; /** How far into walking they are, 0 to 1. */ go: number; w: number };
 /** q runs from -lead to S + lead. */
 export function walk(who: Who, path: Path, q0: number, busy = false): Step {
-  const k = STEP[who], S = path.S, C = strideOf(who, S), l = 0.2 * C, q = clamp(q0, -l, S + l), s = S > 2 * l ? ride(q, S, l) : S * ss(-l, S + l, q), spot = path.at(s), go = ss(-l, 0.3 * C, q) * (1 - ss(S - 0.3 * C, S + l, q)), w = (2 * PI * q) / C, ch = cos(spot.h), sh = sin(spot.h);
+  const k = STEP[who], S = path.S, C = strideOf(who, S), l = 0.2 * C, q = clamp(q0, -l, S + l), spot = bodyAt(who, path, q), go = ss(-l, 0.3 * C, q) * (1 - ss(S - 0.3 * C, S + l, q)), w = (2 * PI * q) / C, ch = cos(spot.h), sh = sin(spot.h);
   const plant = (at: number, side: number) => { const p = clamp(at, 0, S), end = ss(0, 0.45 * C, min(p, S - p)), o = path.at(p), off = side * mix(k.rest, k.wide, end), yaw = side * mix(0.3, k.toe, end); return { p, x: o.x + cos(o.h) * off, z: o.z - sin(o.h) * off, h: o.h, yaw }; };
   const foot = (side: number, off: number): Foot & { far: number } => {
     const n = Math.floor((q - off * C) / C + 0.3 + 0.4), here = (n + off) * C; // the last place this foot landed
@@ -51,8 +53,9 @@ export function line(x0: number, z0: number, x1: number, z1: number, from: numbe
   const dx = x1 - x0, dz = z1 - z0, S = Math.hypot(dx, dz) || 0.001, h = Math.atan2(dx, dz), near = (a: number) => { let d = h - a; d -= 2 * PI * Math.round(d / (2 * PI)); return a + d; }, r = min(1.5, S * 0.42), h0 = near(from), back = (() => { let d = to - h0; d -= 2 * PI * Math.round(d / (2 * PI)); return h0 + d; })();
   return { S, at: (s) => { const t = clamp(s / S); return { x: x0 + dx * t, z: z0 + dz * t, h: s < S / 2 ? mix(from, h0, ss(0, r, s)) : mix(h0, back, ss(S - r, S, s)) }; } };
 }
-/** Once around the fire, clockwise as it is walked, starting and ending where they stood and facing the guest again. a0: where on the circle, 0 is to the right, a quarter turn is in front. */
-export function circle(R: number, a0: number, depth = 1, turns = 1): Path {
-  const S = 2 * PI * R * turns, r = 1.7; // going round, the fire stays on their right hand
-  return { S, at: (s) => { const a = a0 + s / R, x = R * cos(a), z = R * depth * sin(a), h = Math.atan2(-sin(a), depth * cos(a)); let d = h; d -= 2 * PI * Math.round(d / (2 * PI)); void d; const head = Math.atan2(-sin(a0), depth * cos(a0)), full = head - s / R; return { x, z, h: s < r ? mix(0, full, ss(0, r, s)) : s > S - r ? mix(full, -2 * PI * turns, ss(S - r, S, s)) : full }; } };
+/** Once around the fire: the way it is walked, with the fire always on their right hand, starting and ending where they stood and facing the guest again.
+ *  a0: where on the circle they stand, a quarter turn being right in front. Depth is measured from there. */
+export function circle(R: number, a0: number): Path {
+  const S = 2 * PI * R, r = 1.8;
+  return { S, at: (s) => { const a = a0 + s / R, full = -a; return { x: R * (cos(a) - cos(a0)), z: R * (sin(a) - sin(a0)), h: s < r ? mix(0, full, ss(0, r, s)) : s > S - r ? mix(full, -2 * PI, ss(S - r, S, s)) : full }; } };
 }

@@ -3,6 +3,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { wedding } from "@/config/wedding";
 import { eventDate } from "@/config/weddingEvents";
 import { gsap, useMotion } from "@/lib/motion";
+import { comeFrom } from "@/lib/stroll";
 import { CharacterScene } from "../characters/WeddingCharacters";
 import { Lantern } from "../palace/pieces";
 import { Room } from "../palace/Room";
@@ -22,6 +23,7 @@ export function Farewell() {
   const root = useRef<HTMLDivElement>(null), [met, setMet] = useState(false);
   useMotion(root, (q) => {
     const words = q(".bye-title .w"), names = q(".bye-names > *"), couple = q(".bye-couple")[0], far = () => Math.min(innerWidth * 0.25, 420);
+    const way = { p: 0 }, him = q(".couple-groom")[0] as HTMLElement, her = q(".couple-bride")[0] as HTMLElement, walk = () => { comeFrom(him, "groom", "couture", -far(), -4, way.p); comeFrom(her, "bride", "couture", far(), -4, way.p); }; walk();
     let together = false;
     root.current!.classList.add("is-live"); // from here the names take the place of the closing words; until then both stand under each other
     gsap.set(words, { opacity: 0.08, y: 12 }); gsap.set(names, { opacity: 0, y: 34 }); gsap.set(q(".rdiya-flame"), { opacity: 0, scale: 0.2, transformOrigin: "50% 100%" }); gsap.set(q(".bye-lamp"), { "--glow-on": 0 });
@@ -31,7 +33,7 @@ export function Farewell() {
     } } })
       .to(words, { opacity: 1, y: 0, duration: 6, stagger: 1.6 }, 0)
       .to(q(".bye-title"), { opacity: 0, y: -46, duration: 9 }, 43)
-      .fromTo(q(".couple-groom"), { x: () => -far() }, { x: 0, duration: 62 }, 12).fromTo(q(".couple-bride"), { x: () => far() }, { x: 0, duration: 62 }, 12)
+      .to(way, { p: 1, duration: 62, onUpdate: walk }, 12)
       .to(q(".rdiya-flame"), { opacity: 1, scale: 1, duration: 5, stagger: { each: 2.6, from: "edges" } }, 38).to(q(".bye-lamp"), { "--glow-on": 1, duration: 5, stagger: { each: 2.6, from: "edges" } }, 38)
       .fromTo(q(".skylamp"), { y: (i: number) => innerHeight * (0.34 + SKY[i][2] / 90), opacity: 0 }, { y: 0, opacity: 1, duration: 40, ease: "power1.out", stagger: 2.4 }, 44)
       .to(names, { opacity: 1, y: 0, duration: 9, stagger: 4 }, 52)
@@ -53,7 +55,7 @@ export function Farewell() {
               <ul className="bye-days">{DAYS.map((d) => <li key={d.key}><b>{d.day}</b><span>{d.where}</span></li>)}</ul>
             </div>
           </div>
-          <div className="bye-couple"><CharacterScene clip="farewell" mood={met ? "greet" : "walk"} /></div>
+          <div className="bye-couple"><CharacterScene clip="farewell" mood={met ? "greet" : "idle"} /></div>
           <div className="bye-lamps" aria-hidden>{Array.from({ length: LAMPS }, (_, i) => <span key={i} className="bye-lamp"><Diya /></span>)}</div>
         </div>
       </div>

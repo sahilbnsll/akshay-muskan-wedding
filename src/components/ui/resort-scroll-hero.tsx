@@ -11,7 +11,9 @@ import { wedding } from "@/config/wedding";
 import { mapsDirections } from "@/lib/calendar";
 import { calm } from "@/lib/journey";
 import { stage } from "@/lib/motion";
+import type { Who } from "@/lib/looks";
 import type { Mood } from "@/lib/puppet";
+import { between } from "@/lib/stroll";
 import { clamp, curve, gentle, runFilm, span, type Beat as Timing } from "@/lib/scrollFilm";
 import { useMusic } from "@/lib/sections";
 import { Character } from "../characters/Character";
@@ -46,10 +48,10 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
     return runFilm({
       name: "resort", track: track.current!, frame: frame.current!, canvas: canvas.current!, beats: BEATS, end: END, seek: (y) => (stage.lenis ? stage.lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y)),
       step: (f, write) => {
-        const door = throughDoor(f, DOOR, frame.current!, write), p = f.p, show = clamp(span(p, [0.72, 0.8])) * (1 - clamp(f.through / 0.32)), near = gentle(span(p, [0.8, 0.93]));
+        const door = throughDoor(f, DOOR, frame.current!, write), p = f.p, show = clamp(span(p, [0.72, 0.8])) * (1 - clamp(f.through / 0.32)), near = clamp(span(p, [0.8, 0.93]));
         write(dusk.current, "opacity", (curve(DUSK, p) * (1 - clamp(f.through / 0.3))).toFixed(3));
-        const x = 1.5 - near * 0.78; stand(him.current, f, { x: 7.95 - x, z: 2.3, tall: 2, show }, door, write); stand(her.current, f, { x: 7.95 + x, z: 2.3, tall: 1.9, show }, door, write);
-        const m: Mood = near > 0.02 && near < 0.98 ? "walk" : near >= 0.98 ? "celebrate" : "idle"; if (m !== now.current) { now.current = m; setMood(m); }
+        const x = (el: HTMLElement | null, who: Who, side: number) => 7.95 + between(el, who, side * 2.3, side * 0.72, 0.2, near); stand(him.current, f, { x: x(him.current, "groom", -1), z: 2.3, tall: 2, show }, door, write); stand(her.current, f, { x: x(her.current, "bride", 1), z: 2.3, tall: 1.86, show }, door, write);
+        const m: Mood = near >= 0.98 ? "celebrate" : "idle"; if (m !== now.current) { now.current = m; setMood(m); }
       },
     });
   }, []);

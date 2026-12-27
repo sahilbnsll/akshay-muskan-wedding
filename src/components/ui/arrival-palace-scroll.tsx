@@ -9,7 +9,9 @@ import { useEffect, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 import { gsap, onOpened, stage, useMotion } from "@/lib/motion";
 import { calm } from "@/lib/journey";
+import type { Who } from "@/lib/looks";
 import type { Mood } from "@/lib/puppet";
+import { between, comeFrom } from "@/lib/stroll";
 import { clamp, curve, gentle, runFilm, shotAt, span, TALL, writer, type Beat as Timing, type Frame } from "@/lib/scrollFilm";
 import { Character } from "../characters/Character";
 import { PalaceCountdown } from "../PalaceCountdown";
@@ -41,10 +43,10 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
       const door = throughDoor(f, DOOR, frame.current!, write), p = f.p;
       write(dusk.current, "opacity", (curve(DUSK, p) * (1 - clamp(f.through / 0.3))).toFixed(3));
       // They greet the guest on the path and step aside; later they are waiting at the palace door.
-      const late = p > 0.5, part = gentle(span(p, [0.03, 0.2])), meet = gentle(span(p, [0.74, 0.92])), z = late ? -8.2 : f.tall ? 9.9 : 6.7, x = late ? 2.7 - meet * 1.98 : (f.tall ? 0.42 : 0.62) + part * (f.tall ? 1.5 : 2.4), tall = late ? 1.95 : f.tall ? 2.35 : 2.75;
+      const late = p > 0.5, part = clamp(span(p, [0.03, 0.2])), meet = clamp(span(p, [0.75, 0.92])), z = late ? -8.2 : f.tall ? 9.9 : 6.7, tall = late ? 1.95 : f.tall ? 2.35 : 2.75, near = f.tall ? 0.42 : 0.62, x = (el: HTMLElement | null, who: Who, side: number) => (late ? between(el, who, side * 2.7, side * 0.72, tall / 10, meet) : between(el, who, side * near, side * (near + (f.tall ? 1.5 : 2.4)), tall / 10, part));
       const show = late ? clamp(span(p, [0.72, 0.78])) * (1 - clamp(f.through / 0.32)) : 1 - clamp(span(p, [0.16, 0.24]));
-      stand(him.current, f, { x: -x, z, tall, show }, door, write); stand(her.current, f, { x, z, tall: tall * 0.95, show }, door, write);
-      feel(late ? (meet > 0.02 && meet < 0.97 ? "walk" : meet >= 0.97 ? "celebrate" : "idle") : part > 0.02 && part < 0.98 ? "walk" : "glance");
+      stand(him.current, f, { x: x(him.current, "groom", -1), z, tall, show }, door, write); stand(her.current, f, { x: x(her.current, "bride", 1), z, tall: tall * 0.93, show }, door, write);
+      feel(late ? (meet >= 0.98 ? "celebrate" : "idle") : part > 0 ? "idle" : "greet");
     };
     if (calm()) { // no scrubbing: the couple in front of the palace, and the words
       const write = writer(), tall = matchMedia(TALL), rest = () => { const el = frame.current!; step({ p: 0, through: 0, picture: 0, shot: shotAt("arrival", 0, tall.matches), w: el.clientWidth, h: el.clientHeight, ratio: tall.matches ? 0.4746 : 1.7778, tall: tall.matches }, write); };
@@ -54,10 +56,11 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
   }, []);
 
   useMotion(track, (q) => onOpened(() => {
+    const come = { p: scrollY > 40 ? 1 : 0 }, [he, she] = q(".film-person > *") as HTMLElement[], arrive = () => { comeFrom(he, "groom", "couture", -innerWidth * 0.36, -2.4, come.p); comeFrom(she, "bride", "couture", innerWidth * 0.36, -2.4, come.p); }; arrive();
     gsap.timeline({ defaults: { ease: "power3.out" } })
       .from(q(".hero-name span"), { yPercent: 105, duration: 1.1, stagger: 0.14 }, 0.3)
       .from(q(".hero-line, .hero-date, .hero-count, .film-hint"), { y: 20, opacity: 0, duration: 0.8, stagger: 0.1 }, 0.65)
-      .from(q(".film-person > *"), { x: (i: number) => (i ? 1 : -1) * innerWidth * 0.4, opacity: 0, duration: 1.7, ease: "power2.out" }, 0.1);
+      .to(come, { p: 1, duration: 2.5, ease: "none", onUpdate: () => arrive() }, 0.1); // they walk in from both sides
   }));
 
   return (
