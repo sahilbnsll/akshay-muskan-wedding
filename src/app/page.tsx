@@ -8,7 +8,7 @@ import { Gate } from "@/components/sections/Gate";
 import { GuideRoom } from "@/components/sections/GuideRoom";
 import { PalaceGallery } from "@/components/sections/PalaceGallery";
 import { Storybook } from "@/components/sections/Storybook";
-import { FindUs, LookAround } from "@/components/sections/VenueRooms";
+import { FindUs } from "@/components/sections/VenueRooms";
 import { WelcomeRoom } from "@/components/sections/WelcomeRoom";
 import { WishLetter } from "@/components/sections/WishLetter";
 import { WishWall } from "@/components/sections/WishWall";
@@ -23,8 +23,7 @@ export default function Home() {
         <WelcomeRoom />
         <Storybook />
         <CelebrationStage />
-        <ResortScrollHero next="hall" />
-        <LookAround />
+        <ResortScrollHero next="court" />
         <FindUs />
         <PalaceGallery />
         <GuideRoom />

@@ -88,7 +88,7 @@ export function ResortScrollHero({ next = "hall" }: { /** The scene behind the r
         </div>
         <Beat name="porch" className="film-low"><p className="film-line"><Rows rows={resort.porch} /></p></Beat>
         <Beat name="end" className="film-end"><p className="film-line"><Rows rows={resort.end} /></p></Beat>
-        <Beat name="cta" className="film-cta"><RingLink href="#look-around" ring={resort.ring} label={resort.cta} /></Beat>
+        <Beat name="cta" className="film-cta"><RingLink href="#find-us" ring={resort.ring} label={resort.cta} /></Beat>
       </div>
     </section>
   );

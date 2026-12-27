@@ -42,11 +42,6 @@ export const wedding = {
     address: "Tulsivan Road Bypass, Bari, Dholpur, Rajasthan 328021",
     /** A landmark for drivers, or null. */
     note: null as string | null,
-    /** Real photographs of the venue. Add more as { src, alt, w, h }. */
-    photos: [
-      { src: "/assets/venue/krishna-resort-day.webp", alt: "Krishna Resort by day, seen across its lawn", w: 1100, h: 700 },
-      { src: "/assets/venue/krishna-resort-evening.webp", alt: "Krishna Resort lit up for a wedding in the evening", w: 1100, h: 700 },
-    ],
   },
 
   /** The two places the ceremonies are held. Which ceremony is where is set in weddingEvents.ts. */
@@ -81,7 +76,7 @@ export const wedding = {
     lawn: ["Walk across", "the lawn with us."],
     porch: ["The lights", "are already on."],
     end: ["We will meet you", "at the door."],
-    ring: "Look around", cta: "Go in and look around the resort",
+    ring: "Come on in", cta: "Go in and see how to reach us",
   },
 
   welcome: {

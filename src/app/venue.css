@@ -1,4 +1,4 @@
-/* The film over Krishna Resort, its 3D model and photographs, the two places and the way there. */
+/* The film over Krishna Resort, the two places and the way there. */
 
 /* ───────── on the film ───────── */
 .film-held { max-width: 25rem; margin: -.4rem auto 1.1rem; font-size: 1.1rem; line-height: 1.45; } .film-held b { font-weight: 600; color: #fbe7b4; } .film-held span { display: block; text-wrap: balance; }
@@ -8,23 +8,6 @@
 .film-host a { display: block; min-height: 44px; padding: .4rem .1rem; font-family: var(--font-serif); font-size: clamp(1.4rem, min(6.4vw, 5.4svh), 2.7rem); line-height: 1.15; background: linear-gradient(var(--champagne), var(--champagne)) 50% 92% / 0 1.5px no-repeat; transition: background-size .35s; } .film-host a:hover { background-size: 80% 1.5px; }
 .film-host-skyzza a { font-size: clamp(1.25rem, min(5.4vw, 4.4svh), 2.1rem); } .film-host small { display: block; font-family: var(--font-sans); font-size: 1rem; line-height: 1.1; }
 @media (min-width: 900px) { .film-hosts { grid-template-columns: 1.15fr 1fr; align-items: end; gap: 0; } .film-host { text-align: left; padding-left: 2.4rem; } .film-host > p { position: relative; } .film-host + .film-host > p::before { content: ""; position: absolute; left: -1.5rem; top: .2rem; width: 1px; height: 5.4rem; background: #f0d79c88; } .film-host:first-child { padding-left: 0; } .film-host ul { justify-content: flex-start; } }
-
-/* ───────── the 3D model: drag to walk around it ───────── */
-.vmodel { width: min(100%, 900px); margin: 1.6rem auto 0; position: relative; z-index: 6; display: grid; justify-items: center; }
-.vm-frame, .vphotos li { position: relative; padding: 12px; background: var(--brocade), linear-gradient(160deg, #7a2030, var(--maroon) 50%, var(--maroon-deep)); border: 1.5px solid #e6bd68; box-shadow: 0 0 0 5px var(--maroon-deep), 0 0 0 6.5px #c98f34, 0 30px 46px -22px #120510cc; border-radius: 3px; } .vm-frame { width: 100%; }
-.vm-stage { position: relative; width: 100%; aspect-ratio: 880 / 620; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: 1.5px solid #e6bd68; outline-offset: 3px; background: #6d5a72; }
-.vm-stage:active { cursor: grabbing; } .vm-stage:focus-visible { outline: 3px solid #f0a020; }
-.vm-stage img, .vm-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } .vm-stage canvas { opacity: 0; } .vm-stage.is-ready canvas { opacity: 1; }
-.vm-hint { position: absolute; left: 50%; bottom: .9rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; padding: .45rem 1rem; background: #35070fd9; color: var(--ivory); border-radius: 999px; font-size: 1rem; transition: opacity .4s; pointer-events: none; } .vm-hint.is-off { opacity: 0; } .vm-hint svg { animation: vm-hand 2.4s ease-in-out infinite; } @keyframes vm-hand { 0%, 100% { translate: -4px 0; } 50% { translate: 4px 0; } }
-.vm-dial { width: 94%; height: auto; margin-top: 4px; overflow: visible; filter: drop-shadow(0 8px 8px #12051077); position: relative; z-index: -1; }
-.vm-views { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; width: 100%; margin-top: .5rem; }
-.vm-views button { min-height: 48px; padding: .4rem .9rem; background: linear-gradient(170deg, #fffaf0, #fbe9c9); color: var(--maroon); border: 1.5px solid var(--gold); outline: 1px solid #b8862f66; outline-offset: -5px; border-radius: 4px; font-weight: 600; font-size: 1.02rem; transition: background-color .25s, color .25s; } .vm-views button:focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; } .vm-views .is-on { background: linear-gradient(170deg, #7d2030, var(--maroon)); color: var(--ivory); outline-color: #f0d79c88; }
-@media (max-width: 619px) { .vmodel .fineprint { max-width: 18rem; } }
-@media (min-width: 620px) { .vm-views { display: flex; flex-wrap: wrap; justify-content: center; margin-top: .2rem; } .vm-views button { padding-inline: 1.3rem; } }
-.vmodel .fineprint { text-wrap: balance; text-align: center; background: #fff6e4e0; padding: .2rem .9rem; border-radius: 14px; opacity: 1; font-size: 1rem; margin-top: .9rem; }
-.vphotos { display: grid; width: min(100%, 980px); margin: 2.8rem auto 0; position: relative; z-index: 6; }
-.vphotos li { width: 90%; padding: 9px; overflow: visible !important; border: 1.5px solid #e6bd68 !important; outline: 0 !important; box-shadow: 0 0 0 4px var(--maroon-deep), 0 0 0 5.5px #c98f34, 0 26px 40px -20px #120510cc !important; border-radius: 3px; } .vphotos li:nth-child(even) { justify-self: end; margin-top: -1.4rem; } .vphoto-in { overflow: hidden; } .vphotos img { display: block; width: 100%; height: auto; }
-@media (min-width: 700px) { .vphotos { grid-template-columns: 1.25fr 1fr; align-items: end; } .vphotos li { width: 100%; } .vphotos li:nth-child(even) { margin: 5rem 0 -2.6rem -2rem; } .vphotos { margin-bottom: 2.6rem; } }
 
 /* ───────── the two places ───────── */
 .places { display: grid; gap: 2rem; margin-top: 2.2rem; position: relative; z-index: 6; }
@@ -55,5 +38,4 @@
   .ticket-stub { border-right: 0; border-bottom: 2px dashed #fbedd0; padding-top: 22px; } .ticket-stub::before { border-radius: 38px 38px 3px 3px; } .ticket-stub::after { content: ""; position: absolute; top: 14px; left: 50%; width: 18px; height: 18px; translate: -50% 0; border-radius: 50%; background: #2a0d14; box-shadow: 0 0 0 4px #d6a045, 0 0 0 5px #7d5210; } .ticket-stub svg { width: 76px; height: 76px; }
   .ticket-body { text-align: center; justify-items: center; padding: 1.5rem 1.5rem 1.7rem; align-content: start; } .ticket-body::before { inset: 10px 7px 7px; } }
 
-@media (min-width: 640px) and (max-height: 500px) and (min-aspect-ratio: 5/4) { .vm-frame { width: min(100%, 112svh); } .vm-dial { width: min(94%, 104svh); } .vm-views button { padding-inline: .8rem; } .film-held { font-size: 1rem; max-width: 44rem; margin-bottom: .6rem; } .film-title .film-place { margin: .1rem 0 .6rem; } .film-hosts { grid-template-columns: 1fr 1fr; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .ticket, .ticket:nth-child(n) { rotate: 0deg; } }

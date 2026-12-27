@@ -174,7 +174,7 @@
 
 /* words always stay in front of the drifting petals */
 .center > :has(+ .heading) { position: relative; z-index: 7; } /* a blessing above a heading stands clear of its lamplight */
-.heading, .ocard, .btn-row, .fin-text, .page, .guide-says, .vmodel { z-index: 6; } .btn-row, .vmodel { position: relative; }
+.heading, .ocard, .btn-row, .fin-text, .page, .guide-says { z-index: 6; } .btn-row { position: relative; }
 
 /* ───────── the locked room ───────── */
 .lost-lamp { position: absolute; top: calc(var(--nav-h) * -1); width: 92px; left: 13%; } .lost-lamp + .lost-lamp { left: auto; right: 13%; animation-delay: -3s; } @media (max-width: 999px) { .lost-lamp { display: none; } } /* on a phone the header needs those corners */ .lost-text .rbtn { margin-top: 1.4rem; position: relative; z-index: 6; }

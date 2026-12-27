@@ -41,7 +41,7 @@ Everything on the list is built and on `master`.
 | 3 | The two living characters: skeleton, cloth, hair, faces, gestures, dances, walking, the circles round the fire | `src/lib/figure` (`moves.ts`, `gait.ts`, `actor.ts`), `src/lib/puppet.ts` |
 | 4 | Six ceremonies on one stage, with their silk, gate, garland and lamp transitions | `sections/CelebrationStage.tsx`, `src/components/celebrations`, `src/app/celebrations.css` |
 | 5 | Garlands of real flowers and falling 3D petals | `src/lib/garland.ts`, `src/lib/petals.ts` |
-| 6 | The resort: turning 3D model and photographs | `palace/VenueModel.tsx`, `palace/VenuePhotos.tsx` |
+| 6 | Two places to find us, with directions and travel. The page with the turning resort model and its photographs was taken out at the couple's wish: do not bring it back | `sections/VenueRooms.tsx`, `rooms/PlacePanel.tsx`, `rooms/Tickets.tsx` |
 | 7 | Story, gallery, guest guide, farewell | `src/components/sections`, `src/components/rooms` |
 | 7b | The letter for wishes and the wishing wall with its pages | `sections/WishLetter.tsx`, `sections/WishWall.tsx`, `src/lib/wishes.ts`, `src/lib/wishStore.ts`, `src/app/api/wishes` |
 | 8 | Rehearsal: a graphics chip needs a moment the first time it paints something new. While the doors are still shut, every kind of painting is practised once, out of sight, so scrolling never stops for it | `journey/Rehearsal.tsx` |

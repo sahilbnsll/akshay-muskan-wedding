@@ -12,7 +12,6 @@
 | `backgrounds/share-palace.jpg` | The picture shown when the link is shared |
 | `films/` | The frames of the two camera flights |
 | `palace/` | Doors, the marble doorway, frames, lanterns and chandelier |
-| `venue/` | Cleaned photographs of Krishna Resort. `venue/model/` holds the 72 pictures of the turning 3D model |
 | `videos/` | Generated clips. See `VIDEO_ASSETS.md` |
 | `decor/` | The flowers every garland is strung from, turning marigolds for the petals, and the things in the rooms |
 | `audio/` | Background music. The current file is a placeholder composed for this site |

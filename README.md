@@ -58,7 +58,6 @@ node scripts/palace/fine.mjs haldi-wide .3 preview     # quick look at one room,
 node scripts/palace/fine.mjs haldi-wide                # the same room at full size
 node scripts/palace/publish.mjs                        # finished rooms, doors and frames → public/assets
 node scripts/palace/films.mjs arrival wide             # a camera flight → public/assets/films (arrival or resort, wide or tall)
-node scripts/palace/venue.mjs                          # the turning model of the resort → public/assets/venue/model
 node scripts/characters/figure/bake.mjs haldi.groom    # his Haldi outfit as a living figure (no name: all of them)
 node scripts/characters/figure/heads.mjs               # both heads
 node scripts/characters/figure/paint.mjs               # colours and embroidery, after a change in studio/looks.mjs
