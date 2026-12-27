@@ -45,7 +45,7 @@ All parts below are built and on `master`. **What is left to do, in order, is in
 | 7 | Story, gallery, guest guide, farewell | `src/components/sections`, `src/components/rooms` |
 | 7b | The letter for wishes and the wishing wall with its pages | `sections/WishLetter.tsx`, `sections/WishWall.tsx`, `src/lib/wishes.ts`, `src/lib/wishStore.ts`, `src/app/api/wishes` |
 | 7c | Our Families: twelve relatives in six arches, each with their own face, wedding outfit and way of moving. Names and relations are in `wedding.ts` (`family`) | `sections/Families.tsx`, faces and hair in `scripts/characters/family`, outfits in `FAMILY` in `scripts/characters/studio/looks.mjs`, movements in `figure/cast.ts`, Komal with Avyukt in `figure/cradle.ts` and `figure/child.ts` |
-| 7d | Everyone together on the palace steps around Akshay and Muskan, folding hands and waving guests in | `sections/Together.tsx` (who stands where), words in `wedding.ts` (`family.together`) |
+| 7d | Everyone together on the palace steps around Akshay and Muskan, folding hands and waving guests in. The couple wants them close together, every face and outfit clearly visible, and Sahil in the top row with Vishal and Prachi | `sections/Together.tsx` (who stands where), words in `wedding.ts` (`family.together`) |
 | 8 | Rehearsal: a graphics chip needs a moment the first time it paints something new. While the doors are still shut, every kind of painting is practised once, out of sight, so scrolling never stops for it | `journey/Rehearsal.tsx` |
 
 What only the couple can add (times, Lagan's date, Skyzza's address, their story, photos, a place to keep the wishes, hosting) is the checklist in `README.md`.

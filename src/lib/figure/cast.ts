@@ -110,8 +110,8 @@ for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "kom
 const ROLES: Partial<Record<Role, Scene>> = {
   // they wait for somebody, and it is you
   gate: { groom: { rest: ["restClasp", "restL", "restR"], own: ["lookUp", "stole", "groove", "all"], near: ["admire", "wave", "whisper"] }, bride: { rest: ["restL", "restR", "herRestArm"], own: ["jhumka", "herLookUp", "tuck", "herWave"], near: ["bashful", "giggle"] } },
-  // both families on the steps: everybody does the same thing in their own time
-  together: { groom: { greet: ["namaste"], welcome: ["open", "welcome"], wave: ["wave"] }, bride: { greet: ["herNamaste"], welcome: ["herWelcome"], wave: ["herWave"] } },
+  // both families on the steps: everybody does the same thing in their own time, with their elbows in
+  together: { groom: { greet: ["namaste"], welcome: ["heart", "all"], wave: ["near"], act: ["clap"], party: ["clap", "groove", "taali"] }, bride: { greet: ["herNamaste"], welcome: ["heartHands", "herAll"], wave: ["herNear"], act: ["herClap"], party: ["herClap", "herGroove", "herTaali"] }, duets: { act: [["clap", "herClap"]], party: [["clap", "herClap"], ["groove", "herGroove"], ["taali", "herTaali"]] } },
   invitation: { groom: { own: ["heart", "stole", "present", "shy"], greet: ["all"], near: ["admire", "whisper"] }, bride: { own: ["tuck", "herPresent", "jhumka", "sway"], greet: ["herAll"], near: ["hold", "giggle"] } },
   arrival: { groom: { own: ["lookUp", "present", "all", "laugh"], near: ["admire", "whisper", "beckon"], welcome: ["present", "open"], greet: ["all"] }, bride: { own: ["herLookUp", "sway", "herPresent", "herModel"], near: ["bashful", "hold", "herWhisper"], welcome: ["herPresent"], greet: ["herAll"] } },
   welcome: { groom: { own: ["open", "kiss", "stole", "laugh"], greet: ["namaste"], near: ["beckon", "admire"] }, bride: { own: ["twirl", "herKiss", "jhumka", "sway"], greet: ["herNamaste"], near: ["hold", "bashful"] } },
