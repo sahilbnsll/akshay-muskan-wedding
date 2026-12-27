@@ -57,7 +57,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Two families meet, blessings are given, and the wedding is officially under way.",
     date: null, startTime: null, endTime: null, place: "resort", wear: "Ivory, coral and gold",
     outfits: { groom: "an ivory kurta and a rust-red Nehru jacket worked in gold", bride: "a coral and gold lehenga, holding a ceremonial thali" },
-    colors: { accent: "#b23a22", deep: "#5d1a14", glow: "#ffd9a3" }, ...assets("lagan"), floor: { tall: 13.5, wide: 7 },
+    colors: { accent: "#b23a22", deep: "#5d1a14", glow: "#ffd9a3" }, ...assets("lagan"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "flowers", label: "Shower flowers" }, petals: "mixed",
   },
   {
@@ -66,7 +66,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "By tradition, the mother's side of the family arrives with gifts, songs and a great deal of love.",
     date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", tentative: true, wear: "Every bright colour you own",
     outfits: { groom: "a peacock-blue kurta with gota work and a pink sash", bride: "a panelled Rajasthani lehenga in pink, teal, marigold and violet with a leheriya dupatta" },
-    colors: { accent: "#0f5a5c", deep: "#4d0f24", glow: "#ffc98a" }, ...assets("bhaat"), floor: { tall: 13.5, wide: 7 },
+    colors: { accent: "#0f5a5c", deep: "#4d0f24", glow: "#ffc98a" }, ...assets("bhaat"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "dhol", label: "Play the dhol" }, petals: "mixed",
   },
   {
@@ -84,7 +84,7 @@ export const weddingEvents: WeddingEvent[] = [
     description: "Henna, music, and stories that get longer every time they are told.",
     date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Greens, from mint to emerald",
     outfits: { groom: "a pistachio kurta and an emerald jacket worked in gold", bride: "an emerald lehenga with a rose border, with mehendi on her palms" },
-    colors: { accent: "#14503f", deep: "#123c2f", glow: "#e9f0b8" }, ...assets("mehendi"), floor: { tall: 13.5, wide: 13.5 },
+    colors: { accent: "#14503f", deep: "#123c2f", glow: "#e9f0b8" }, ...assets("mehendi"), floor: { tall: 13.5, wide: 8.5 },
     activity: { kind: "mehendi", label: "Draw the mehendi" }, petals: "leaf",
   },
   {
