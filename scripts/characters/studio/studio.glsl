@@ -314,7 +314,8 @@ Mat cloth(float id,vec3 p,vec3 n){
     return m; }
   if(id<27.5){ bool L=id<26.5; vec3 w=L?WL:WR,d=normalize(L?DL:DR),nn=L?NL:NR; nn=normalize(nn-d*dot(nn,d)); vec3 x=cross(d,nn)*(L?1.:-1.); vec3 u=vec3(dot(p-w,x),dot(p-w,d),dot(p-w,nn))/HS; Mat m=Mat(skin,.46,0.,0.,1.);
 #ifdef HENNA
-    { vec4 t=sheet(6.,vec2(.5+u.x*1.55,clamp((u.y+.16)/.92,0.,1.)),1.1); float k=smoothstep(.35,.6,t.r); if(u.z<-.03)k*=step(.12,u.y)*.9; m.c=mix(m.c,vec3(.145,.030,.012),k*.93); }
+    { vec4 t=sheet(6.,vec2(.5+u.x*1.55,clamp((u.y+.16)/.92,0.,1.)),1.1); float k=smoothstep(.35,.6,t.r); if(u.z<-.03)k*=step(.12,u.y)*.9; float hd=length(vec2(u.x*1.3,u.y-.22));
+ k*=1.-smoothstep(float(HENNA)*1.2-.12,float(HENNA)*1.2,hd); m.c=mix(m.c,vec3(.145,.030,.012),k*.93); }
 #endif
 #ifdef TURMERIC
     m.c=mix(m.c,vec3(.86,.45,.02),smoothstep(.10,.34,u.y+.10*vn(p.xy*14.))*.92);

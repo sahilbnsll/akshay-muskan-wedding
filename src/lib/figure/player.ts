@@ -14,6 +14,8 @@ const life = new WeakMap<Puppet, Actor>(), pairs = new WeakMap<Element, Pair>();
 /** The other one, if both of them are in the same scene and on screen. */
 const mateOf = (p: Puppet) => { if (p.scene) for (const q of everyone) if (q !== p && q.scene === p.scene && q.visible) return life.get(q) ?? null; return null; };
 const pairOf = (p: Puppet) => { if (!p.scene) return undefined; let q = pairs.get(p.scene); if (!q) pairs.set(p.scene, (q = pair())); return q; };
+/** How far the mehendi on somebody's hands has grown. */
+const grown = new WeakMap<Puppet, number>();
 const TILT = 0.1;
 /** The very first drawing of an outfit takes a computer a moment. It is spent while the guest is reading, not while they scroll towards the ceremony. */
 const fresh = new Set<Figure>(), ahead: [Look, Who][] = [["haldi-sit", "groom"], ["haldi-sit", "bride"]]; let wasY = 0, quiet = 0, round = 0;
@@ -70,10 +72,11 @@ function frame(ms: number) {
     const little = childOf(p.look), kid = little && head(little); if (little && !kid) continue;
     if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; me.heat = old.heat; me.breath = old.breath; me.last = old.last; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
     const trip = p.trip, now = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, Math.min(0.05, dt * share)), v = { ...now, hem: now.hem.slice(), face: { ...now.face }, sway: [...now.sway] as [number, number, number] }; // kept until the sheet is painted
+    if (p.henna === undefined) grown.delete(p); else { const g = grown.get(p) ?? p.henna; grown.set(p, g + Math.max(-1, Math.min((dt * share) / 1.8, p.henna - g))); }
     // the canvas is a window around the feet, with room for raised arms and a turning skirt
     const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small && share === 1 ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
     const own = trip?.from, tilt = own?.tilt ?? TILT, z = v.spot.z, from: [number, number, number] | undefined = own && [own.x, -Math.sin(tilt) * z, own.far - Math.cos(tilt) * z];
-    jobs.push({ p, W, H, X: 0, Y: 0, shot: { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, head: (pass, VP, _e, SM) => { drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face); if (kid) drawChild(st, kid, pass, VP, SM, v, t); } }, done: () => {
+    jobs.push({ p, W, H, X: 0, Y: 0, shot: { fig: f, henna: grown.get(p), built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, head: (pass, VP, _e, SM) => { drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face); if (kid) drawChild(st, kid, pass, VP, SM, v, t); } }, done: () => {
     fresh.delete(f);
     if (p.tie) { // where the cloth that ties them leaves the shoulder, as the guest sees it
       const a = leaves(p.who, v.built.bones[2], f.rest.seat, p.tie.ahead), { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), k = (i: number) => VP[i] * a[0] + VP[4 + i] * a[1] + VP[8 + i] * a[2] + VP[12 + i], q = k(3);

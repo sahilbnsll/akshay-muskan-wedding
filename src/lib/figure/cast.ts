@@ -5,7 +5,7 @@ import type { ActName } from "./moves";
  * (`role`): the gate, the letter, the farewell and so on each have movements of their own. Names are in gestures.ts,
  * manners.ts and dances.ts.
  */
-export type Role = "gate" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell";
+export type Role = "gate" | "unpainted" | "together" | "invitation" | "welcome" | "arrival" | "beginning" | "stories" | "connection" | "forever" | "resort" | "venue" | "guest" | "gallery" | "letter" | "sent" | "wall" | "farewell";
 /** What one of them does, and what the other does with it. */
 export type Duet = readonly [him: ActName, her: ActName];
 export type Part = { /** Ways of simply standing there. */ rest: ActName[]; /** Little things they do by themselves. */ own: ActName[]; /** When their thoughts are with the other one. */ near: ActName[]; greet: ActName[]; wave: ActName[]; welcome: ActName[]; /** Alone: what the scene is about, and a celebration. */ act: ActName[]; party: ActName[]; talk: ActName[] };
@@ -51,7 +51,7 @@ const LOOKS: Partial<Record<Look, Scene>> = {
   mehendi: {
     groom: { own: ["heart", "groove", "lookUp", "laugh"], near: ["admire", "whisper"], act: ["admire", "dazzled"], party: ["taali", "luddi", "shimmy"] },
     bride: { own: ["palms", "blow", "dry", "sway"], near: ["show", "bashful"], act: ["palms", "show"], party: ["mudra", "swish", "herTaali"], talk: ["palms", "herSay", "blow", "show"] },
-    duets: { act: [["admire", "palms"], ["dazzled", "show"], ["laugh", "dry"]], party: [["taali", "herTaali"], ["shimmy", "mudra"]] },
+    duets: { act: [["hands", "herHands"], ["admire", "show"], ["laugh", "dry"]], party: [["taali", "herTaali"], ["shimmy", "mudra"]] },
   },
   "mehendi-sit": {
     groom: { rest: ["rest"], own: ["heart", "laugh", "lookUp"], near: ["admire", "whisper"], act: ["admire", "whisper"], party: ["clap", "laugh"], talk: ["say", "think"] },
@@ -110,6 +110,8 @@ for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "kom
 const ROLES: Partial<Record<Role, Scene>> = {
   // they wait for somebody, and it is you
   gate: { groom: { rest: ["restClasp", "restL", "restR"], own: ["lookUp", "stole", "groove", "all"], near: ["admire", "wave", "whisper"] }, bride: { rest: ["restL", "restR", "herRestArm"], own: ["jhumka", "herLookUp", "tuck", "herWave"], near: ["bashful", "giggle"] } },
+  // the Mehendi before anybody has drawn it: nothing to show yet
+  unpainted: { bride: { own: ["sway", "jhumka", "tuck", "herLookUp"], near: ["bashful", "giggle", "herWhisper"], talk: ["herSay", "herWelcome"] } },
   // both families on the steps: everybody does the same thing in their own time, with their elbows in
   together: { groom: { greet: ["namaste"], welcome: ["heart", "all"], wave: ["near"], act: ["clap"], party: ["clap", "groove", "taali"] }, bride: { greet: ["herNamaste"], welcome: ["heartHands", "herAll"], wave: ["herNear"], act: ["herClap"], party: ["herClap", "herGroove", "herTaali"] }, duets: { act: [["clap", "herClap"]], party: [["clap", "herClap"], ["groove", "herGroove"], ["taali", "herTaali"]] } },
   invitation: { groom: { own: ["heart", "stole", "present", "shy"], greet: ["all"], near: ["admire", "whisper"] }, bride: { own: ["tuck", "herPresent", "jhumka", "sway"], greet: ["herAll"], near: ["hold", "giggle"] } },

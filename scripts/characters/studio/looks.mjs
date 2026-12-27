@@ -28,20 +28,20 @@ export const LOOKS = {
     bride: { d: { ...b, ...seat, CUSHW: "1.92", SKW: "1.78", FLORAL: 1, BANGLES: undefined, BOWL: 1, TURMERIC: 1, SKIRT_S: SHEET.gota, SKIRT_K: "1.3", FALL: "4.55", BORDER: ".62", CHOLI_S: SHEET.buti, KALI: "20." }, c: ["#f6bd1c", "#fff6dc", "#ef7d14", "#f3b414", "#f08a14", "#fff0b8", "#c2541a"] },
   },
   "mehendi-sit": {
-    groom: { d: { ...g, ...seat, JACKET: "3.86", JACK_S: SHEET.jaal, JACK_K: ".78", MAIN_S: SHEET.buti, MAIN_K: ".55" }, c: ["#d5dfb4", "#eef0cf", "#c99a3c", "#0f5a38", "#efe9d3", "#0f5a38", "#0c4a37"] },
+    groom: { d: { ...g, HENNA: 1, ...seat, JACKET: "3.86", JACK_S: SHEET.jaal, JACK_K: ".78", MAIN_S: SHEET.buti, MAIN_K: ".55" }, c: ["#d5dfb4", "#eef0cf", "#c99a3c", "#0f5a38", "#efe9d3", "#0f5a38", "#0c4a37"] },
     bride: { d: { ...b, ...seat, CUSHW: "1.92", SKW: "1.80", HENNA: 1, FALL: "4.40", SKIRT_S: SHEET.buti, SKIRT_K: "1.5", BORDER: ".66", KALI: "20." }, c: ["#0e7a45", "#f2a5b8", "#fbe6a2", "#0d6e40", "#c2185b", "#e0457f", "#0c4a37"] },
   },
   "phera-sit": {
-    groom: { d: { ...g, ...seat, YOKE: 1, STOLE: "4.05", MAIN_K: ".70", ...mala(1.75) }, c: ["#f0e2c4", "#8e1f33", "#b5763a", "#f0e2c4", "#efe3cb", "#6e0f22", "#7a1226"] },
-    bride: { d: { ...b, ...seat, CUSHW: "1.98", DIAG: "3.05", DSPR: ".62", SKW: "1.86", BORDER: ".70", KALI: "22.", ...mala(1.32) }, c: ["#75091d", "#d0485a", "#f0d49a", "#6d0a1c", "#480614", "#8a1128", "#7a1226"] },
+    groom: { d: { ...g, HENNA: 1, ...seat, YOKE: 1, STOLE: "4.05", MAIN_K: ".70", ...mala(1.75) }, c: ["#f0e2c4", "#8e1f33", "#b5763a", "#f0e2c4", "#efe3cb", "#6e0f22", "#7a1226"] },
+    bride: { d: { ...b, HENNA: 1, ...seat, CUSHW: "1.98", DIAG: "3.05", DSPR: ".62", SKW: "1.86", BORDER: ".70", KALI: "22.", ...mala(1.32) }, c: ["#75091d", "#d0485a", "#f0d49a", "#6d0a1c", "#480614", "#8a1128", "#7a1226"] },
   },
   baraat: {
-    groom: { d: { ...g, MAIN_S: SHEET.jaal, MAIN_K: ".66", YOKE: 1, PEARLS: 1, STOLE: "2.55", HEM: "1.90" }, c: ["#6b1031", "#f1cf86", "#e08a3c", "#6b1031", "#f1e6cf", "#efdcb4", "#7c0d4c"], gold: "#edbb5c" },
-    bride: { d: { ...b, OMBRE: 1, HAAR: 1, FALL: "1.35", SKW: "2.10", KALI: "24.", SKIRT_S: SHEET.gota, SKIRT_K: "1.2", CHOLI_S: SHEET.gota, CHOLI_K: "1.", BORDER: ".70", SLV: ".62", SHAWL_S: SHEET.gota }, c: ["#ef7a1c", "#fff0c4", "#ffd98a", "#c1105c", "#c30f63", "#f7b32a", "#7c0d4c"], gold: "#edbb5c" },
+    groom: { d: { ...g, HENNA: 1, MAIN_S: SHEET.jaal, MAIN_K: ".66", YOKE: 1, PEARLS: 1, STOLE: "2.55", HEM: "1.90" }, c: ["#6b1031", "#f1cf86", "#e08a3c", "#6b1031", "#f1e6cf", "#efdcb4", "#7c0d4c"], gold: "#edbb5c" },
+    bride: { d: { ...b, HENNA: 1, OMBRE: 1, HAAR: 1, FALL: "1.35", SKW: "2.10", KALI: "24.", SKIRT_S: SHEET.gota, SKIRT_K: "1.2", CHOLI_S: SHEET.gota, CHOLI_K: "1.", BORDER: ".70", SLV: ".62", SHAWL_S: SHEET.gota }, c: ["#ef7a1c", "#fff0c4", "#ffd98a", "#c1105c", "#c30f63", "#f7b32a", "#7c0d4c"], gold: "#edbb5c" },
   },
   reception: {
-    groom: { d: { ...g, YOKE: 1, MAIN_K: ".78", STOLE: "2.75", HEM: "1.85", SASH: undefined, PEARLS: 1 }, c: ["#141c40", "#c9b48a", "#5a6bb0", "#141c40", "#ece2cb", "#e3cfa4", "#0f1530"], gold: "#e2c089" },
-    bride: { d: { ...b, OMBRE: 1, HAAR: 1, FALL: "1.25", SKW: "2.12", KALI: "26.", SKIRT_S: SHEET.kali, CHOLI_S: SHEET.jaal, BORDER: ".62", SLV: ".45" }, c: ["#efd6b4", "#fff3e2", "#c4566c", "#9c3049", "#86203c", "#d9909a", "#7a2a38"], gold: "#eec08a" },
+    groom: { d: { ...g, HENNA: 1, YOKE: 1, MAIN_K: ".78", STOLE: "2.75", HEM: "1.85", SASH: undefined, PEARLS: 1 }, c: ["#141c40", "#c9b48a", "#5a6bb0", "#141c40", "#ece2cb", "#e3cfa4", "#0f1530"], gold: "#e2c089" },
+    bride: { d: { ...b, HENNA: 1, OMBRE: 1, HAAR: 1, FALL: "1.25", SKW: "2.12", KALI: "26.", SKIRT_S: SHEET.kali, CHOLI_S: SHEET.jaal, BORDER: ".62", SLV: ".45" }, c: ["#efd6b4", "#fff3e2", "#c4566c", "#9c3049", "#86203c", "#d9909a", "#7a2a38"], gold: "#eec08a" },
   },
 };
 /** The three ceremonies they sit down for, on their feet: they walk in, dance, and circle the fire. */

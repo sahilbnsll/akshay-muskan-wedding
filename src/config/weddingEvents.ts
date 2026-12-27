@@ -83,7 +83,7 @@ export const weddingEvents: WeddingEvent[] = [
     tagline: "The deeper the colour, the deeper the love",
     description: "Henna, music, and stories that get longer every time they are told.",
     date: "2027-02-15", startTime: null, endTime: null, place: "skyzza", wear: "Greens, from mint to emerald",
-    outfits: { groom: "a pistachio kurta and an emerald jacket worked in gold", bride: "an emerald lehenga with a rose border, showing the mehendi on her palms" },
+    outfits: { groom: "a pistachio kurta and an emerald jacket worked in gold", bride: "an emerald lehenga with a rose border, with mehendi on her palms" },
     colors: { accent: "#14503f", deep: "#123c2f", glow: "#e9f0b8" }, ...assets("mehendi"), floor: { tall: 16, wide: 13.5 },
     activity: { kind: "mehendi", label: "Draw the mehendi" }, petals: "leaf",
   },

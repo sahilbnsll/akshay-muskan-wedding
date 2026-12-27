@@ -7,6 +7,7 @@ Written on 27 December 2026, when work moved to the main computer. How to start,
 - **The journey.** One long page: palace doors, Ganesha blessing and invitation card, the walk into the courtyard, the story in four chapters, both families, everyone together, seven ceremonies, the resort, gallery, guest guide, the letter for wishes, the wishing wall and the farewell.
 - **Akshay and Muskan** as living 3D figures with their own faces: outfits for every ceremony, about sixty movements cast for each section, walking, dancing on the beat, answers to each other. No garland on their backs, better side views.
 - **Seven ceremonies.** Lagan, Bhaat, Haldi, Mehendi, Phere, Baraat and Reception, each with its own room, flowers, outfits and activity. In the Phere, Muskan leads four rounds and Akshay three, their clothes are tied, each round has its name and vow, and at the end she sits at his left.
+- **Draw the mehendi.** The button now really draws it, line by line, on Muskan's and Akshay's hands, with their first letters hidden in it. Then they hold up their palms, and the mehendi stays on for the Phere, the Baraat and the Reception.
 - **Our Families** (`/#family`). Eleven relatives with their own faces, wedding outfits and movements, in six arches. Tap an arch and they dance. Komal stands beside Avdesh with Avyukt on the hip, posed like the couple's photo: cheek to cheek, his arm round her neck, her hands meeting under his legs.
 - **Everyone together** (`/#together`). Both families close together on the palace steps around Akshay and Muskan, in three evenly spaced rows: Sahil, Vishal and Prachi at the top, the four husbands in the middle. They fold their hands, open their arms and wave; tap and they all dance.
 - **Smoother drawing.** All figures are painted on one sheet and copied out together. With thirteen figures on screen this laptop went from 117 to 17 milliseconds a picture.
@@ -23,7 +24,6 @@ The full round on every screen size has not been run since the families were add
 ### 2. Polish
 
 - Reception: the soft orange light circles float in front of the couple. Put them behind.
-- Take the still pictures of all outfits again (`stills.mjs`, with the site running): the couple's heads, garlands and Akshay's Reception stole have changed since. Guests with reduced motion see these.
 - Look through the couple's movements in the seated Haldi, Mehendi and Phere, the story, the guides and the farewell. Lagan, Bhaat, Mehendi, Baraat, Reception and the letter have been looked at.
 - The flight to the resort still shows the 3D model of Krishna Resort. Ask the couple whether it should stay.
 

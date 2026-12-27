@@ -14,6 +14,8 @@ export type Puppet = {
   dir: 1 | -1;
   /** Turmeric on the cheeks, 0 to 1. */
   haldi: number;
+  /** Mehendi on the hands, 0 or 1, where the scene decides about it. */
+  henna?: number;
   /** Part of the palace gate. Everyone else waits until the doors are open. */
   intro: boolean; visible: boolean; canvas: HTMLCanvasElement; /** Height of the canvas on the page. */ h: number; pointer: number; onFirstFrame: () => void; drawn: boolean;
   /** A walk the scene leads. */
