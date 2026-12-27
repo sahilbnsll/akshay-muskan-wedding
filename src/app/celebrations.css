@@ -235,3 +235,5 @@
 [data-lite] .scenery-in { animation: none; }
 /* while the two of them walk around the fire, the fathers take a step back */
 .cs-kin { transform-origin: 50% 100%; transition: transform 1s cubic-bezier(.45, 0, .2, 1); } .cs-scene[data-round] .cs-kin { transform: translateY(-3%) scale(.86); }
+/* where the board hangs on the left, both relatives stand on the free side: nobody is hidden behind it */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .cs-kin-l { left: calc(50% + min(19.5cqw, 40cqh)); } .cs-kin-r { left: calc(50% + min(32cqw, 66cqh)); } }

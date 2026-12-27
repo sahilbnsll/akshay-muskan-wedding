@@ -1,0 +1,6 @@
+// node guests.mjs <port> <WxH>   in every ceremony both relatives can be seen: no board over a face, nobody off the screen, nobody behind the couple
+import {open,ok,done,wait} from "./lib.mjs"; const [,,port="9796",wh="1180x820",ids="lagan,haldi,phera,reception"]=process.argv,[w,h]=wh.split("x").map(Number),b=await open({port:+port,w,h});
+try{ for(const id of ids.split(",")){ await b.goto("/#"+id,{settle:1800});
+  const r=await b.ev(`const B=document.querySelector('.cs-title .board')?.getBoundingClientRect(),face=e=>{const r=e.getBoundingClientRect();return {l:r.left+r.width*.3,r:r.right-r.width*.3,t:r.top,b:r.top+r.height*.27}},hit=(a,c)=>a.l<c.r-6&&a.r>c.l+6&&a.t<c.b-6&&a.b>c.t+6,out=[];const cp=[...document.querySelectorAll('.cs-couple .character')].map(face),kin=[...document.querySelectorAll('.cs-kin .character')].filter(e=>e.checkVisibility());for(const [i,e] of kin.entries()){const f=face(e);if(hit(f,{l:B.left,r:B.right,t:B.top,b:B.bottom}))out.push(i+' behind the board');if(f.l<0||f.r>innerWidth)out.push(i+' off the screen');if(cp.some(c=>{const o=Math.min(f.r,c.r)-Math.max(f.l,c.l);return hit(f,c)&&o>(f.r-f.l)*.6}))out.push(i+' behind the couple')}return {n:kin.length,out}`);
+  ok(id+": both relatives in sight",r?.n===2&&!r.out.length,JSON.stringify(r)); }
+}catch(e){console.log("CRASH",e)} done(); await b.close(); process.exit();
