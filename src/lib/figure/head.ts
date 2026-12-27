@@ -1,7 +1,7 @@
-import type { Who } from "../looks";
 import { program, type Prog, type Studio } from "./body";
 import { unzip } from "./unpack";
 import type { M34, V3 } from "./rig";
+import { FACES, type FaceMap } from "./faces";
 /**
  * The two faces. What shows from the front is the supplied artwork itself, laid on its own relief, so they look exactly
  * like themselves and can still turn all the way round. Eyes, brows, lids and mouth are moved on the artwork, live.
@@ -9,9 +9,12 @@ import type { M34, V3 } from "./rig";
 export type Face = { blinkL: number; blinkR: number; squint: number; open: number; smile: number; brow: number; /** Only one brow goes up. */ quirk: number; gaze: number; look: number; blush: number; haldi: number };
 export const calmFace = (): Face => ({ blinkL: 0, blinkR: 0, squint: 0, open: 0, smile: 0, brow: 0, quirk: 0, gaze: 0, look: 0, blush: 0, haldi: 0 });
 /** Eyes, brows and mouth on the original artwork, in its pixels. mouth: middle of the lower edge of the teeth, half width, how far the lip gives way. */
-const ART: Record<Who, { pivot: [number, number]; box: [number, number, number, number]; low: number; face: number[]; eyes: number[][]; brows: number[][]; mouth: number[]; bow: number[] }> = {
-  groom: { pivot: [163, 332], box: [-1.75, -0.35, 3.5, 3.75], low: -0.45, face: [158, 220], eyes: [[102, 204, 27, 19], [209, 198, 27, 19]], brows: [[99, 171, 36, 15], [207, 162, 38, 15]], mouth: [159, 269.5, 37, 48], bow: [8, -0.06] },
-  bride: { pivot: [184, 280], box: [-1.95, -1.6, 3.9, 4.6], low: -1.65, face: [190, 172], eyes: [[148, 165, 31, 20], [246, 171, 28, 20]], brows: [[150, 131, 35, 14], [245, 134, 27, 12]], mouth: [197.5, 228.6, 32, 44], bow: [9.5, 0.055] },
+const ART: Record<string, FaceMap> = {
+  ...FACES,
+  // the baby (scripts/characters/family/child.mjs)
+  avyukt: { pivot: [0, 0], box: [-2.077, -4.05, 4.154, 7.165], low: -4, long: true, face: [0, -81], eyes: [[-48.8, -98, 25, 17], [48.1, -99.5, 25, 17]], brows: [[-59, -136, 36, 12], [56, -137, 36, 12]], mouth: [0, -39, 30, 26], bow: [4, 0] },
+  groom: { pivot: [163, 332], box: [-1.75, -0.35, 3.5, 3.75], low: -0.45, long: false, face: [158, 220], eyes: [[102, 204, 27, 19], [209, 198, 27, 19]], brows: [[99, 171, 36, 15], [207, 162, 38, 15]], mouth: [159, 269.5, 37, 48], bow: [8, -0.06] },
+  bride: { pivot: [184, 280], box: [-1.95, -1.6, 3.9, 4.6], low: -1.65, long: true, face: [190, 172], eyes: [[148, 165, 31, 20], [246, 171, 28, 20]], brows: [[150, 131, 35, 14], [245, 134, 27, 12]], mouth: [197.5, 228.6, 32, 44], bow: [9.5, 0.055] },
 };
 const HEADER = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2DShadow;\n";
 const MOVE = `layout(location=0) in vec4 P_; layout(location=1) in vec4 Nh; uniform vec4 A[3],B[3]; uniform vec3 sway; uniform float hang;
@@ -43,10 +46,10 @@ void main(){ gx=dFdx(vP.xy)/BOX.zw*vec2(1,-1); gy=dFdy(vP.xy)/BOX.zw*vec2(1,-1);
   float f=smoothstep(.05,.8,vF); if(f>.003){ vec4 a=face(PV+vec2(vP.x,-vP.y)*100.); vec3 K=normalize(vec3(-.52,.72,.80)); float k=(.60+.40*max(0.,dot(normalize(vT),K)))/(.60+.40*max(0.,dot(n,K))); c=mix(c,a.rgb,f*step(.5,a.a))*clamp(k,.93,1.07); }
   float sh=texture(SH,vS); c*=mix(.965,1.,sh); o=vec4(c,1); }`;
 const DARK = HEADER + MOVE + "uniform mat4 SM; void main(){ gl_Position=SM*vec4(place(P.xyz/8000.),1); }";
-export type Head = { who: Who; vao: WebGLVertexArrayObject; count: number; dark: number; face: WebGLTexture; round: WebGLTexture };
+export type Head = { who: string; vao: WebGLVertexArrayObject; count: number; dark: number; face: WebGLTexture; round: WebGLTexture };
 type Kit = { main: Prog; dark: Prog }; const kits = new WeakMap<WebGL2RenderingContext, Kit>();
 const DIR = "/assets/characters/figure/";
-export async function loadHead(st: Studio, who: Who): Promise<Head> {
+export async function loadHead(st: Studio, who: string): Promise<Head> {
   const { gl } = st; if (!kits.has(gl)) kits.set(gl, { main: program(gl, VERT, FRAG), dark: program(gl, DARK, HEADER + "void main(){}") });
   const tex = async (f: string) => { const im = await createImageBitmap(await (await fetch(DIR + f)).blob(), { premultiplyAlpha: "none" }), t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); im.close(); return t; };
   const [buf, face, round] = await Promise.all([unzip(`${DIR}${who}-head.bin`), tex(`${who}-face.webp`), tex(`${who}-round.webp`)]), [, n, ni, nd] = new Uint32Array(buf, 0, 4), vao = gl.createVertexArray()!; gl.bindVertexArray(vao);
@@ -56,7 +59,7 @@ export async function loadHead(st: Studio, who: Who): Promise<Head> {
 export const headReady = (st: Studio) => { const k = kits.get(st.gl); return !!k && k.main.ready() && k.dark.ready(); };
 /** at: where the head sits and how it is turned. chest: the same place carried by the chest, which long hair rests on. */
 export function drawHead(st: Studio, h: Head, pass: "shadow" | "colour", VP: Float32Array, SM: Float32Array, at: M34, chest: M34, sway: V3, f: Face) {
-  const { gl } = st, kit = kits.get(gl)!, { p, u } = pass === "shadow" ? kit.dark : kit.main; gl.useProgram(p); gl.uniform4fv(u.A, Float32Array.from(at)); gl.uniform4fv(u.B, Float32Array.from(chest)); gl.uniform3fv(u.sway, sway); gl.uniform1f(u.hang, h.who === "bride" ? 1 : 0); gl.uniformMatrix4fv(u.SM, false, SM);
+  const { gl } = st, kit = kits.get(gl)!, { p, u } = pass === "shadow" ? kit.dark : kit.main; gl.useProgram(p); gl.uniform4fv(u.A, Float32Array.from(at)); gl.uniform4fv(u.B, Float32Array.from(chest)); gl.uniform3fv(u.sway, sway); gl.uniform1f(u.hang, ART[h.who].long ? 1 : 0); gl.uniformMatrix4fv(u.SM, false, SM);
   if (pass === "colour") { const a = ART[h.who]; gl.uniformMatrix4fv(u.VP, false, VP); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, h.face); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, h.round); gl.uniform1i(u.FT, 3); gl.uniform1i(u.RT, 4); gl.uniform1i(u.SH, 2); gl.uniform4fv(u.BOX, a.box); gl.uniform2fv(u.PV, a.pivot); gl.uniform1f(u.low, a.low); gl.uniform2fv(u.F, a.face); gl.uniform4fv(u.E1, a.eyes[0]); gl.uniform4fv(u.E2, a.eyes[1]); gl.uniform4fv(u.W1, a.brows[0]); gl.uniform4fv(u.W2, a.brows[1]); gl.uniform4fv(u.M, a.mouth); gl.uniform2fv(u.bow, a.bow);
     gl.uniform2f(u.blink, f.blinkL, f.blinkR); for (const k of ["squint", "open", "smile", "brow", "quirk", "gaze", "look", "blush", "haldi"] as const) gl.uniform1f(u[k], f[k]); }
   gl.bindVertexArray(h.vao); if (pass === "shadow") gl.drawElements(gl.TRIANGLES, h.dark, gl.UNSIGNED_INT, h.count * 4); else gl.drawElements(gl.TRIANGLES, h.count, gl.UNSIGNED_INT, 0);

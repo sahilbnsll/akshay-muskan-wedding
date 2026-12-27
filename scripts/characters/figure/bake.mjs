@@ -4,10 +4,10 @@
  * The embroidery is not baked: the page lays the same thread on the same cloth, so it stays sharp however near one looks.
  */
 import http from "node:http"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process";
-import { source } from "../studio/studio.mjs"; import { LOOKS } from "../studio/looks.mjs"; import { joints } from "../studio/rig.mjs"; import { B, fingers } from "./bones.mjs"; import { finish } from "./slim.mjs"; import { REST } from "./rest.mjs";
+import { source } from "../studio/studio.mjs"; import { LOOKS, wearers } from "../studio/looks.mjs"; import { joints } from "../studio/rig.mjs"; import { B, fingers } from "./bones.mjs"; import { finish } from "./slim.mjs"; import { REST } from "./rest.mjs";
 const args = process.argv.slice(2), OUT = "public/assets/characters/figure"; fs.mkdirSync(OUT, { recursive: true });
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1")).replace(/%20/g, " ");
-const jobs = []; for (const look in LOOKS) for (const who of ["groom", "bride"]) { const id = `${look}.${who}`; if (args.length && !args.some((a) => (a.includes(".") ? id === a : look === a))) continue; const d = LOOKS[look][who].d, seat = +(d.SIT ?? 0), j = joints(who, REST(who, !!d.SIT), seat); jobs.push({ id, look, who, seat, J: j.J, HP: j.HP, k: 1, hem: +d.HEM, kali: parseFloat(d.KALI ?? 0) }); }
+const jobs = []; for (const look in LOOKS) for (const who of wearers(look)) { const id = `${look}.${who}`; if (args.length && !args.some((a) => (a.includes(".") ? id === a : look === a))) continue; const d = LOOKS[look][who].d, seat = +(d.SIT ?? 0), j = joints(who, REST(who, !!d.SIT), seat); jobs.push({ id, look, who, seat, J: j.J, HP: j.HP, k: 1, hem: +d.HEM, kali: parseFloat(d.KALI ?? 0) }); }
 const page = `<!doctype html><script type="module">import "/mesh.js";</script>`;
 let ed; const srv = http.createServer(async (rq, rs) => {
   const u = new URL(rq.url, "http://x"), ch = []; for await (const c of rq) ch.push(c); const b = Buffer.concat(ch), js = (t) => rs.setHeader("content-type", "text/javascript").end(t);

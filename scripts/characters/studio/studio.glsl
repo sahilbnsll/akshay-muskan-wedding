@@ -230,7 +230,7 @@ void stitch(inout Mat m){ float i=Wk.x,s=Wk.w,up=Wup; vec2 uv=Wk.yz; vec3 a=Wa,b
 Mat silk(vec3 c,vec2 q){ float w=.95+.05*sin(q.x*260.)*sin(q.y*260.); return Mat(c*w*(.94+.12*vn(q*3.)),.46,0.,.55,0.); }
 Mat zari(vec2 q){ Mat m=Mat(C[1]*.75,.4,.1,.3,0.); vec2 c=vec2(fract(q.x*7.)-.5,q.y-.5); float l=abs(c.x)+abs(c.y)*.9; if(l<.34){ m.c=GOLDC; m.me=.9; m.ro=.28; } if(l<.17){ m.c=C[1]; m.me=.1; } if(abs(c.y)>.36){ m.c=GOLDC*(.8+.3*step(.5,fract(q.x*28.))); m.me=.92; m.ro=.28; } else if(l>=.34)work(m,3.,vec2(q.x*.9,.13+.12*clamp(q.y,0.,1.)),.9,C[2],C[4],.5); return m; }
 Mat cloth(float id,vec3 p,vec3 n){
-  vec3 q=torso(p),g=p; g.y+=SEAT; vec3 skin=WHO==0?vec3(.585,.265,.150):vec3(.690,.365,.235); float a=atan(q.x,q.z);
+  vec3 q=torso(p),g=p; g.y+=SEAT; vec3 skin=vec3(SKR,SKG,SKB); float a=atan(q.x,q.z);
   if(id<1.5)return Mat(skin,.48,0.,.0,1.);
   if(id<2.5){
 #if WHO==0

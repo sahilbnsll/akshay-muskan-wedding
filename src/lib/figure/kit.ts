@@ -43,7 +43,7 @@ export const pair = (e: number, near: Hand, far: Hand): Patch => ({ ...on(e, nea
 const FEET: Record<Who, { fL: Foot; fR: Foot }> = { groom: { fL: { a: [-0.44, 0.4, 0.05], yaw: -0.3, pitch: 0, toe: 0 }, fR: { a: [0.44, 0.4, 0.05], yaw: 0.3, pitch: 0, toe: 0 } }, bride: { fL: { a: [-0.24, 0.4, 0.05], yaw: -0.3, pitch: 0, toe: 0 }, fR: { a: [0.24, 0.4, 0.05], yaw: 0.3, pitch: 0, toe: 0 } } };
 export const seated = (look: Look) => look.endsWith("-sit"), ceremony = (look: Look) => look.replace("-sit", "") as Look;
 /** Both her hands are busy: the aarti plate, or the bowl of turmeric. */
-export const carries = (look: Look, who: Who) => who === "bride" && (look === "lagan" || ceremony(look) === "haldi");
+export const carries = (look: Look, who: Who) => who === "bride" && (look === "lagan" || look === "komal-sit" || ceremony(look) === "haldi");
 
 /** How somebody stands (or sits) in an outfit when nothing in particular is going on. */
 export function base(look: Look, who: Who): Body {

@@ -1,14 +1,15 @@
 import { camera, draw, loadFigure, studio, type Figure, type Studio } from "./body";
 import { actor, live, pair, type Actor, type Pair } from "./actor";
+import { drawChild } from "./child";
 import { drawHead, headReady, loadHead, type Head } from "./head";
-import { PAD, rigOf, type Look, type Who } from "../looks";
+import { childOf, headOf, PAD, rigOf, type Look, type Who } from "../looks";
 import { gsap, stage } from "../motion";
 import { leaves } from "./knot";
 import type { Puppet } from "../puppet";
 /** Draws everyone on the page with one hidden WebGL canvas. Loaded only once the first of them is about to be seen. */
 type Engine = { gl: WebGL2RenderingContext; el: HTMLCanvasElement; st: Studio };
 let engine: Engine | null = null, last = 0, pace = 16.7, fine = 1, rest = 200, trial: { from: number; pace: number; down: boolean } | null = null; const small = innerWidth < 820 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
-const figures = new Map<string, Figure | null>(), heads = new Map<Who, Head | null>(); let everyone: Set<Puppet>;
+const figures = new Map<string, Figure | null>(), heads = new Map<string, Head | null>(); let everyone: Set<Puppet>;
 const life = new WeakMap<Puppet, Actor>(), pairs = new WeakMap<Element, Pair>();
 /** The other one, if both of them are in the same scene and on screen. */
 const mateOf = (p: Puppet) => { if (p.scene) for (const q of everyone) if (q !== p && q.scene === p.scene && q.visible) return life.get(q) ?? null; return null; };
@@ -18,7 +19,7 @@ const TILT = 0.1;
 const fresh = new Set<Figure>(), ahead: [Look, Who][] = [["haldi-sit", "groom"], ["haldi-sit", "bride"]]; let wasY = 0, quiet = 0;
 function prepare(st: Studio, ms: number) {
   if (scrollY !== wasY || !stage.opened) { wasY = scrollY; quiet = ms; return; } if (ms - quiet < 700) return;
-  const f = [...fresh].find((x) => x.prog.ready()), h = f && head(f.who); if (!f && ahead.length && ms - quiet > 1500) { figure(...ahead.shift()!); return; } if (!f || !h || !headReady(st)) return;
+  const f = [...fresh].find((x) => x.prog.ready()), h = f && head(headOf(f.look, f.who)); if (!f && ahead.length && ms - quiet > 1500) { figure(...ahead.shift()!); return; } if (!f || !h || !headReady(st)) return;
   const v = live(actor(f.look, f.who, 0), f.rest, { mood: "idle", dir: 1, haldi: 0, pointer: 0, trip: null, tilt: TILT }, 0, 0.016);
   if (draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: -2, y: 0, w: 4, h: 6, tilt: TILT }, W: 8, H: 8, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) { fresh.delete(f); quiet = ms - 450; }
 }
@@ -33,11 +34,11 @@ function figure(look: Look, who: Who): Figure | null {
   const key = `${look}-${who}`, had = figures.get(key); if (had !== undefined) return had?.prog.ready() ? had : null; if (!engine) return null;
   figures.set(key, null); loadFigure(engine.st, look, who, small).then((f) => { figures.set(key, f); fresh.add(f); }, () => setTimeout(() => figures.delete(key), 6000)); return null;
 }
-function head(who: Who): Head | null {
+function head(who: string): Head | null {
   const had = heads.get(who); if (had !== undefined) return had; if (!engine) return null;
   heads.set(who, null); loadHead(engine.st, who).then((h) => heads.set(who, h), () => setTimeout(() => heads.delete(who), 6000)); return null;
 }
-export const fetchLook = (look: Look, who: Who) => { if (look !== "original") { figure(look, who); head(who); } };
+export const fetchLook = (look: Look, who: Who) => { if (look !== "original") { figure(look, who); head(headOf(look, who)); const little = childOf(look); if (little) head(little); } };
 
 /** Whether both of them could appear in it right now. Asks for it if not. */
 export const dressed = (look: Look) => look === "original" || !engine || [figure(look, "groom"), figure(look, "bride")].every(Boolean);
@@ -48,14 +49,15 @@ function frame(ms: number) {
   const { el, st } = engine;
   for (const p of everyone) {
     if (!p.visible || (!p.intro && !stage.opened) || p.h < 8 || p.look === "original") continue;
-    let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(p.who); if (!f || !h || !headReady(st)) continue;
+    let me = life.get(p); const f = figure(p.look, p.who) ?? (me && figures.get(`${me.look}-${p.who}`)), h = head(headOf(p.look, p.who)); if (!f || !h || !headReady(st)) continue;
+    const little = childOf(p.look), kid = little && head(little); if (little && !kid) continue;
     if (!me || me.look !== f.look) { const old = me; me = actor(f.look, p.who, t); if (old) { me.side = old.side; me.steps = old.steps; me.face = old.face; me.blink = old.blink; me.heat = old.heat; me.breath = old.breath; me.last = old.last; } if (p.trip || p.mood === "walk") me.now.name = "walk"; life.set(p, me); }
     const trip = p.trip, v = live(me, f.rest, { mood: p.mood, dir: p.dir, haldi: p.haldi, pointer: p.pointer, trip, tilt: TILT, role: p.role, mate: mateOf(p), pair: pairOf(p) }, t, dt);
     // the canvas is a window around the feet, with room for raised arms and a turning skirt
     const r = rigOf(p.look, p.who), uw = (r.w + 2 * PAD.side) / 100, uh = (r.h + PAD.top + PAD.foot) / 100, dpr = devicePixelRatio || 1, H = Math.round(Math.min(small ? 940 : 1400, p.h * Math.min(2, dpr < 1.5 && !small ? dpr * 1.25 : dpr)) * fine), W = Math.round((H * uw) / uh);
     const own = trip?.from, tilt = own?.tilt ?? TILT, z = v.spot.z, from: [number, number, number] | undefined = own && [own.x, -Math.sin(tilt) * z, own.far - Math.cos(tilt) * z];
     if (el.width < W || el.height < H) { el.width = Math.max(el.width, W); el.height = Math.max(el.height, H); }
-    if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face) })) continue; fresh.delete(f);
+    if (!draw(st, { fig: f, built: v.built, hem: v.hem, at: v.at, view: { x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from, W, H, head: (pass, VP, _e, SM) => { drawHead(st, h, pass, VP, SM, v.head, v.chest, v.sway, v.face); if (kid) drawChild(st, kid, pass, VP, SM, v, t); } })) continue; fresh.delete(f);
     const c = p.canvas; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = p.ink ?? (p.ink = c.getContext("2d")!); g.globalCompositeOperation = "copy"; g.drawImage(el, 0, el.height - H, W, H, 0, 0, W, H); busy++;
     if (p.tie) { // where the cloth that ties them leaves the shoulder, as the guest sees it
       const a = leaves(p.who, v.built.bones[2], f.rest.seat, p.tie.ahead), { VP } = camera({ x: r.x - PAD.side / 100, y: r.y - PAD.foot / 100, w: uw, h: uh, tilt }, from), k = (i: number) => VP[i] * a[0] + VP[4 + i] * a[1] + VP[8 + i] * a[2] + VP[12 + i], q = k(3);

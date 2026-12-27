@@ -82,6 +82,30 @@ const LOOKS: Partial<Record<Look, Scene>> = {
     duets: { act: [["waltz", "herWaltz"]], party: [["waltz", "herWaltz"], ["dazzled", "twirl"], ["luddi", "mudra"], ["beckon", "peek"], ["cheer", "hop"]] },
   },
 };
+/** The families. Everybody has their own way of standing about at a wedding. */
+Object.assign(LOOKS, {
+  // the parents: folded hands, a blessing, a hand on the heart, and when the dhol gets too good, one round of bhangra
+  pawan: { groom: { rest: ["restClasp", "restL", "restR"], own: ["heart", "stole", "lookUp", "laugh"], near: ["admire", "whisper"], greet: ["namaste"], wave: ["all"], welcome: ["open"], act: ["pranam", "heart"], party: ["taali", "bhangra", "clap"], talk: ["say", "open", "heart"] } },
+  nirmal: { bride: { rest: ["herRestHands", "restL", "restR"], own: ["bashful", "tuck", "herLookUp", "bangles"], near: ["giggle", "herWhisper"], greet: ["herNamaste"], wave: ["herAll"], act: ["herPranam", "herClap"], party: ["herTaali", "herClap", "mudra"], talk: ["herSay", "herPresent"] } },
+  anil: { groom: { rest: ["restPocket", "restClasp", "restR"], own: ["cuff", "think", "lookUp", "heart"], near: ["whisper", "laugh"], greet: ["namaste"], wave: ["all"], welcome: ["welcome"], act: ["namaste", "heart"], party: ["clap", "jhoom", "taali"], talk: ["say", "think", "welcome"] } },
+  ashu: { bride: { rest: ["restL", "herRestHands", "herRestArm"], own: ["jhumka", "tuck", "sway", "herLookUp"], near: ["herWhisper", "giggle"], greet: ["herNamaste"], wave: ["herAll"], act: ["herClap", "heartHands"], party: ["herTaali", "ghoomar", "herClap"], talk: ["herSay", "herWelcome"] } },
+  // the married sisters and their husbands
+  avdesh: { groom: { rest: ["restHip", "restL", "restClasp"], own: ["stole", "groove", "laugh", "admire"], near: ["admire", "dazzled", "wave"], greet: ["heart", "namaste"], wave: ["wave"], act: ["clap", "admire"], party: ["bhangra", "clap", "dhol"], talk: ["say", "open"] } },
+  "komal-sit": { bride: { rest: ["herRestRock"], own: ["herAdore", "herPlay", "herBounce", "herAdore"], near: ["herShowBoth", "herAdore"], greet: ["herWaveBoth"], wave: ["herWaveBoth"], welcome: ["herWaveBoth"], act: ["herBounce", "herPlay"], party: ["herBounce", "herWaveBoth"], talk: ["herShowBoth", "herPlay"] } },
+  saurabh: { groom: { rest: ["restPocket", "restL", "restHip"], own: ["cuff", "model", "groove", "laugh"], near: ["beckon", "whisper", "admire"], greet: ["heart", "open"], wave: ["wave", "punjabi"], act: ["spin", "clap"], party: ["punjabi", "luddi", "shimmy"], talk: ["say", "present"] } },
+  apoorva: { bride: { rest: ["herRestHip", "restR", "herRestArm"], own: ["twirl", "jhumka", "herGroove", "herModel"], near: ["giggle", "hold", "peek"], greet: ["herWave", "herNamaste"], wave: ["herWave", "herKiss"], act: ["twirl", "chutki"], party: ["thumka", "herShimmy", "twirl"], talk: ["herSay", "peek"] } },
+  // the brothers: one of them is already dancing
+  sahil: { groom: { rest: ["restHip", "restR", "restPocket"], own: ["groove", "spin", "shimmy", "yes", "laugh"], near: ["groove"], greet: ["wave", "punjabi"], wave: ["wave", "kiss"], act: ["yes", "heels"], party: ["nagin", "punjabi", "heels", "bhangra", "jhoom"], talk: ["open", "say"] } },
+  vishal: { groom: { rest: ["restL", "restPocket", "restR"], own: ["cuff", "groove", "laugh", "lookUp"], near: ["admire", "beckon", "whisper"], greet: ["wave", "namaste"], wave: ["wave"], act: ["cheer", "clap"], party: ["bhangra", "dhol", "spin"], talk: ["say", "open"] } },
+  prachi: { bride: { rest: ["restR", "herRestArm", "herRestHands"], own: ["sway", "tuck", "jhumka", "heartHands"], near: ["bashful", "hold", "giggle"], greet: ["herNamaste", "herWave"], wave: ["herWave"], act: ["heartHands", "herClap"], party: ["ghoomar", "chutki", "swish"], talk: ["herSay", "herWelcome"] } },
+} satisfies Partial<Record<Look, Scene>>);
+/** What they dance as a pair. */
+const KIN_DUETS: Partial<Record<Look, Required<Pairs>>> = {
+  pawan: { act: [["pranam", "herPranam"]], party: [["taali", "herTaali"], ["clap", "herClap"], ["bhangra", "mudra"]] }, anil: { act: [["heart", "heartHands"]], party: [["clap", "herClap"], ["jhoom", "ghoomar"], ["taali", "herTaali"]] },
+  avdesh: { act: [["admire", "herPlay"]], party: [["clap", "herBounce"], ["bhangra", "herWaveBoth"], ["dhol", "herBounce"]] }, saurabh: { act: [["spin", "twirl"]], party: [["punjabi", "thumka"], ["shimmy", "herShimmy"], ["luddi", "twirl"]] }, vishal: { act: [["cheer", "heartHands"]], party: [["bhangra", "chutki"], ["dhol", "ghoomar"], ["spin", "swish"]] },
+};
+for (const [him, her] of [["pawan", "nirmal"], ["anil", "ashu"], ["avdesh", "komal-sit"], ["saurabh", "apoorva"], ["vishal", "prachi"]] as const) for (const l of [him, her]) LOOKS[l]!.duets = KIN_DUETS[him];
+
 /** The parts of the page beside the ceremonies. */
 const ROLES: Partial<Record<Role, Scene>> = {
   // they wait for somebody, and it is you
@@ -112,6 +136,7 @@ export const duetsOf = (look: Look, role: Role | undefined, kind: "act" | "party
 export const REACT: Partial<Record<ActName, Partial<Record<Who, ActName[]>>>> = {
   twirl: { groom: ["dazzled", "clap"] }, herModel: { groom: ["dazzled", "admire"] }, jhumka: { groom: ["admire"] }, tuck: { groom: ["shy", "admire"] }, giggle: { groom: ["laugh", "shy"] }, palms: { groom: ["admire"] }, show: { groom: ["dazzled", "admire"] }, dry: { groom: ["laugh"] }, blow: { groom: ["admire"] },
   herWave: { groom: ["wave"] }, herKiss: { groom: ["shy", "heart"] }, heartHands: { groom: ["heart"] }, herWhisper: { groom: ["laugh", "shy"] }, dab: { groom: ["dodge"] }, carryRound: { groom: ["clap", "admire"] }, aarti: { groom: ["namaste"] }, pull: { groom: ["spin", "laugh"] }, herPranam: { groom: ["pranam"] }, bangles: { groom: ["groove"] }, herLookUp: { groom: ["lookUp"] },
+  herAdore: { groom: ["admire"] }, herPlay: { groom: ["laugh", "admire"] }, herBounce: { groom: ["laugh", "clap"] }, herWaveBoth: { groom: ["wave"] }, herShowBoth: { groom: ["dazzled", "admire"] },
   laugh: { bride: ["giggle", "carryLaugh"] }, spin: { bride: ["herClap", "giggle"] }, model: { bride: ["herClap", "giggle"] }, stole: { bride: ["giggle"] }, heart: { bride: ["bashful"] }, kiss: { bride: ["giggle", "peek"] }, whisper: { bride: ["giggle", "peek", "carryLaugh"] }, beckon: { bride: ["hold", "bashful"] }, dazzled: { bride: ["bashful"] },
   dodge: { bride: ["carryLaugh"] }, flick: { bride: ["carryLaugh", "giggle"] }, smear: { bride: ["carryLaugh"] }, wave: { bride: ["herWave"] }, pranam: { bride: ["herPranam", "carryBow"] }, lookUp: { bride: ["herLookUp"] }, shimmy: { bride: ["herShimmy", "giggle"] }, groove: { bride: ["herGroove"] },
 };

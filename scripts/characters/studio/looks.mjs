@@ -1,3 +1,4 @@
+import fs from "node:fs";
 /** The wardrobe. Colours are ordinary web colours; numbers are units of 100 artwork pixels. No turban for him, no veil or maang tikka for her.
  *  c: [main cloth, gold-side thread A, thread B, second garment, trousers or border, shawl, extra] */
 const SHEET = { jaal: 0, buti: 1, kali: 2, border: 3, bandhani: 4, yoke: 5, mehndi: 6, gota: 7 };
@@ -46,6 +47,28 @@ export const LOOKS = {
 /** The three ceremonies they sit down for, on their feet: they walk in, dance, and circle the fire. */
 const up = (look, groom, bride) => { const { groom: G, bride: B } = LOOKS[look + "-sit"], off = (d) => { for (const k of ["SIT", "CUSH", "CUSH_TOP", "CUSHW"]) delete d[k]; return d; }, { _mala: _g, ...gd } = G.d, { _mala: _b, ...bd } = B.d; LOOKS[look] = { groom: { ...G, d: off({ ...gd, ...(_g ? mala(_g) : {}), ...groom }) }, bride: { ...B, d: off({ ...bd, ...(_b ? mala(_b) : {}), ...bride }) } }; };
 up("haldi", { HEM: "2.05" }, { FALL: "1.50", SKW: "1.94", BORDER: ".70", KALI: "22." }); up("mehendi", { HEM: "2.10" }, { FALL: "1.45", SKW: "1.98", BORDER: ".80", KALI: "22." }); up("phera", { STOLE: "2.35" }, { DIAG: "1.30", SKW: "2.10", BORDER: ".86", KALI: "24." });
+/** The families, each in an outfit of their own. The name of the outfit is the name of the person: it also says whose head belongs on it. */
+const M = (d, c, gold) => ({ groom: { d: { ...g, ...d }, c, ...(gold && { gold }) } }), W = (d, c, gold) => ({ bride: { d: { ...b, ...d }, c, ...(gold && { gold }) } });
+export const FAMILY = {
+  // Akshay's side: maroon, antique gold, rose and midnight blue
+  pawan: M({ YOKE: 1, STOLE: "2.45", MAIN_S: SHEET.jaal, MAIN_K: ".64", HEM: "1.90" }, ["#5f1022", "#f0cf8e", "#d98a4a", "#5f1022", "#f1e6cf", "#e2c68c", "#3f0a16"]),
+  nirmal: W({ DIAG: "1.30", SLV: "1.35", HAAR: 1, SKIRT_S: SHEET.buti, SKIRT_K: "1.5", CHOLI_S: SHEET.buti, CHOLI_K: ".9", BORDER: ".95", SKW: "1.94", KALI: "20." }, ["#b8860f", "#fff0c4", "#8e1f33", "#7a1226", "#7a1226", "#c99a24", "#5a0c1c"]),
+  avdesh: M({ JACKET: "3.86", JACK_S: SHEET.jaal, JACK_K: ".74", MAIN_S: SHEET.buti, MAIN_K: ".5", HEM: "2.10" }, ["#ece0c6", "#d8b878", "#8fa3d0", "#1b2a57", "#f1e7d2", "#1b2a57", "#121b3a"]),
+  "komal-sit": W({ ...seat, CUSHW: "1.92", SKW: "1.86", FALL: "4.40", SLV: "1.35", SKIRT_S: SHEET.gota, SKIRT_K: "1.25", CHOLI_S: SHEET.buti, BORDER: ".66", KALI: "20." }, ["#c93a6a", "#ffe6b8", "#fff2d8", "#b52b5a", "#6d1440", "#f2b98a", "#8e1f4a"]),
+  sahil: M({ JACKET: "3.86", JACK_S: SHEET.bandhani, JACK_K: ".9", MAIN_S: SHEET.buti, MAIN_K: ".55", HEM: "2.25" }, ["#f3e4c8", "#e8b45c", "#c8551f", "#c24a14", "#f1e7d2", "#c24a14", "#7d2a0c"]),
+  // Muskan's side: plum, emerald, saffron, turquoise and sky blue
+  anil: M({ YOKE: 1, STOLE: "2.55", MAIN_S: SHEET.buti, MAIN_K: ".56", HEM: "1.90" }, ["#e9dcc0", "#b98a3e", "#6b7f4a", "#e9dcc0", "#efe6d2", "#3f5a34", "#2c4024"]),
+  ashu: W({ DIAG: "1.30", SLV: "1.35", SKIRT_S: SHEET.kali, CHOLI_S: SHEET.jaal, BORDER: ".90", SKW: "1.96", KALI: "20.", HAAR: 1 }, ["#4e2378", "#f0cf8e", "#d58ad0", "#45206b", "#7c1a52", "#6b2f94", "#2f1450"]),
+  saurabh: M({ YOKE: 1, PEARLS: 1, MAIN_K: ".70", MAIN_S: SHEET.jaal, STOLE: "2.65", HEM: "1.88" }, ["#0e4a39", "#f0d9a6", "#c9a24a", "#0e4a39", "#f1e6cf", "#e6d2a4", "#0a3226"]),
+  apoorva: W({ OMBRE: 1, FALL: "1.35", HAAR: 1, SKW: "2.06", KALI: "24.", SKIRT_S: SHEET.gota, SKIRT_K: "1.2", CHOLI_S: SHEET.gota, CHOLI_K: "1.", BORDER: ".70" }, ["#f2a51e", "#fff0c4", "#ffe0a0", "#d9591c", "#c8361f", "#f4c9a0", "#8f1f12"]),
+  vishal: M({ JACKET: "3.86", JACK_S: SHEET.gota, JACK_K: ".9", MAIN_S: SHEET.buti, MAIN_K: ".5", HEM: "2.15" }, ["#eef0ea", "#c9a24a", "#7aa6c8", "#2c6f9e", "#f1ead8", "#2c6f9e", "#1b4a6d"]),
+  prachi: W({ FALL: "1.45", HAAR: 1, SKIRT_S: SHEET.kali, SKW: "2.02", KALI: "24.", CHOLI_S: SHEET.jaal, SLV: "1.35", BORDER: ".80" }, ["#0f7f78", "#fbe7a8", "#ffd2b8", "#0c706a", "#0a4f56", "#f08a6b", "#0a3f46"]),
+};
+Object.assign(LOOKS, FAMILY);
+/** Who wears an outfit: the couple's are made for both of them, a relative's for one. */
+export const wearers = (look) => ["groom", "bride"].filter((w) => LOOKS[look][w]);
+const SKINS = JSON.parse(fs.readFileSync(new URL("../family/skins.json", import.meta.url), "utf8")), OWN = { groom: [0.585, 0.265, 0.15], bride: [0.69, 0.365, 0.235] };
+for (const l in FAMILY) for (const w of wearers(l)) LOOKS[l][w].skin = SKINS[l.replace("-sit", "")];
 export const lin = (h) => [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-export const defines = (who, l) => { const { _mala, ...d } = l.d; return { ...d, ...(_mala ? strung("MALA", who === "groom" ? 0.6 : 0.42, who === "groom" ? 6.22 : 5.98, _mala, 0.215) : {}), ...(l.d.FLORAL ? { ...strung("NECK", 0.37, 5.98, 0.66, 0.145), ...strung("CHOK", 0.30, 6.02, 0.22, 0.1) } : {}) }; };
+export const defines = (who, l) => { const { _mala, ...d } = l.d; const [SKR, SKG, SKB] = (l.skin ?? OWN[who]).map((v) => v.toFixed(3)); return { ...d, SKR, SKG, SKB, ...(_mala ? strung("MALA", who === "groom" ? 0.6 : 0.42, who === "groom" ? 6.22 : 5.98, _mala, 0.215) : {}), ...(l.d.FLORAL ? { ...strung("NECK", 0.37, 5.98, 0.66, 0.145), ...strung("CHOK", 0.30, 6.02, 0.22, 0.1) } : {}) }; };
 export const colours = (l) => [...l.c, l.gold ?? GOLD].map(lin);
