@@ -19,27 +19,27 @@ vec3 place(vec3 p){ float k=hang*smoothstep(.35,-.55,p.y),t=hang*smoothstep(.5,-
 `;
 const VERT = HEADER + MOVE + `uniform mat4 VP,SM; out vec3 vP,vN,vW,vT,vS; out float vF; void main(){ vec3 p=P.xyz/8000.; vF=P.w/32767.; vP=p; vN=normalize(Nh.xyz); vW=place(p); vT=vec3(dot(A[0].xyz,vN),dot(A[1].xyz,vN),dot(A[2].xyz,vN)); vec4 s=SM*vec4(vW+vT*.05,1); vS=s.xyz*.5+.5; gl_Position=VP*vec4(vW,1); }`;
 const FRAG = HEADER + `in vec3 vP,vN,vW,vT,vS; in float vF; out vec4 o; uniform sampler2D FT,RT; uniform sampler2DShadow SH; uniform vec4 BOX,E1,E2,W1,W2,M; uniform vec2 PV,F,bow,blink; uniform float low,squint,open,smile,brow,quirk,gaze,look,blush,haldi;
-vec4 tex(vec2 q){ vec2 u=vec2((q.x-PV.x)*.01-BOX.x,(PV.y-q.y)*.01-BOX.y)/BOX.zw; return texture(FT,vec2(u.x,1.-u.y)); }
+vec2 gx,gy; vec4 tex(vec2 q){ vec2 u=vec2((q.x-PV.x)*.01-BOX.x,(PV.y-q.y)*.01-BOX.y)/BOX.zw; return textureGrad(FT,vec2(u.x,1.-u.y),gx,gy); }
 vec4 lid(vec4 c,vec2 q,vec4 E,float b){vec2 e=(q-E.xy)/E.zw;float l=length(e);if(l>1.14)return c;float rim=1.-smoothstep(.98,1.1,l);
-if(b>.02){float y=-1.15+2.1*b-.22*e.x*e.x*b;vec3 s=tex(vec2(E.x,E.y-E.w-7.)).rgb;c.rgb=mix(c.rgb,s*(.98-.1*smoothstep(-.6,1.,e.y)),rim*(1.-smoothstep(y-.1,y+.02,e.y)));c.rgb=mix(c.rgb,vec3(.09,.05,.045),smoothstep(.17,.05,abs(e.y-y))*(1.-smoothstep(.9,1.04,abs(e.x)))*min(1.,b*2.5));}
-if(squint>.02){float y=1.12-squint*(.62-.42*e.x*e.x);vec3 s=tex(vec2(E.x,E.y+E.w+7.)).rgb;c.rgb=mix(c.rgb,s*(1.-.12*smoothstep(1.,-.2,e.y)),rim*smoothstep(y-.02,y+.10,e.y));c.rgb=mix(c.rgb,vec3(.22,.10,.08),.55*squint*smoothstep(.10,.02,abs(e.y-y))*(1.-smoothstep(.75,1.,abs(e.x))));}
+if(b>.02){float y=-1.15+2.1*b-.22*e.x*e.x*b;vec3 s=mix(tex(vec2(E.x,E.y-E.w-7.)).rgb,tex(vec2(E.x+e.x*8.,E.y+E.w+10.)).rgb,.72);c.rgb=mix(c.rgb,s*(1.-.09*smoothstep(-.6,1.,e.y)-.07*smoothstep(.5,1.,abs(e.x))),rim*(1.-smoothstep(y-.1,y+.02,e.y)));c.rgb=mix(c.rgb,vec3(.09,.05,.045),smoothstep(.17,.05,abs(e.y-y))*(1.-smoothstep(.9,1.04,abs(e.x)))*min(1.,b*2.5));}
+if(squint>.02){float y=1.12-squint*(.62-.42*e.x*e.x);vec3 s=tex(vec2(E.x,E.y+E.w+7.)).rgb;c.rgb=mix(c.rgb,s*(1.-.12*smoothstep(1.,-.2,e.y)),rim*smoothstep(y-.02,y+.10,e.y));c.rgb=mix(c.rgb,vec3(.30,.14,.10),.34*squint*smoothstep(.12,.02,abs(e.y-y))*(1.-smoothstep(.35,.85,abs(e.x))));}
 return c;}
 vec4 face(vec2 q){
 vec2 s1=(q-vec2(M.x-M.z,M.y-bow.x-bow.y*M.z))/vec2(20.,17.),s2=(q-vec2(M.x+M.z,M.y-bow.x+bow.y*M.z))/vec2(20.,17.); float g1=exp(-dot(s1,s1)),g2=exp(-dot(s2,s2)); q+=smile*vec2(4.6*(g1-g2),4.2*(g1+g2)); // the corners of the mouth go out and up
 vec2 r=q,b1=(q-W1.xy)/W1.zw,b2=(q-W2.xy)/W2.zw; r.y+=brow*(exp(-dot(b1,b1))+exp(-dot(b2,b2)))+quirk*exp(-dot(b2,b2));
 float g=(1.-smoothstep(.35,.95,length((q-E1.xy)/E1.zw)))+(1.-smoothstep(.35,.95,length((q-E2.xy)/E2.zw))); r-=vec2(gaze,look)*g;
 float x=(q.x-M.x)/M.z,op=open*max(0.,1.-x*x),T=M.y+(q.x-M.x)*bow.y-bow.x*x*x,y=q.y-T; vec4 c;
-if(abs(x)<1.&&y>0.&&y<op){ float v=y/max(op,.01); c=vec4(mix(vec3(.17,.03,.035),vec3(.70,.25,.25),smoothstep(.45,1.,v)*(1.-x*x)),1.); c.rgb*=.55+.45*smoothstep(0.,.35,v); }
-else{ if(y>0.)r.y-=op*(1.-smoothstep(0.,M.w-6.,y-op)); c=tex(r); }
+vec2 r2=r; if(y>0.)r2.y-=op*(1.-smoothstep(0.,M.w-6.,max(y-op,0.))); if(y>0.&&y<op)r2.y=r.y-y; c=tex(r2);
+if(abs(x)<1.&&op>.05){ float v=clamp(y/max(op,.01),0.,1.); vec3 in_=mix(vec3(.17,.03,.035),vec3(.74,.27,.27),smoothstep(.45,1.,v)*(1.-x*x)); in_*=.55+.45*smoothstep(0.,.35,v); c.rgb=mix(c.rgb,in_,smoothstep(-.35,.55,y)*smoothstep(-.35,.6,op-y)*smoothstep(.0,1.2,op)); }
 c=lid(c,q,E1,blink.x); c=lid(c,q,E2,blink.y);
 vec2 k1=(q-vec2(F.x-62.,F.y+24.))/vec2(26.,17.),k2=(q-vec2(F.x+60.,F.y+22.))/vec2(26.,17.); float ch=exp(-dot(k1,k1))+exp(-dot(k2,k2)); c.rgb=mix(c.rgb,c.rgb*vec3(1.05,.80,.78),blush*ch);
 if(haldi>.01){ vec2 z=q-F; z.x=abs(z.x+1.)-60.; float s=smoothstep(4.6,3.,abs(mod(z.y-z.x*.45-16.+80.,10.)-5.))*smoothstep(17.,13.,abs(z.x))*smoothstep(17.,14.,abs(z.y-27.)); c.rgb=mix(c.rgb,vec3(.95,.66,.05),s*haldi*.62); }
 return c; }
 // four pictures of the sides that the artwork does not show: her right, left, back and crown
 vec4 side(vec2 p,vec2 cell,float top){ vec2 u=vec2(p.x/3.9+.5,(top>.5?p.y+1.95:p.y-low)/4.7); return texture(RT,(cell+vec2(u.x,1.-u.y))*.5); }
-void main(){ vec3 n=normalize(vN),w=max(vec3(abs(n.x)-.15,n.y-.55,-n.z-.05),0.); w*=w; w+=vec3(1e-4,0,0); w/=w.x+w.y+w.z; vec4 r=vec4(0); if(w.x>.003)r+=w.x*(n.x>0.?side(vec2(-vP.z,vP.y),vec2(0,0),0.):side(vec2(vP.z,vP.y),vec2(1,0),0.)); if(w.z>.003)r+=w.z*side(vec2(-vP.x,vP.y),vec2(0,1),0.); if(w.y>.003)r+=w.y*side(vec2(vP.x,-vP.z),vec2(1,1),1.); vec3 c=r.rgb/max(r.a,.3);
-  float f=smoothstep(.05,.8,vF); if(f>.003){ vec4 a=face(PV+vec2(vP.x,-vP.y)*100.); vec3 K=normalize(vec3(-.52,.72,.80)); float k=(.60+.40*max(0.,dot(normalize(vT),K)))/(.60+.40*max(0.,dot(n,K))); c=mix(c,a.rgb*clamp(k,.86,1.08),f*step(.5,a.a)); }
-  float sh=texture(SH,vS); c*=mix(.86,1.,sh); o=vec4(c,1); }`;
+void main(){ gx=dFdx(vP.xy)/BOX.zw*vec2(1,-1); gy=dFdy(vP.xy)/BOX.zw*vec2(1,-1); vec3 n=normalize(vN),w=max(vec3(abs(n.x)-.15,n.y-.55,-n.z-.05),0.); w*=w; w+=vec3(1e-4,0,0); w/=w.x+w.y+w.z; vec4 r=vec4(0); if(w.x>.003)r+=w.x*(n.x>0.?side(vec2(-vP.z,vP.y),vec2(0,0),0.):side(vec2(vP.z,vP.y),vec2(1,0),0.)); if(w.z>.003)r+=w.z*side(vec2(-vP.x,vP.y),vec2(0,1),0.); if(w.y>.003)r+=w.y*side(vec2(vP.x,-vP.z),vec2(1,1),1.); vec3 c=r.rgb/max(r.a,.3);
+  float f=smoothstep(.05,.8,vF); if(f>.003){ vec4 a=face(PV+vec2(vP.x,-vP.y)*100.); vec3 K=normalize(vec3(-.52,.72,.80)); float k=(.60+.40*max(0.,dot(normalize(vT),K)))/(.60+.40*max(0.,dot(n,K))); c=mix(c,a.rgb,f*step(.5,a.a))*clamp(k,.93,1.07); }
+  float sh=texture(SH,vS); c*=mix(.965,1.,sh); o=vec4(c,1); }`;
 const DARK = HEADER + MOVE + "uniform mat4 SM; void main(){ gl_Position=SM*vec4(place(P.xyz/8000.),1); }";
 export type Head = { who: Who; vao: WebGLVertexArrayObject; count: number; face: WebGLTexture; round: WebGLTexture };
 type Kit = { main: Prog; dark: Prog }; const kits = new WeakMap<WebGL2RenderingContext, Kit>();

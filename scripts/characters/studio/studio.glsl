@@ -266,6 +266,7 @@ Mat paint(float id,vec3 p,vec3 n){
     m.sh=.28; work(m,SKIRT_S,SKIRT_S>1.5&&SKIRT_S<2.5?vec2(uv.x*.5,clamp((v-bh)/(len*.80-bh),0.,.995)):vec2(uv.x*.5,v*.62)*SKIRT_K,.42*SKIRT_K,C[1],C[2],.7); if(SKIRT_S>1.5&&SKIRT_S<2.5&&v>len*.80)m.c=m.c; return m; }
 #endif
   if(id<4.5)return silk(C[4],vec2(a*2.,p.y));
+  if(WHO==1&&id<5.5){ Mat m=silk(vec3(.88,.56,.22),p.xz*2.); m.ro=.42; m.me=.35; work(m,7.,p.xz*1.1+.2,1.1,C[0],C[2],.7); return m; }
   if(id<5.5){ Mat m=silk(C[1]*.8,p.xz*2.); work(m,7.,p.xz*1.1+.2,1.1,C[2],C[0],.6); return m; }
   if(id<6.5)return Mat(vec3(.95,.62,.22),.24,1.,0.,0.);
   if(id<7.5)return Mat(vec3(.86,.80,.70),.20,.12,0.,.4);

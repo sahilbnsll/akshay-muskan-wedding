@@ -8,12 +8,17 @@ const HEADER = "#version 300 es\nprecision highp float; precision highp int; pre
 const SKIN = `layout(location=0) in vec3 P; layout(location=1) in vec4 Nh; layout(location=2) in vec2 M; layout(location=3) in vec4 Bo; layout(location=4) in vec4 We; uniform sampler2D BT; uniform float lift;
 vec3 hem(int k){ return texelFetch(BT,ivec2(0,${BONES}+(k+${RING * 2})%${RING}),0).xyz; }
 vec3 swing(vec3 p,float h){ if(h<.004)return vec3(0); float f=atan(p.x,p.z)/6.2831853*${RING}.; int k=int(floor(f)); float t=f-float(k); vec3 a=hem(k-1),b=hem(k),c=hem(k+1),d=hem(k+2); return (b+.5*t*(c-a+t*(2.*a-5.*b+4.*c-d+t*(3.*(b-c)+d-a))))*pow(h,1.55); }
+uniform vec4 leg[6]; // hip, knee and ankle of both legs, with how thick the cloth keeps clear of them
+/** Cloth lies over a raised knee instead of letting it through: a point the leg has passed is moved outwards until it is clear. */
+/** Which cloth lies over which: lining, then the garment, then sashes and drapes, then what is sewn on them. */
+float layer(){ float i=M.x; return (dot(Nh.xz,vec2(P.xz))<0.?-.07:0.)+(i>18.5&&i<19.5?-.075:i>10.5&&i<11.5?.045:i>9.5&&i<10.5?.03:i>1.5&&i<4.5?0.:.06); }
+vec3 clear(vec3 w,vec3 o){ float best=0.,ly=layer(); for(int i=0;i<4;i++){ int a=i<2?i:i+1; vec3 p=leg[a].xyz,d=leg[a+1].xyz-p; float t=0.; for(int k=0;k<2;k++){ vec3 q=w+o*t; float s=clamp(dot(q-p,d)/dot(d,d),0.,1.); vec3 e=w-p-d*s; float r=mix(leg[a].w,leg[a+1].w,s)+ly,b=dot(e,o),D=b*b-dot(e,e)+r*r; t=D>0.?max(0.,-b+sqrt(D))*smoothstep(0.,.62*r*r,D):0.; } best=max(best,t); } return w+o*best; }
 void bone(out vec4 x,out vec4 y,out vec4 z){ x=y=z=vec4(0); for(int i=0;i<4;i++){ float w=i==0?We.x:i==1?We.y:i==2?We.z:We.w; if(w<=0.)continue; int b=int((i==0?Bo.x:i==1?Bo.y:i==2?Bo.z:Bo.w)+.5); x+=w*texelFetch(BT,ivec2(0,b),0); y+=w*texelFetch(BT,ivec2(1,b),0); z+=w*texelFetch(BT,ivec2(2,b),0); } }
 `;
 const VERT = HEADER + SKIN + `uniform mat4 VP,SM; uniform vec3 eye; out vec3 vR,vN,vNr,vX,vW; out vec3 vS; flat out float vId; out float vAo;
-void main(){ vec3 r=P/4000.; float h=max(Nh.w/127.,0.); vec4 x,y,z; bone(x,y,z); vec3 p=r+swing(vec3(r.x,r.y,r.z),h),n=normalize(Nh.xyz);
-if(h>.02){ vec3 a=normalize(cross(vec3(0,1,0),n)+1e-4),b=cross(n,a); float e=.05; vec3 pa=r+a*e+swing(r+a*e,h),pb=r+b*e+swing(r+b*e,clamp(h-b.y*e*.29,0.,1.)); n=normalize(cross(pa-p,pb-p)); }
-vec4 q=vec4(p,1); vec3 w=vec3(dot(x,q),dot(y,q),dot(z,q)); vN=vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)); vec3 X=normalize(cross(vec3(0,1,0),normalize(Nh.xyz))+1e-4); vX=vec3(dot(x.xyz,X),dot(y.xyz,X),dot(z.xyz,X)); vNr=Nh.xyz; vR=r; vW=w; vId=M.x; vAo=M.y/255.; vec4 s=SM*vec4(w+normalize(vN)*.03,1); vS=s.xyz*.5+.5; gl_Position=VP*vec4(w,1); }`;
+void main(){ vec3 r=P/4000.; float h=max(Nh.w/127.,0.); vec4 x,y,z; bone(x,y,z); vec3 n=normalize(Nh.xyz); vec4 q=vec4(r+swing(r,h),1); vec3 w=vec3(dot(x,q),dot(y,q),dot(z,q)); vN=vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n));
+if(h>.02){ vec3 a=normalize(cross(vec3(0,1,0),n)+1e-4),b=cross(n,a); float e=.05; vec4 qa=vec4(r+a*e+swing(r+a*e,h),1),qb=vec4(r+b*e+swing(r+b*e,clamp(h-b.y*e*.29,0.,1.)),1); vec3 o=normalize(vec3(r.x,0,r.z)+1e-4); o=vec3(dot(x.xyz,o),dot(y.xyz,o),dot(z.xyz,o)); float c=smoothstep(.05,.3,h);
+vec3 wa=vec3(dot(x,qa),dot(y,qa),dot(z,qa)),wb=vec3(dot(x,qb),dot(y,qb),dot(z,qb)); if(c>0.){ w=mix(w,clear(w,o),c); wa=mix(wa,clear(wa,o),c); wb=mix(wb,clear(wb,o),c); } vN=cross(wa-w,wb-w); } vec3 X=normalize(cross(vec3(0,1,0),normalize(Nh.xyz))+1e-4); vX=vec3(dot(x.xyz,X),dot(y.xyz,X),dot(z.xyz,X)); vNr=Nh.xyz; vR=r; vW=w; vId=M.x; vAo=M.y/255.; vec4 s=SM*vec4(w+normalize(vN)*.03,1); vS=s.xyz*.5+.5; gl_Position=VP*vec4(w,1); }`;
 const SHADE = `
 in vec3 vR,vN,vNr,vX,vW; in vec3 vS; flat in float vId; in float vAo; out vec4 oC; uniform vec3 eye; uniform sampler2DShadow SH; uniform vec4 occ[4];
 float lit(){ float s=0.; vec2 k=vec2(1.6/1024.); s+=texture(SH,vec3(vS.xy+vec2(-.94,-.4)*k,vS.z)); s+=texture(SH,vec3(vS.xy+vec2(.4,-.94)*k,vS.z)); s+=texture(SH,vec3(vS.xy+vec2(.94,.4)*k,vS.z)); s+=texture(SH,vec3(vS.xy+vec2(-.4,.94)*k,vS.z)); s+=texture(SH,vS); return s/5.; }
@@ -22,14 +27,14 @@ void main(){
   vec3 rd=normalize(vW-eye),N=normalize(vN); float back=gl_FrontFacing?1.:-1.; BN=normalize(vNr); BUMP=vec2(0); Mat m=paint(vId,vR,BN);
   vec3 X=normalize(vX-N*dot(vX,N)+1e-5),Y=cross(N,X); N=normalize(N-X*BUMP.x-Y*BUMP.y)*back; float ao=vAo; if(back<0.){ m.c*=.45; m.me=0.; m.sh=0.; ao*=.5; }
   for(int i=0;i<4;i++){ vec3 d=occ[i].xyz-vW; float l=length(d); ao*=1.-occ[i].w*clamp(dot(N,d/l)*.6+.4,0.,1.)*smoothstep(.95,.18,l)*step(.16,l); } // arms that come near darken what they pass
-  vec3 K=normalize(vec3(-.52,.72,.80)); float sh=lit(),ndl=dot(N,K);
+  vec3 K=normalize(vec3(-.52,.72,.80)); float sh=mix(lit(),1.,.34*m.sss),ndl=dot(N,K);
   vec3 wrap=mix(vec3(.10),vec3(.42,.22,.14),m.sss),dif=clamp((ndl+wrap)/(1.+wrap),0.,1.); vec3 shc=mix(vec3(sh),pow(vec3(max(sh,.0001)),vec3(.55,.85,1.)),m.sss);
   vec3 aoc=pow(vec3(max(ao,.001)),mix(vec3(1.25),vec3(.75,1.05,1.2),m.sss)); vec3 L=vec3(1.75,1.60,1.42)*dif*shc; L+=mix(vec3(.40,.245,.165),vec3(.70,.70,.74),.5+.5*N.y)*aoc*.95; vec3 Rm=normalize(vec3(.86,.34,-.42)); L+=vec3(1.15,.78,.48)*pow(clamp(dot(N,Rm),0.,1.),1.4)*aoc*1.1; L+=vec3(.42,.40,.40)*clamp(dot(N,normalize(vec3(.45,.2,.85))),0.,1.)*aoc;
   float nv=clamp(-dot(N,rd),0.,1.),fr=pow(1.-nv,5.); vec3 rf=reflect(rd,N),F0=mix(vec3(.04),m.c,m.me),F=F0+(max(vec3(1.-m.ro),F0)-F0)*fr; vec3 sp=env(rf,m.ro)*F*mix(.55,1.05,m.me)*mix(ao,1.,.25)*(.55+.45*sh);
   vec3 col=m.c*(1.-m.me)*L*.60+sp; col+=m.c*m.sh*pow(1.-nv,2.6)*(vec3(1.3,1.15,1.)*(.4+.6*sh)+.3)*aoc*.9; if(vId>17.5&&vId<18.5)col=m.c;
   oC=vec4(film(col),1.);
 }`;
-const DARK = HEADER + SKIN + `uniform mat4 SM; void main(){ vec3 r=P/4000.; vec4 x,y,z; bone(x,y,z); vec4 q=vec4(r+swing(r,max(Nh.w/127.,0.)),1); gl_Position=SM*vec4(dot(x,q),dot(y,q),dot(z,q),1); }`;
+const DARK = HEADER + SKIN + `uniform mat4 SM; void main(){ vec3 r=P/4000.; vec4 x,y,z; bone(x,y,z); float h=max(Nh.w/127.,0.); vec4 q=vec4(r+swing(r,h),1); vec3 w=vec3(dot(x,q),dot(y,q),dot(z,q)); if(h>.05){ vec3 o=normalize(vec3(r.x,0,r.z)+1e-4); w=mix(w,clear(w,vec3(dot(x.xyz,o),dot(y.xyz,o),dot(z.xyz,o))),smoothstep(.05,.3,h)); } gl_Position=SM*vec4(w,1); }`;
 
 export type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>; ready: () => boolean };
 const later = new WeakMap<WebGL2RenderingContext, { COMPLETION_STATUS_KHR: number } | null>();
@@ -84,9 +89,10 @@ export function draw(st: Studio, s: Shot): boolean {
   const { gl, data } = st, { fig, built } = s; if (!st.thread || !fig.prog.ready() || !st.dark.ready()) return false;
   data.fill(0); built.bones.forEach((m, i) => { for (let k = 0; k < 12; k++) data[i * 12 + k] = m[k]; }); for (let k = 0; k < RING; k++) data.set(s.hem.subarray(k * 3, k * 3 + 3), (BONES + k) * 12);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.bones); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 3, 64, gl.RGBA, gl.FLOAT, data);
+  const lg = new Float32Array(24); if (!fig.rest.seat) for (const i of [0, 1]) { const r = fig.who === "groom" ? [0.4, 0.5, 0.4] : [0.3, 0.38, 0.3]; [built.hips[i], built.knees[i], built.ankles[i]].forEach((v, k) => lg.set([...v, r[k]], (i * 3 + k) * 4)); }
   const { VP, eye } = camera(s.view), SM = sun(s.at[0], s.at[1] + 3.7, s.at[2]); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, st.shadowFb); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 6); gl.useProgram(st.dark.p); gl.uniform1i(st.dark.u.BT, 0); gl.uniformMatrix4fv(st.dark.u.SM, false, SM); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.count, gl.UNSIGNED_INT, 0); s.head?.("shadow", VP, eye, SM); gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, st.shadowFb); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 6); gl.useProgram(st.dark.p); gl.uniform1i(st.dark.u.BT, 0); gl.uniform4fv(st.dark.u.leg, lg); gl.uniformMatrix4fv(st.dark.u.SM, false, SM); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.count, gl.UNSIGNED_INT, 0); s.head?.("shadow", VP, eye, SM); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, s.W, s.H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, s.W, s.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  const { p, u } = fig.prog; gl.useProgram(p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, st.thread); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, st.shadow); gl.uniform1i(u.BT, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.SH, 2); gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform3fv(u.eye, eye); gl.uniform4f(u.V, 0, 0, s.view.h / s.H, 0); gl.uniform3fv(u.J, fig.rest.J); if (u.HP) gl.uniform4fv(u.HP, fig.HP); gl.uniform3fv(u.C, WARDROBE[fig.look][fig.who].c);
+  const { p, u } = fig.prog; gl.useProgram(p); gl.uniform4fv(u.leg, lg); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, st.thread); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, st.shadow); gl.uniform1i(u.BT, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.SH, 2); gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform3fv(u.eye, eye); gl.uniform4f(u.V, 0, 0, s.view.h / s.H, 0); gl.uniform3fv(u.J, fig.rest.J); if (u.HP) gl.uniform4fv(u.HP, fig.HP); gl.uniform3fv(u.C, WARDROBE[fig.look][fig.who].c);
   const mid = (a: V3, b: V3): number[] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; gl.uniform4fv(u.occ, [0, 1].flatMap((i) => [...built.wrists[i], 0.34, ...mid(built.wrists[i], built.elbows[i]), 0.34])); gl.bindVertexArray(fig.vao); gl.drawElements(gl.TRIANGLES, fig.count, gl.UNSIGNED_INT, 0); s.head?.("colour", VP, eye, SM); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); return true;
 }

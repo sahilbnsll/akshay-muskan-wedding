@@ -4,7 +4,7 @@ import type { EventId } from "@/config/weddingEvents";
 
 export type Who = "bride" | "groom";
 /** An outfit: one for each ceremony, the wedding couture ("couture"), and the artwork as it was supplied ("original"). */
-export type Look = "original" | "couture" | EventId;
+export type Look = "original" | "couture" | EventId | "haldi-sit" | "mehendi-sit" | "phera-sit";
 /** The still picture of an outfit. x and y are the lower left corner measured from between the feet, in units of 100 pixels. */
 export type Rig = { x: number; y: number; w: number; h: number; seated?: boolean };
 type Data = { heads: Record<Who, { w: number; h: number; x: number; y: number }>; looks: Partial<Record<Look, Record<Who, Rig>>> };

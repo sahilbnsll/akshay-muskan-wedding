@@ -34,7 +34,7 @@ float hairBase(vec3 p){ // a smooth crown that falls into one long curtain, open
 float bud(vec3 p,float r){ float l=length(p); if(l>r*1.6)return l-r*1.15; float n=(vn(p.xy*3.1/r+p.z*5.)+vn(p.zy*3.1/r+7.)+vn(p.xz*3.1/r+3.))/3.; n=1.-abs(2.*n-1.); return l-r*(.80+.26*n); }
 vec4 CG;
 // ids: 1 skin 2 hair 3 rose 4 pearl 5 gold leaf
-vec3 map(vec3 p){ vec3 r=vec3(1e3,0,0); vec4 m=M(p.xy); vec2 lo=BOX.xy+.01,hi=BOX.xy+BOX.zw-.01; float out2=length(p.xy-clamp(p.xy,lo,hi)); float d2=m.x+out2; float front=(p.z-m.y)*.62; CG=vec4(0);
+vec3 map(vec3 p){ vec3 r=vec3(1e3,0,0); vec4 m=M(p.xy); vec2 lo=BOX.xy+.01,hi=BOX.xy+BOX.zw-.01; float out2=length(p.xy-clamp(p.xy,lo,hi)); float mx=m.x; if(p.z<.3){ float a=0.; for(int i=-3;i<=3;i++)a+=M(p.xy+vec2(0,.075*float(i))).x; mx=mix(a/7.,m.x,smoothstep(-.05,.3,p.z)); } float d2=mx+out2; float front=(p.z-m.y)*.62; CG=vec4(0);
 #if WHO==0
   float s=skin(p); s=smax(s,front,.05); s=smax(s,d2*.85-.8*smoothstep(.10,-.95,p.z),.10); float e=ears(p); e=smax(e,d2*.9,.02); U(r,min(s,e),1.,0.);
   float b=hairBase(p); vec4 g; float c=curls(p,g); float h=smin(b+.05,c,.03); h=smax(h,front-.01,.03); h=smax(h,d2*.9,.03); U(r,h*.8,2.,c<b+.05?1.:0.); CG=g;
@@ -48,16 +48,17 @@ float occ(vec3 p,vec3 n){ float o=0.,w=1.; for(int i=0;i<5;i++){ float h=.02+.10
 float shadow(vec3 o,vec3 d){ float s=1.,t=.05; for(int i=0;i<28;i++){ float h=map(o+d*t).x; s=min(s,.5+4.*h/t); if(s<0.||t>4.)break; t+=clamp(h,.04,.3); } s=max(s,0.); return s*s*(3.-2.*s); }
 vec3 env(vec3 d,float r){ vec3 c=mix(vec3(.24,.14,.085),vec3(1.0,.93,.84),smoothstep(-.55,.75,d.y))*.62; float w=.42*r; c+=vec3(3.6,3.1,2.5)*smoothstep(.62-w,.93+.3*w,dot(d,normalize(vec3(-.58,.52,.62))))*(1.-.55*r); c+=vec3(2.5,1.8,1.15)*smoothstep(.70-w,.95+.3*w,dot(d,normalize(vec3(.88,.28,-.15))))*(1.-.5*r); return c; }
 vec3 inv(vec3 c){ return pow(max(c,0.),vec3(2.2)); }
-float front(vec3 n,float deep){ return smoothstep(.20,.48,n.z+.9*max(-n.y,0.)*smoothstep(-.05,.1,n.z))*smoothstep(.34,.16,deep); } // where the artwork shows
+float front(vec3 n,float deep,float id,float z){ float lo=id<1.5?(z<.3?.62:.36):.20; return smoothstep(lo,lo+.27,n.z+.9*max(-n.y,0.)*smoothstep(-.05,.1,n.z))*smoothstep(.34,.16,deep); } // where the artwork shows
 void main(){
   if(PASS<3){ vec4 q=texelFetch(PTS,ivec2(gl_FragCoord.xy),0); vec3 p=q.xyz; oA=vec4(0); oB=vec4(0); if(q.w<.5)return; if(PASS==0){ oA=vec4(map(p),1); return; }
-    if(PASS==1)for(int i=0;i<6;i++){ float d=map(p).x; vec3 g=slope(p,.006); p-=clamp(d/max(dot(g,g),.05),-EPS,EPS)*g; } vec3 n=normalize(slope(p,.02)); vec3 ns=normalize(slope(p,.05)); oA=vec4(p,front(ns,M(p.xy).y-p.z)); oB=vec4(ns,1); return; }
+    if(PASS==1)for(int i=0;i<6;i++){ float d=map(p).x; vec3 g=slope(p,.006); p-=clamp(d/max(dot(g,g),.05),-EPS,EPS)*g; } vec3 n=normalize(slope(p,.02)); vec3 ns=normalize(slope(p,.05)); float deep=M(p.xy).y; for(int i=0;i<8;i++){ float a=float(i)*.785; deep=min(deep,M(p.xy+.075*vec2(cos(a),sin(a))).y); } deep-=p.z; float id=map(p).y,fr=front(ns,deep,id,p.z); vec3 w=max(vec3(abs(ns.x)-.15,ns.y-.55,-ns.z-.05),0.); w*=w; w+=vec3(1e-4,0,0); w/=w.x+w.y+w.z; // what no side picture can see is taken from the artwork
+    vec3 o=p+ns*.04; float seen=w.x*shadow(o,vec3(sign(ns.x),0,0))+w.y*shadow(o,vec3(0,1,0))+w.z*shadow(o,vec3(0,0,-1)); fr=max(fr,(1.-smoothstep(.15,.75,seen))*smoothstep(.40,.20,deep)*smoothstep(.02,-.02,M(p.xy).x)*smoothstep(.35,.6,p.z)); fr=max(fr,smoothstep(.55,.9,M(p.xy).z)*smoothstep(.12,.34,ns.z)*smoothstep(.45,.65,p.z)); oA=vec4(p,fr); oB=vec4(ns,1); return; }
   vec2 u=(gl_FragCoord.xy+JIT)*V.z+V.xy; vec3 ro=X*u.x+Y*u.y+Z*5.,rd=-Z; ro.y+=1.; oA=vec4(0); float t=2.6; vec3 h; bool hit=false; for(int i=0;i<160;i++){ h=map(ro+rd*t); if(h.x<.0012){hit=true;break;} t+=h.x*.8; if(t>8.)break; } if(!hit&&h.x>.006)return;
   vec3 p=ro+rd*t; h=map(p); vec4 cg=CG; vec3 n=normalize(slope(p,.004)),K=normalize(X*-.52+Y*.72+Z*.80); vec4 m=M(p.xy); float a=occ(p+n*.01,n),sh=shadow(p+n*.02,K); vec3 c; vec3 v=-rd; float nl=dot(n,K);
   vec3 amb=mix(vec3(.40,.245,.165),vec3(.70,.70,.74),.5+.5*dot(n,Y)),rimd=normalize(X*.86+Y*.34-Z*.42);
   if(h.y<1.5){ vec3 k=WHO==0?vec3(.585,.265,.150):vec3(.690,.365,.235); 
 #if WHO==0
-    { float side=abs(p.x+.03); float jaw=smoothstep(.62,.12,p.y+.25*max(0.,p.z-.3)); float strip=.62*smoothstep(.27,.03,abs(p.z-.29-.10*(1.2-p.y))); float be=max(strip*smoothstep(1.7,1.45,p.y)*smoothstep(-.1,.2,p.y),jaw*smoothstep(-.05,.25,p.z)); be*=smoothstep(.55,.85,side)*step(ears(p),1e3)*smoothstep(.02,.10,ears(p)); k=mix(k,vec3(.035,.022,.018),be*(.62+.38*vn(vec2(p.y*70.,p.z*26.)))); }
+    { float side=abs(p.x+.03),line=mix(1.02,.70,clamp((p.z-.1)/.8,0.,1.)),st=vn(vec2(p.y*46.+p.z*20.,p.z*30.-p.y*8.)); float be=.92*smoothstep(line+.16,line-.42,p.y)*smoothstep(-.12,.14,p.z)+.42*smoothstep(1.58,1.40,p.y)*smoothstep(line-.1,line+.1,p.y)*smoothstep(.02,.12,p.z)*smoothstep(.50,.30,p.z); be*=smoothstep(.45,.75,side)*smoothstep(.0,.07,ears(p)); k=mix(k,vec3(.040,.024,.019),clamp(be*(.72+.5*st),0.,.94)); }
 #endif
     vec3 wrap=vec3(.42,.22,.14),dif=clamp((nl+wrap)/(1.+wrap),0.,1.); vec3 L=vec3(1.75,1.60,1.42)*dif*pow(vec3(max(sh,.001)),vec3(.55,.85,1.))+amb*pow(vec3(a),vec3(.75,1.05,1.2))*.95+vec3(1.15,.78,.48)*pow(clamp(dot(n,rimd),0.,1.),1.4)*a*1.1; c=k*L*.62+env(vec3(dot(reflect(rd,n),X),dot(reflect(rd,n),Y),dot(reflect(rd,n),Z)),.5)*.04; }
   else if(h.y<2.5){ vec3 T;
@@ -67,9 +68,9 @@ void main(){
     float az=azim(p); { vec3 q=normalize(vec3(p.x+.02,0,p.z+.12)+1e-4)*smoothstep(1.2,2.5,p.y)+vec3(0,-1,0)*(1.-.9*smoothstep(1.6,2.6,p.y)); T=normalize(q-n*dot(q,n)+1e-4*X); } float g=.35*vn(vec2(az*70.,p.y*1.3))+.35*vn(vec2(az*150.,p.y*2.))+.30*vn(vec2(az*26.,p.y*.7));
     { float e=(vn(vec2(az*70.+.35,p.y*1.3))-vn(vec2(az*70.-.35,p.y*1.3)))*.16+(vn(vec2(az*24.+.3,p.y*.7))-vn(vec2(az*24.-.3,p.y*.7)))*.22; vec3 S=normalize(cross(T,n)); n=normalize(n+S*e); nl=dot(n,K); }
 #endif
-    g=smoothstep(.25,.75,g); vec3 k=mix(vec3(.0045,.0033,.0028),vec3(.021,.0145,.0115),g); vec3 H=normalize(K+v); float th=dot(T,H),s1=pow(max(0.,1.-th*th),40.),s2=pow(max(0.,1.-pow(dot(T,normalize(rimd+v)),2.)),26.); float dif=clamp(nl*.7+.3,0.,1.);
-    c=k*(vec3(1.75,1.6,1.42)*dif*sh+amb*a)+vec3(.105,.080,.062)*s1*s1*clamp(nl*1.3+.1,0.,1.)*sh*(.12+1.1*g*g)+vec3(.12,.070,.042)*s2*clamp(dot(n,rimd)+.15,0.,1.)*a*(.2+.9*g*g); c+=env(vec3(dot(reflect(rd,n),X),dot(reflect(rd,n),Y),dot(reflect(rd,n),Z)),.7)*.006*a; }
+    g=smoothstep(.25,.75,g); vec3 k=mix(vec3(.0035,.0026,.0023),vec3(.0155,.0105,.0083),g); vec3 H=normalize(K+v); float th=dot(T,H),s1=pow(max(0.,1.-th*th),40.),s2=pow(max(0.,1.-pow(dot(T,normalize(rimd+v)),2.)),26.); float dif=clamp(nl*.7+.3,0.,1.);
+    c=k*(vec3(1.75,1.6,1.42)*dif*sh+amb*a)+vec3(.075,.056,.043)*s1*s1*clamp(nl*1.3+.1,0.,1.)*sh*(.12+1.1*g*g)+vec3(.12,.070,.042)*s2*clamp(dot(n,rimd)+.15,0.,1.)*a*(.2+.9*g*g); c+=env(vec3(dot(reflect(rd,n),X),dot(reflect(rd,n),Y),dot(reflect(rd,n),Z)),.7)*.006*a; }
   else { float me=h.y>4.5?.9:h.y>3.5?.1:0.; vec3 k=h.y<3.5?mix(vec3(.36,.02,.03),vec3(.78,.16,.12),vn(p.xy*30.)):h.y<4.5?vec3(.86,.78,.64):vec3(.90,.58,.25); vec3 L=vec3(1.75,1.6,1.42)*clamp(nl*.8+.2,0.,1.)*sh+amb*a; vec3 q=reflect(rd,n); c=k*(1.-me)*L*.62+env(vec3(dot(q,X),dot(q,Y),dot(q,Z)),.25)*mix(vec3(.05),k,me)*mix(a,1.,.3); }
-  float w=front(normalize(slope(p,.05)),m.y-p.z); vec4 art=textureLod(ART,(p.xy-BOX.xy)/BOX.zw,0.); c=mix(c,inv(art.rgb),w*step(.5,art.a)); // the studio's own film curve is undone for the artwork
+  float w=front(normalize(slope(p,.05)),m.y-p.z,h.y,p.z); vec4 art=textureLod(ART,(p.xy-BOX.xy)/BOX.zw,0.); c=mix(c,inv(art.rgb),w*step(.5,art.a)); // the studio's own film curve is undone for the artwork
   oA=vec4(c,1.); oB=vec4(w,0,0,1);
 }

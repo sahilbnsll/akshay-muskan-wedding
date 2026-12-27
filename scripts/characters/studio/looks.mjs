@@ -22,15 +22,15 @@ export const LOOKS = {
     groom: { d: { ...g, MAIN_S: SHEET.gota, MAIN_K: ".86", SASH: 1, YOKE: 1, SHAWL_S: SHEET.bandhani }, c: ["#0b6d74", "#f0d9a6", "#e23d74", "#0b6d74", "#f3ead6", "#d31a63", "#8f1246"] },
     bride: { d: { ...b, FALL: "1.45", PANELS: 1, LEHER: 1, SKIRT_S: SHEET.gota, SKIRT_K: "1.25", CHOLI_S: SHEET.bandhani, CHOLI_K: ".9", HAAR: 1, SHAWL_S: SHEET.bandhani, BORDER: ".72", KALI: "24.", SKW: "2.04" }, c: ["#cf1361", "#fbe7a8", "#fff4d8", "#c8105c", "#ec8a12", "#0c7f86", "#6b1c74"] },
   },
-  haldi: {
+  "haldi-sit": {
     groom: { d: { ...g, ...seat, MAIN_S: SHEET.buti, MAIN_K: ".62", ...mala(1.55), TURMERIC: 1 }, c: ["#eaa312", "#fff3cf", "#fffaf0", "#eaa312", "#f7f0de", "#eaa312", "#c2541a"] },
     bride: { d: { ...b, ...seat, CUSHW: "1.92", SKW: "1.78", FLORAL: 1, BANGLES: undefined, BOWL: 1, TURMERIC: 1, SKIRT_S: SHEET.gota, SKIRT_K: "1.3", FALL: "4.55", BORDER: ".62", CHOLI_S: SHEET.buti, KALI: "20." }, c: ["#f6bd1c", "#fff6dc", "#ef7d14", "#f3b414", "#f08a14", "#fff0b8", "#c2541a"] },
   },
-  mehendi: {
+  "mehendi-sit": {
     groom: { d: { ...g, ...seat, JACKET: "3.86", JACK_S: SHEET.jaal, JACK_K: ".78", MAIN_S: SHEET.buti, MAIN_K: ".55" }, c: ["#d5dfb4", "#eef0cf", "#c99a3c", "#0f5a38", "#efe9d3", "#0f5a38", "#0c4a37"] },
     bride: { d: { ...b, ...seat, CUSHW: "1.92", SKW: "1.80", HENNA: 1, FALL: "4.40", SKIRT_S: SHEET.buti, SKIRT_K: "1.5", BORDER: ".66", KALI: "20." }, c: ["#0e7a45", "#f2a5b8", "#fbe6a2", "#0d6e40", "#c2185b", "#e0457f", "#0c4a37"] },
   },
-  phera: {
+  "phera-sit": {
     groom: { d: { ...g, ...seat, YOKE: 1, STOLE: "4.05", MAIN_K: ".70", ...mala(1.75) }, c: ["#f0e2c4", "#8e1f33", "#b5763a", "#f0e2c4", "#efe3cb", "#6e0f22", "#7a1226"] },
     bride: { d: { ...b, ...seat, CUSHW: "1.98", DIAG: "3.05", DSPR: ".62", SKW: "1.86", BORDER: ".70", KALI: "22.", ...mala(1.32) }, c: ["#75091d", "#d0485a", "#f0d49a", "#6d0a1c", "#480614", "#8a1128", "#7a1226"] },
   },
@@ -39,6 +39,9 @@ export const LOOKS = {
     bride: { d: { ...b, OMBRE: 1, HAAR: 1, FALL: "1.25", SKW: "2.12", KALI: "26.", SKIRT_S: SHEET.kali, CHOLI_S: SHEET.jaal, BORDER: ".62", SLV: ".45" }, c: ["#efd6b4", "#fff3e2", "#c4566c", "#9c3049", "#86203c", "#d9909a", "#7a2a38"], gold: "#eec08a" },
   },
 };
+/** The three ceremonies they sit down for, on their feet: they walk in, dance, and circle the fire. */
+const up = (look, groom, bride) => { const { groom: G, bride: B } = LOOKS[look + "-sit"], off = (d) => { for (const k of ["SIT", "CUSH", "CUSH_TOP", "CUSHW"]) delete d[k]; return d; }, { _mala: _g, ...gd } = G.d, { _mala: _b, ...bd } = B.d; LOOKS[look] = { groom: { ...G, d: off({ ...gd, ...(_g ? mala(_g) : {}), ...groom }) }, bride: { ...B, d: off({ ...bd, ...(_b ? mala(_b) : {}), ...bride }) } }; };
+up("haldi", { HEM: "2.05" }, { FALL: "1.50", SKW: "1.94", BORDER: ".70", KALI: "22." }); up("mehendi", { HEM: "2.10" }, { FALL: "1.45", SKW: "1.98", BORDER: ".80", KALI: "22." }); up("phera", { STOLE: "2.35" }, { DIAG: "1.30", SKW: "2.10", BORDER: ".86", KALI: "24." });
 export const lin = (h) => [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
 export const defines = (who, l) => { const { _mala, ...d } = l.d; return { ...d, ...(_mala ? strung("MALA", who === "groom" ? 0.6 : 0.42, who === "groom" ? 6.22 : 5.98, _mala, 0.215) : {}), ...(l.d.FLORAL ? { ...strung("NECK", 0.37, 5.98, 0.66, 0.145), ...strung("CHOK", 0.30, 6.02, 0.22, 0.1) } : {}) }; };
 export const colours = (l) => [...l.c, l.gold ?? GOLD].map(lin);

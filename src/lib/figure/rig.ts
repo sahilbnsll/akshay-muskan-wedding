@@ -71,7 +71,7 @@ export function restOf(who: Who, J: Float32Array, HP: Float32Array, seat: number
   frames(who, { S: [at(0), at(3)], E: [at(1), at(4)], W: [at(2), at(5)], pole: [[-0.3, 0.1, -1], [0.3, 0.1, -1]], d: [at(6), at(8)], n: [at(7), at(9)], c: [0, 1].map((s) => [HP[s * 4], HP[s * 4 + 1], HP[s * 4 + 2]] as V3), H: [at(10), at(13)], K: [at(11), at(14)], A: [at(12), at(15)], foot: [flat, flat], knee: [[0, 0, 1], [0, 0, 1]] }, f);
   const inv = f.map((m) => m && inverse(m)); return { who, seat, inv, J };
 }
-export type Built = { bones: M34[]; neck: M34; ankles: V3[]; knees: V3[]; elbows: V3[]; wrists: V3[] };
+export type Built = { bones: M34[]; neck: M34; hips: V3[]; ankles: V3[]; knees: V3[]; elbows: V3[]; wrists: V3[] };
 /** Turns a pose into bones. `root` carries the whole figure: where it stands, which way it faces, how high it jumps. */
 export function build(r: Rest, p: Pose, root: M34): Built {
   const B = BODY[r.who], out: M34[] = [], T = [trunk(p, 0), trunk(p, 0.5), trunk(p, 1)], lift = move(0, r.seat, 0), S: V3[] = [], E: V3[] = [], W: V3[] = [], H: V3[] = [], K: V3[] = [], A: V3[] = [], d: V3[] = [], n: V3[] = [], pole: V3[] = [], knee: V3[] = [];
@@ -86,5 +86,5 @@ export function build(r: Rest, p: Pose, root: M34): Built {
   const nk = B.neck - 0.35, half = times(move(0, nk, 0), times(spinY(p.head.yaw * 0.4), times(spinX(p.head.pitch * 0.4), times(spinZ(-p.head.roll * 0.4), move(0, -nk, 0))))); out[BONE.neck] = times(root, times(unseat, times(times(T[2], half), lift)));
   for (let i = BONE.armL; i < BONE.prop; i++) out[i] = times(root, times(f[i], r.inv[i]));
   const rp = [r.J[63], r.J[64], r.J[65]], pp = low(point(T[2], p.prop)); out[BONE.prop] = times(root, times(move(pp[0], pp[1], pp[2]), move(-rp[0], -rp[1], -rp[2]))); out[BONE.floor] = root;
-  return { bones: out, neck: times(root, times(unseat, times(T[2], move(0, B.neck, 0)))), ankles: A, knees: K, elbows: E.map((v) => point(root, low(v))), wrists: W.map((v) => point(root, low(v))) };
+  return { bones: out, neck: times(root, times(unseat, times(T[2], move(0, B.neck, 0)))), hips: H.map((v) => point(root, low(v))), ankles: A.map((v) => point(root, low(v))), knees: K.map((v) => point(root, low(v))), elbows: E.map((v) => point(root, low(v))), wrists: W.map((v) => point(root, low(v))) };
 }
