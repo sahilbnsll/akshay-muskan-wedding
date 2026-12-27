@@ -6,7 +6,7 @@ Nothing on this site was bought, copied from another site or taken from a stock 
 | --- | --- | --- | --- |
 | The seven ceremony rooms, hall, courtyard, lake | `backgrounds/palace` | Modelled for this site in Blender, `scripts/blender/kit.py` and `rooms.py` | The couple's |
 | Palace front, doors, passage arch | `backgrounds/palace/gate-*`, `palace/door.webp`, `palace/portal.webp` | `scripts/blender/gate.py` | The couple's |
-| Walk into the courtyard | `films/arrival` | `scripts/blender/walk.py`, earlier version `scripts/palace` | The couple's |
+| Walk into the courtyard | `films/arrival` | `scripts/blender/walk.py` | The couple's |
 | Flight to Krishna Resort | `films/resort` | The site's own painter, `scripts/palace/resort.glsl`, after the real building | The couple's. The building belongs to its owner |
 | Flowers, garlands, petals | `decor/flowers.webp`, `decor/marigold-turn.webp`, `ui/garland.webp` | Modelled petal by petal, `scripts/blender/flowers.py` | The couple's |
 | Things in the rooms, frames, lantern, chandelier | `decor/props.webp`, `palace/` | `scripts/palace` | The couple's |

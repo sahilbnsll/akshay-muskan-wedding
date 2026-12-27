@@ -1,6 +1,6 @@
 # What is done, and what comes next
 
-Last updated: 27 December 2026. This is about the branch `redesign`; `master` keeps the earlier site. How to start, the couple's standing rules and where each part lives are in [HANDOVER.md](HANDOVER.md).
+Last updated: 27 December 2026. The redesign is on `master` and live; new work is tried on `redesign` first. How to start, the couple's standing rules and where each part lives are in [HANDOVER.md](HANDOVER.md).
 
 ## Done
 
@@ -16,6 +16,8 @@ Last updated: 27 December 2026. This is about the branch `redesign`; `master` ke
 ### New in the redesign
 
 - **Rooms.** All seven ceremony rooms, hall, courtyard and lake, the palace front, its doors and the passage arch, modelled in Blender, upright and wide.
+- **The walk into the courtyard**, 96 pictures upright and 96 wide, painted in Blender like the rooms. On small tablets the couple wait just inside the door, so their shoes are never cut off.
+- **Loading.** Rooms and clothes come first, a soft copy of each room is there at once ([architecture.md](architecture.md)).
 - **Flowers.** Garlands, boards and petals use flowers modelled petal by petal.
 - **At the doors** Akshay and Muskan stand together, equally tall. The invitation speaks for both families.
 - **Hindi and English, day and evening**, with switches on the doors and in the header.
@@ -46,7 +48,6 @@ Last updated: 27 December 2026. This is about the branch `redesign`; `master` ke
 The checklist is in [README.md](../README.md): Lagan's date, all timings, the place for the Baraat, Skyzza's address, whether Bhaat is certain, their story, photos, music, a contact, a place to keep the wishes ([WISHES_SETUP.md](WISHES_SETUP.md)) and hosting. Please also:
 
 - Let a family member read the Hindi, all of it (`src/config/hindi.ts`, or the page with `?lang=hi`).
-- Say when `redesign` may replace `master`.
 
 And confirm:
 

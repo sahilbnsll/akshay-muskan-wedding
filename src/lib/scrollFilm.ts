@@ -39,6 +39,8 @@ export function pictureAt(name: FlightName, p: number) {
   return i + clamp((p - at[i]) / Math.max(1e-6, at[i + 1] - at[i]));
 }
 /** Where the camera stands at that picture, so people can be placed in the film's own space. */
+/** The number of the last picture. */
+export const lastOf = (name: FlightName) => flights[name].at.length - 1;
 export function shotAt(name: FlightName, picture: number, tall: boolean): Shot {
   const cams = flights[name].cam, i = Math.min(cams.length - 2, Math.floor(picture)), t = picture - i, a = cams[i], b = cams[i + 1], m = a.map((v, k) => v + (b[k] - v) * t);
   return { eye: [m[0], m[1], m[2]], look: [m[3], m[4], m[5]], zoom: tall ? m[7] : m[6], straight: flights[name].straight };
@@ -52,6 +54,10 @@ export function project(s: Shot, at: V3, w: number, h: number, ratio: number) {
   const high = Math.max(h, w / ratio), metre = high / 2 / (z * s.zoom); // the film covers the frame
   return { x: w / 2 + dot(d, r) * metre, y: h / 2 - (dot(d, u) - rise * z) * metre, metre, z };
 }
+
+/** Which painting of a film this is. Raise it when a film is painted again: phones keep pictures for a day, and must never mix two walks. */
+const EDITION: Record<FlightName, number> = { arrival: 2, resort: 1 };
+export const filmFile = (name: FlightName, file: string) => `/assets/films/${name}/${file}.webp?v=${EDITION[name]}`;
 
 type Net = { saveData?: boolean; effectiveType?: string };
 /** Loads the pictures in passes and draws the nearest one that has arrived. */
@@ -74,7 +80,7 @@ export class Film {
     const coarse = order.filter((i) => i % 4 === 0 || i === last).length, open = new Promise<void>((go) => { onOpened(() => setTimeout(go, 600)); }); let taken2 = 0;
     const next = async (): Promise<void> => {
       if (++taken2 > coarse) await open; await this.line; const i = order.shift(); if (i === undefined || this.stop.signal.aborted) return;
-      try { const r = await fetch(`/assets/films/${this.name}/${this.tall ? "tall" : "wide"}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal, priority: "low" }); if (r.ok) { this.blobs[i] = await r.blob(); this.draw(this.want); } } catch { /* offline, or the page has moved on: the nearest picture stands in */ }
+      try { const r = await fetch(filmFile(this.name, `${this.tall ? "tall" : "wide"}/${String(i).padStart(3, "0")}`), { signal: this.stop.signal, priority: "low" }); if (r.ok) { this.blobs[i] = await r.blob(); this.draw(this.want); } } catch { /* offline, or the page has moved on: the nearest picture stands in */ }
       return next();
     };
     await Promise.all(Array.from({ length: 5 }, next));

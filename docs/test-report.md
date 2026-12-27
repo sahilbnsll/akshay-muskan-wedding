@@ -23,6 +23,8 @@ Every frame timed while the whole page scrolls at 1500 pixels a second. Share of
 | Tablet size | 4% | 2% |
 | Phere on a phone | 64% | 3% |
 
+Measured again with the new walk into the courtyard, against the version from before it, in turns on the same laptop: the walk is the same (2% in both). The Phere came out at 10 to 39% before and 33 to 42% after, in both versions far above the 3% in the table. The runs differ more than the versions do, so no slowdown is shown, but the 3% was not reached again and the cause is not known. The Phere's own check now waits up to 24 seconds for a round instead of 14, because rounds took 10 to 16 seconds that day in both versions.
+
 What made the difference: the silk between two rooms is one finished picture, relatives out of sight are not drawn, the stage writes only what changes. A simulation of a very weak phone stayed slow even with all pictures and figures removed, so it says little; `lib/lite.ts` halves the pace of everything decorative on devices that cannot keep up, without proof yet that it helps on a real one.
 
 ## The checks

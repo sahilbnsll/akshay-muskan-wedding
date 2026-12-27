@@ -81,7 +81,7 @@
 .film-music { display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: .6rem 1.2rem; font-weight: 600; border: 1.5px solid var(--champagne); border-radius: 999px; background: #35070f99; text-shadow: none; }
 .film-cta { left: 0; right: 0; bottom: calc(2.2svh + var(--safe-b)); display: grid; justify-items: center; }
 .film-end > *, .film-cta > * { opacity: calc(1 - var(--gone, 0)); }
-@media (min-width: 760px) { .film-cta { left: auto; right: max(2rem, 6vw); bottom: 9svh; } }
+@media (min-width: 760px) { .film-cta { left: auto; right: max(2rem, 6vw); bottom: 9svh; } } @media (min-width: 760px) and (max-aspect-ratio: 4/5) { .film-cta { right: 1.6vw; } }
 .ring { position: relative; width: clamp(92px, 14svh, 132px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--champagne); background: radial-gradient(circle at 50% 38%, #7d2030, #4a0e18 72%); box-shadow: 0 0 0 1.5px var(--champagne), 0 0 0 5px #4a0e18, 0 0 0 6px #f0d79c88, 0 16px 30px -10px #120208cc; transition: scale .35s; } .ring:hover { scale: 1.06; } .ring:focus-visible { border-radius: 50%; }
 .ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: ring 26s linear infinite; animation-play-state: var(--turn, running); } .ring text { fill: #fff0c9; font: 600 11.5px var(--font-sans); letter-spacing: .06em; text-transform: none; }
 @keyframes ring { to { transform: rotate(360deg); } }

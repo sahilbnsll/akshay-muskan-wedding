@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowDown } from "lucide-react";
 import { archPath, doorPath } from "@/lib/journey";
 import { useLang } from "@/lib/speak";
-import { clamp, gentle, project, type Frame, type writer } from "@/lib/scrollFilm";
+import { clamp, gentle, project, type Frame, type writer, filmFile, type FlightName } from "@/lib/scrollFilm";
 import { Scenery, type SceneName } from "../palace/Room";
 
 type Write = ReturnType<typeof writer>;
@@ -25,11 +25,11 @@ export function RingLink({ href, ring, label }: { href: string; ring: string; la
 }
 
 /** One still from a film: shown before its pictures have loaded, and by the stage before and after the film. */
-export const FilmStill = ({ name, still }: { name: string; still: "first" | "last" }) => (
+export const FilmStill = ({ name, still }: { name: FlightName; still: "first" | "last" }) => (
   <div className="scenery js-still"><picture>
-    <source media="(max-aspect-ratio: 4/5)" srcSet={`/assets/films/${name}/tall-${still}.webp`} />
+    <source media="(max-aspect-ratio: 4/5)" srcSet={filmFile(name, `tall-${still}`)} />
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={`/assets/films/${name}/wide-${still}.webp`} alt="" decoding="async" draggable={false} />
+    <img src={filmFile(name, `wide-${still}`)} alt="" decoding="async" draggable={false} />
   </picture></div>
 );
 

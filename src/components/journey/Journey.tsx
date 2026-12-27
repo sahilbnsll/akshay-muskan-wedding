@@ -18,7 +18,7 @@ const MIX: Partial<Record<Backdrop, Burst>> = { haldi: "marigold", mehendi: "lea
 
 function Picture({ name }: { name: Backdrop }) {
   const [film, still] = name.split(":");
-  return still ? <FilmStill name={film} still={still as "first"} /> : <Scenery name={name as SceneName} eager />;
+  return still ? <FilmStill name={film as FlightName} still={still as "first"} /> : <Scenery name={name as SceneName} eager />;
 }
 
 /**

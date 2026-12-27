@@ -12,7 +12,7 @@ import { calm } from "@/lib/journey";
 import type { Who } from "@/lib/looks";
 import type { Mood } from "@/lib/puppet";
 import { between, comeFrom } from "@/lib/stroll";
-import { clamp, curve, gentle, project, runFilm, shotAt, span, TALL, writer, type Beat as Timing, type Frame } from "@/lib/scrollFilm";
+import { clamp, curve, gentle, lastOf, project, runFilm, shotAt, span, TALL, writer, type Beat as Timing, type Frame } from "@/lib/scrollFilm";
 import { Character } from "../characters/Character";
 import { PalaceCountdown } from "../PalaceCountdown";
 import type { SceneName } from "../palace/Room";
@@ -28,7 +28,7 @@ const BEATS: Record<string, Timing> = {
   cta: { in: [0.9, 0.96] },
 };
 /** Evening falls a little wherever words are read. */
-const DUSK = [[0.2, 0], [0.29, 0.34], [0.42, 0.34], [0.48, 0.12], [0.54, 0.46], [0.7, 0.46], [0.78, 0.05], [0.88, 0.4], [1, 0.4]] as const;
+const DUSK = [[0.2, 0], [0.29, 0.54], [0.42, 0.54], [0.48, 0.3], [0.54, 0.52], [0.7, 0.52], [0.78, 0.05], [0.88, 0.4], [1, 0.4]] as const;
 /** The share of the scroll spent walking; the rest is stepping through the door. */
 const END = 0.84;
 const DOOR = { at: [0, 0, -9.28], wide: 2.62, high: 3.62, arch: true } as const;
@@ -46,12 +46,18 @@ export function ArrivalPalaceScroll({ next = "hall" }: { /** The scene behind th
       for (place.z = 9.9; place.z > 5; place.z -= 0.1) { const q = project(shot, [0, 0, place.z], f.w, f.h, f.ratio); if (q && q.y <= foot) { place.tall = clamp((q.y - top) / q.metre, 1.5, place.z > 9.8 ? 2.35 : 2.75); return; } }
     };
     const watch = new ResizeObserver(() => { place.stale = true; }); watch.observe(words); watch.observe(seen);
+    // At the door they stand as far back as it takes for their shoes to be on the screen: a tablet sees less of the floor than a phone, and on a small one they wait on the carpet inside the door.
+    const wait = { key: "", z: -8.2 }, atDoor = (f: Frame) => {
+      const key = `${f.w}x${f.h}`; if (wait.key === key) return wait.z; wait.key = key; const shot = shotAt("arrival", lastOf("arrival"), f.tall);
+      for (wait.z = -8.2; wait.z > -10.4; wait.z -= 0.05) { const q = project(shot, [0, 0, wait.z], f.w, f.h, f.ratio); if (q && q.y <= f.h * 0.96) break; }
+      return wait.z;
+    };
     const step = (f: Frame, write: ReturnType<typeof writer>) => {
       if (f.tall && place.stale) settle(f);
       const door = throughDoor(f, DOOR, frame.current!, write), p = f.p;
       write(dusk.current, "opacity", (curve(DUSK, p) * (1 - gentle(f.through / 0.3))).toFixed(3));
       // They greet the guest on the path and step aside; later they are waiting at the palace door.
-      const late = p > 0.5, part = clamp(span(p, [0.03, 0.2])), meet = clamp(span(p, [0.75, 0.92])), z = late ? -8.2 : f.tall ? place.z : 6.7, tall = late ? 1.95 : f.tall ? place.tall : 2.75, near = f.tall ? place.tall * 0.18 : 0.62, x = (el: HTMLElement | null, who: Who, side: number) => (late ? between(el, who, side * 2.7, side * 0.72, tall / 10, meet) : between(el, who, side * near, side * (near + (f.tall ? 1.5 : 2.4)), tall / 10, part));
+      const late = p > 0.5, part = clamp(span(p, [0.03, 0.2])), meet = clamp(span(p, [0.75, 0.92])), z = late ? atDoor(f) : f.tall ? place.z : 6.7, tall = late ? 1.95 : f.tall ? place.tall : 2.75, near = f.tall ? place.tall * 0.18 : 0.62, x = (el: HTMLElement | null, who: Who, side: number) => (late ? between(el, who, side * 2.7, side * 0.72, tall / 10, meet) : between(el, who, side * near, side * (near + (f.tall ? 1.5 : 2.4)), tall / 10, part));
       const show = late ? gentle(span(p, [0.72, 0.78])) * (1 - gentle(f.through / 0.32)) : 1 - gentle(span(p, [0.16, 0.24]));
       stand(him.current, f, { x: x(him.current, "groom", -1), z, tall, show }, door, write); stand(her.current, f, { x: x(her.current, "bride", 1), z, tall: tall * 0.93, show }, door, write);
       feel(late ? (meet >= 0.98 ? "celebrate" : "idle") : part > 0 ? "idle" : "greet");
