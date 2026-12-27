@@ -3,7 +3,7 @@
 One long page that guests walk through by scrolling: the palace gate, the Ganesha blessing, the courtyard, your story, both families, seven
 ceremonies, the resort, photos, guest information, a letter for their wishes, the wall where all wishes hang, and the farewell.
 
-Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger, Lenis and Framer Motion.
+Next.js, TypeScript, Tailwind CSS, GSAP with ScrollTrigger and Lenis.
 
 ```
 npm install

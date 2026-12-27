@@ -2,6 +2,8 @@
 
 Last updated: 27 December 2026
 
+A full redesign is under way on the branch `redesign`: decisions, audit and road map are in [redesign.md](redesign.md). `master` keeps the finished site.
+
 ## Start
 
 1. Install [Node.js LTS](https://nodejs.org) (version 22 or newer) and Git.
