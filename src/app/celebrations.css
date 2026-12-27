@@ -18,7 +18,7 @@
 .cs-actors { position: absolute; inset: 0; z-index: 3; container-type: size; }
 .cs-actors .on-set { --sh: calc(max(100cqw, 100cqh * var(--ratio)) / var(--ratio)); }
 /* A soft floor of colour under the picture, for when it lifts to make room for the details */
-.cs-scene::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 9svh); height: 70svh; background: var(--deep); -webkit-mask: linear-gradient(transparent, #000 9svh); mask: linear-gradient(transparent, #000 9svh); z-index: 4; transition: background-color .7s, opacity .3s; }
+.cs-scene::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 9svh); height: 70svh; background: var(--brocade) 50% 0 / 84px 112px var(--deep); -webkit-mask: linear-gradient(transparent, #000 9svh); mask: linear-gradient(transparent, #000 9svh); z-index: 4; transition: background-color .7s, opacity .3s; }
 /* on a tall screen the words under the button lie on it, so it begins right below their feet */
 @media (max-aspect-ratio: 4/5) { .cs-scene::after { top: calc(100% - 13svh); height: 74svh; -webkit-mask: linear-gradient(transparent, #000c 6.5svh, #000 11svh); mask: linear-gradient(transparent, #000c 6.5svh, #000 11svh); } }
 .cs-silk { position: absolute; left: 50%; top: 30%; width: max(195vw, 96svh); height: 66%; margin-left: calc(max(195vw, 96svh) / -2); z-index: 5; visibility: hidden; will-change: transform; } .cs-silk svg { width: 100%; height: 100%; display: block; overflow: visible; }
