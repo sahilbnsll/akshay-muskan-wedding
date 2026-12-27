@@ -79,7 +79,7 @@
 @media (min-width: 900px) { .film-names { grid-template-columns: repeat(var(--n), auto); justify-content: space-between; } }
 .film-title h2 { font-family: var(--font-serif); font-size: clamp(2.7rem, min(12.6vw, 13svh), 6.6rem); line-height: 1.04; } .film-title .script { color: var(--champagne); } .film-place { font-size: 1.2rem; font-weight: 500; margin: .4rem 0 1.1rem; } .film-title .rbtn { text-shadow: none; }
 .film-music { display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: .6rem 1.2rem; font-weight: 600; border: 1.5px solid var(--champagne); border-radius: 999px; background: #35070f99; text-shadow: none; }
-.film-cta { left: 0; right: 0; bottom: calc(2.2svh + var(--safe-b)); display: grid; justify-items: center; pointer-events: none; } .film-cta > * { pointer-events: auto; }
+.film-cta { left: 0; right: 0; bottom: calc(2.2svh + var(--safe-b)); display: grid; justify-items: center; }
 .film-end > *, .film-cta > * { opacity: calc(1 - var(--gone, 0)); }
 @media (min-width: 760px) { .film-cta { left: auto; right: max(2rem, 6vw); bottom: 9svh; } }
 .ring { position: relative; width: clamp(92px, 14svh, 132px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--champagne); background: radial-gradient(circle at 50% 38%, #7d2030, #4a0e18 72%); box-shadow: 0 0 0 1.5px var(--champagne), 0 0 0 5px #4a0e18, 0 0 0 6px #f0d79c88, 0 16px 30px -10px #120208cc; transition: scale .35s; } .ring:hover { scale: 1.06; } .ring:focus-visible { border-radius: 50%; }
